@@ -259,7 +259,7 @@ Phase 4 가 실제 도메인 코드 분해(전체의 약 70%)다.**
 - 슬라이스당 이슈 1개, PR 여러 개. PR 본문에 `Refs #N` (슬라이스 완료 PR만 `Closes #N`)
 - PR 1개 = 300~500줄 목표
 - 커밋 타입: 동작 보존 = `refactor:`, 시각 조정만 = `design:`, 구조 이동 = `refactor:`
-- PR 본문 필수 항목:
+- 본문은 [PR 템플릿](../.github/pull_request_template.md)을 채운다. 리팩토링 PR 은 아래를 꼭 적는다:
   - 변경한 축 (JSX / 스타일 / 구조 / 성능 / 타입 중 하나)
   - 스모크 e2e 결과, 화면이 바뀌는 PR 은 전/후 스크린샷
   - 성능 PR인 경우 First Load JS 전/후 수치
