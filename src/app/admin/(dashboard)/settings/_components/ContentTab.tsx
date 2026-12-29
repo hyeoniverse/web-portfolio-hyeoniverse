@@ -334,7 +334,12 @@ export default function ContentTab({
                 en={{ value: config.footer.copyright, onChange: (v) => update("footer", "copyright", v) }}
                 ko={{ value: config.footer.copyright_ko, onChange: (v) => update("footer", "copyright_ko", v) }}
               />
-              {/* 음원을 바꾸면 아래 곡명 · 아티스트 · 출처도 함께 바꾸게 되므로 한 섹션에 둔다 */}
+              <div className={styles.fieldPair}>
+                <Field label={t("admin.settings.musicCreditTitle")} value={config.footer.musicCreditTitle} onChange={(v) => update("footer", "musicCreditTitle", v)} placeholder="Ghost Duet" />
+                <Field label={t("admin.settings.musicCreditArtist")} value={config.footer.musicCreditArtist} onChange={(v) => update("footer", "musicCreditArtist", v)} placeholder="Louie Zong" />
+              </div>
+              <Field label={t("admin.settings.musicCreditUrl")} value={config.footer.musicCreditUrl} onChange={(v) => update("footer", "musicCreditUrl", v)} placeholder="https://youtube.com/..." maxHint={null} />
+              {/* 음원을 바꾸면 위의 곡명 · 아티스트 · 출처도 함께 바꾸게 되므로 한 섹션에 둔다 */}
               <UploadField
                 kind="audio"
                 label={t("admin.settings.bgmFile")}
@@ -345,11 +350,6 @@ export default function ContentTab({
                 onUploaded={(url) => update("bgm", "url", url)}
                 onRemove={() => update("bgm", "url", "")}
               />
-              <div className={styles.fieldPair}>
-                <Field label={t("admin.settings.musicCreditTitle")} value={config.footer.musicCreditTitle} onChange={(v) => update("footer", "musicCreditTitle", v)} placeholder="Ghost Duet" />
-                <Field label={t("admin.settings.musicCreditArtist")} value={config.footer.musicCreditArtist} onChange={(v) => update("footer", "musicCreditArtist", v)} placeholder="Louie Zong" />
-              </div>
-              <Field label={t("admin.settings.musicCreditUrl")} value={config.footer.musicCreditUrl} onChange={(v) => update("footer", "musicCreditUrl", v)} placeholder="https://youtube.com/..." maxHint={null} />
             </div>
           </section>
 
