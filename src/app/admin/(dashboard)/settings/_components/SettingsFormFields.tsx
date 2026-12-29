@@ -434,11 +434,11 @@ export function UploadField({ kind, label, url, uploadLabel, removeLabel, onUplo
   // 파일(이력서·BGM) — 파일명 링크 + 버튼
   return (
     <div className={styles.fieldRow}>
-      <label className={styles.fieldLabel}>
+      <label className={`${styles.fieldLabel} ${styles.fileLabel}`}>
         {label}
         {hint && <span className={styles.fieldLabelHint}>{hint}</span>}
       </label>
-      <div className={styles.logoUpload}>
+      <div className={styles.fileRow}>
         {url && (
           <a href={url} target="_blank" rel="noopener noreferrer" className={styles.resumeFile}>
             {icon}

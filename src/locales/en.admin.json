@@ -402,7 +402,6 @@
       "musicCreditTitle": "Song Title",
       "musicCreditArtist": "Artist",
       "musicCreditUrl": "Music Credit URL",
-      "bgm": "Background Music",
       "bgmFile": "BGM File",
       "bgmUploadHint": "MP3, WAV, OGG, etc. · Max 10MB",
       "uploadBgm": "Upload Audio",

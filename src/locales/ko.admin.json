@@ -402,7 +402,6 @@
       "musicCreditTitle": "곡명",
       "musicCreditArtist": "아티스트",
       "musicCreditUrl": "음원 출처 링크",
-      "bgm": "배경 음악",
       "bgmFile": "BGM 파일",
       "bgmUploadHint": "MP3, WAV, OGG 등 · 최대 10MB",
       "uploadBgm": "오디오 업로드",

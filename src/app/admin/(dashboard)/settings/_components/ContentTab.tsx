@@ -327,7 +327,7 @@ export default function ContentTab({
 
           {/* Footer */}
           <section className={styles.section}>
-            <SectionHeader title="Footer" paths={["footer"]} {...sh} />
+            <SectionHeader title="Footer" paths={["footer", "bgm"]} {...sh} />
             <div className={styles.fields}>
               <BilingualFieldPair
                 label={t("admin.settings.footerCopyright")}
@@ -339,6 +339,17 @@ export default function ContentTab({
                 <Field label={t("admin.settings.musicCreditArtist")} value={config.footer.musicCreditArtist} onChange={(v) => update("footer", "musicCreditArtist", v)} placeholder="Louie Zong" />
               </div>
               <Field label={t("admin.settings.musicCreditUrl")} value={config.footer.musicCreditUrl} onChange={(v) => update("footer", "musicCreditUrl", v)} placeholder="https://youtube.com/..." maxHint={null} />
+              {/* 음원을 바꾸면 위의 곡명 · 아티스트 · 출처도 함께 바꾸게 되므로 한 섹션에 둔다 */}
+              <UploadField
+                kind="audio"
+                label={t("admin.settings.bgmFile")}
+                hint={t("admin.settings.bgmUploadHint")}
+                url={config.bgm.url}
+                uploadLabel={t("admin.settings.uploadBgm")}
+                removeLabel={t("admin.settings.removeLogo")}
+                onUploaded={(url) => update("bgm", "url", url)}
+                onRemove={() => update("bgm", "url", "")}
+              />
             </div>
           </section>
 

@@ -168,7 +168,7 @@ The sign-in screen is `/admin/login`. The **Login** link in the footer goes ther
 
 | Tab | Contents |
 |----|------|
-| General | Personal info and contact, SEO metadata (including the default content language), BGM |
+| General | Personal info and contact, SEO metadata (including the default content language) |
 | Content | Home · Profile · Works · Posts sub-tabs |
 | Library | Calendars, polls, custom emojis, cover history, files, comment images |
 | Appearance | Theme, typography, date picker style, brand (logo, favicon) |

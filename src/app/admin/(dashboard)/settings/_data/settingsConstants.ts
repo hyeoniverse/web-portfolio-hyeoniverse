@@ -19,10 +19,10 @@ export {
 export const TAB_IDS = ["general", "content", "library", "appearance", "services", "account"] as const;
 
 export const TAB_CONFIG_KEYS: Record<string, (keyof SiteConfigData)[]> = {
-  general: ["personal", "contact", "metadata", "bgm"],
+  general: ["personal", "contact", "metadata"],
   /* brand 는 외관 탭(BrandSection)으로 옮겨져 content 에서 뺐다 — 양쪽에 두면 충돌 패널이
      콘텐츠>HOME 에 뜨고, 콘텐츠 탭 저장이 브랜드 변경까지 스냅샷해 덮어쓴다 */
-  content: ["hero", "home3d", "homeIntro", "services", "marquee", "cta", "loading", "footer", "posts", "works", "profile", "about", "socialLinks"],
+  content: ["hero", "home3d", "homeIntro", "services", "marquee", "cta", "loading", "footer", "bgm", "posts", "works", "profile", "about", "socialLinks"],
   appearance: ["theme", "typography", "datePickerStyle", "brand"],
   services: ["emailService", "aiCover", "aiSummary", "aiModels", "recaptcha", "translation", "tts", "commentEmailNotify", "notifyEmailTypes", "comments", "media"],
 };
@@ -146,7 +146,7 @@ export type LibrarySection = (typeof LIBRARY_SECTIONS)[number];
 
 /** content 탭 내 siteConfig 키 → sub-tab 매핑 */
 export const CONTENT_SUBTAB_KEYS: Record<ContentSubTab, (keyof SiteConfigData)[]> = {
-  home: ["hero", "home3d", "homeIntro", "services", "marquee", "cta", "loading", "footer", "socialLinks"],
+  home: ["hero", "home3d", "homeIntro", "services", "marquee", "cta", "loading", "footer", "bgm", "socialLinks"],
   profile: ["profile"],
   works: ["works"],
   posts: ["posts"],

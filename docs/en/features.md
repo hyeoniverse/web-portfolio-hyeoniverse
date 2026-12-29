@@ -10,7 +10,7 @@ The features visitors and admins use on screen, listed by page. How they are bui
 - **Korean · English**: The language button in the navigation switches the UI text. Posts and works keep separate ko · en fields. For any other language, a translation cached in `content_translations` is shown.
 - **Smooth scrolling · page transitions**: Lenis scrolling, plus a transition that moves the card image into the hero position when opening a detail page.
 - **Cursor**: A cursor follows the mouse and changes shape and label over links, images, and drag areas.
-- **BGM**: Background music is toggled in the navigation. The audio file is uploaded in admin Settings › General.
+- **BGM**: Background music is toggled in the navigation. The audio file is uploaded in admin Settings › Content › HOME, under Footer.
 - **Contact**: Messages are sent from the "Get in Touch" drawer. The server (`/api/contact`) sends them through the chosen provider (Web3Forms · Formspree · EmailJS), and attachments go to a private bucket and are attached as download links.
 - **Reduced motion**: With the device's "reduce motion" setting on, self-moving videos, marquees, auto-advance, and rotation stop.
 
