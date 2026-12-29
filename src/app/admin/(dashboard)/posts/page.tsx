@@ -7,12 +7,12 @@ import PostsClient from "./PostsClient";
 export default async function AdminPostsPage() {
   const cfg = await getSiteConfig();
   const perPage = cfg.posts?.adminPerPage ?? 20;
-  const { posts, total, totalPages } = await fetchAdminPostsFirstPage(perPage);
+  const { posts, counts, totalPages } = await fetchAdminPostsFirstPage(perPage);
 
   return (
     <PostsClient
       initialPosts={posts}
-      initialTotalCount={total}
+      initialCounts={counts}
       initialTotalPages={totalPages}
       initialPerPage={perPage}
     />

@@ -9,6 +9,7 @@ import { ensurePostCategory, expandPostCategoryFilters } from "@/lib/api/validat
 import { requireAuth } from "@/lib/api/requireAuth";
 import { applySearchQuery } from "@/lib/api/applySearchQuery";
 import { ADMIN_LIST_COLS } from "@/lib/api/adminPostList";
+import { fetchPublishCounts } from "@/lib/api/publishCounts";
 import type { SyntaxMode } from "@/lib/searchQuery";
 import type { PostFormData } from "@/types/post";
 import { mulberry32 } from "@/utils/seededRandom";
@@ -37,6 +38,12 @@ export async function GET(request: Request) {
     if (auth.error) return auth.error;
     supabase = auth.supabase;
   }
+
+  /* 관리 목록 제목에 쓰는 전체 · 발행 개수. all=true 를 쓰는 다른 화면은 필요 없으므로 달라고 할 때만 센다.
+     목록 조회와 나란히 돌도록 여기서 시작하고 응답을 만들 때 기다린다 */
+  const countsPromise = showAll && searchParams.get("counts") === "true"
+    ? fetchPublishCounts(supabase, "posts")
+    : undefined;
 
   const sort = searchParams.get(QUERY_PARAM.sort) ?? "newest";
   // popular 정렬의 역방향 지원 — sortDir=asc 면 score 작은 순(비인기순)
@@ -183,6 +190,7 @@ export async function GET(request: Request) {
       page,
       totalPages: Math.ceil((totalCount ?? 0) / limit),
       facets: computeTagFacet((rawData ?? []) as Array<{ tags?: string[] | null }>),
+      counts: await countsPromise,
     });
   }
 
@@ -209,6 +217,7 @@ export async function GET(request: Request) {
       page,
       totalPages: Math.ceil((totalCount ?? all.length) / limit),
       facets: computeTagFacet((rawData ?? []) as Array<{ tags?: string[] | null }>),
+      counts: await countsPromise,
     });
   }
 
@@ -234,6 +243,7 @@ export async function GET(request: Request) {
     page,
     totalPages: Math.ceil((count ?? 0) / limit),
     facets,
+    counts: await countsPromise,
   });
   // 공개 목록은 짧은 TTL + stale-while-revalidate
   if (!showAll && !showTrash) {

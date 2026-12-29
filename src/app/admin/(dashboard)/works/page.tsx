@@ -31,6 +31,7 @@ import AdminListShell, {
 import T from "@/components/ui/T";
 import StatusBadge from "@/components/ui/StatusBadge/StatusBadge";
 import StickyGlassBar from "@/components/admin/StickyGlassBar/StickyGlassBar";
+import PublishCountTitle from "@/components/admin/PublishCountTitle";
 import AdminTable, {
   adminTableStyles as ts,
   type AdminTableColumn,
@@ -40,7 +41,7 @@ import SearchCapsule from "@/components/ui/SearchCapsule/SearchCapsule";
 import { useModalStore } from "@/stores/modalStore";
 import { ModalConfirm } from "@/components/ui/ModalTemplates";
 import BulkCategoryModal from "@/components/admin/BulkCategoryModal";
-import type { BilingualCategory } from "@/types/common";
+import type { BilingualCategory, PublishCounts } from "@/types/common";
 import { sendAction, sendActions } from "@/lib/sendAction";
 import styles from "./AdminWorks.module.css";
 import Pressable from "@/components/ui/Pressable";
@@ -174,6 +175,8 @@ export default function AdminWorksPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
+  /* 제목 옆에 붙는 전체 · 발행 개수(필터와 무관) */
+  const [counts, setCounts] = useState<PublishCounts | null>(null);
 
   /* Filters & sort */
   const [search, setSearch] = useState("");
@@ -252,6 +255,7 @@ export default function AdminWorksPage() {
     if (!silent) setLoading(true);
     const params = new URLSearchParams({
       all: "true",
+      counts: "true",
       page: String(page),
       limit: String(perPage),
       sort,
@@ -269,6 +273,7 @@ export default function AdminWorksPage() {
     setWorks(data.works ?? []);
     setTotalPages(data.totalPages ?? 1);
     setTotalCount(data.total ?? data.works?.length ?? 0);
+    if (data.counts) setCounts(data.counts);
     if (!silent) setLoading(false);
   }, [page, perPage, sort, filterCategory, filterNature, filterYear, search, searchType, syntaxMode]);
 
@@ -430,13 +435,17 @@ export default function AdminWorksPage() {
   const handleToggleWorkPublished = useCallback(async (work: Work) => {
     const next = !work.published;
     setWorks((prev) => prev.map((w) => (w.id === work.id ? { ...w, published: next } : w)));
+    setCounts((c) => c && { ...c, published: c.published + (next ? 1 : -1) });
     const res = await sendAction(`/api/works/${work.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ published: next }),
     }, t, t("admin.common.publishFailed"));
-    if (!res) setWorks((prev) => prev.map((w) => (w.id === work.id ? { ...w, published: work.published } : w)));
-  }, [t]);
+    if (!res) {
+      setWorks((prev) => prev.map((w) => (w.id === work.id ? { ...w, published: work.published } : w)));
+      setCounts((c) => c && { ...c, published: c.published + (work.published ? 1 : -1) });
+    }
+  }, [setCounts, t]);
 
   const columns: AdminTableColumn<Work>[] = useMemo(
     () => [
@@ -716,8 +725,7 @@ export default function AdminWorksPage() {
     <BusyOverlay show={busy} />
     <AdminListShell
       icon={<Folder size={26} strokeWidth={1.6} />}
-      /* 제목 옆 숫자는 거른 결과가 아니라 전체 개수다 — 목록이 몇 쪽이든 같은 값이다 */
-      title={`${t("admin.works.title")} (${totalCount})`}
+      title={<PublishCountTitle title={t("admin.works.title")} counts={counts} />}
       newHref="/admin/works/new"
       newLabel={t("admin.works.newWork")}
       afterTable={trashSection}

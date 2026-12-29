@@ -1,0 +1,7 @@
+.counts {
+  margin-left: var(--spacing-8);
+  font: var(--font-body-md);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

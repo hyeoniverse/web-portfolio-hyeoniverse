@@ -14,6 +14,12 @@ export interface BilingualCategory {
   children?: BilingualCategory[];
 }
 
+/** 관리 목록의 전체 · 발행 개수(휴지통 제외) */
+export interface PublishCounts {
+  total: number;
+  published: number;
+}
+
 /** 한국어/영어 이중언어 텍스트 */
 export type LocalizedText = Record<Language, string>;
 
