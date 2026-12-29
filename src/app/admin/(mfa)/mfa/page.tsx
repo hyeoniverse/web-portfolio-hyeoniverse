@@ -126,6 +126,7 @@ export default function AdminMfaPage() {
 
         {ready && !enrollment && factors.length > 1 && (
           <Select
+            width="full"
             value={factorId}
             options={factors.map((f) => ({ value: f.id, label: f.name || f.id.slice(0, 8) }))}
             onChange={setFactorId}
