@@ -59,6 +59,11 @@ updates:
       # 29.x 패치/마이너는 계속 받는다. 프로젝트를 Node 22+ 로 이전하면 해제. (#526)
       - dependency-name: "jsdom"
         update-types: ["version-update:semver-major"]
+      # @xyflow/react 13 — useStore 와 applyNodeChanges · applyEdgeChanges 가 없어져 타입 검사가 실패한다.
+      # fitView 여백 · 색 모드 기본값 · CSS 레이어도 바뀌어 화면 확인이 필요하다. 12.x 는 계속 받는다.
+      # 글 편집기 다이어그램과 About ERD 를 v13 으로 이전하면 해제. (#1613)
+      - dependency-name: "@xyflow/react"
+        update-types: ["version-update:semver-major"]
 
   # GitHub Actions — 매월 1회
   - package-ecosystem: github-actions
