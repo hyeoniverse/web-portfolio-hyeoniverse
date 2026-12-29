@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { fetchPublishCounts } from "@/lib/api/publishCounts";
+import type { PublishCounts } from "@/types/common";
 import type { Post } from "@/types/post";
 
 /* admin 목록이 쓰는 컬럼 — 본문(content/content_en, 글당 수십 KB)만 빼고 나머지는 전부 명시한다.
@@ -17,20 +19,23 @@ export const ADMIN_LIST_COLS =
  */
 export async function fetchAdminPostsFirstPage(
   limit: number,
-): Promise<{ posts: Post[]; total: number; totalPages: number }> {
+): Promise<{ posts: Post[]; counts: PublishCounts | null; totalPages: number }> {
   const supabase = await createClient();
-  const { data, count } = await supabase
-    .from("posts")
-    .select(`${ADMIN_LIST_COLS}, series:series_id(title, title_en)`, { count: "exact" })
-    .is("deleted_at", null)
-    .order("created_at", { ascending: false })
-    .range(0, limit - 1);
+  const [{ data, count }, counts] = await Promise.all([
+    supabase
+      .from("posts")
+      .select(`${ADMIN_LIST_COLS}, series:series_id(title, title_en)`, { count: "exact" })
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .range(0, limit - 1),
+    fetchPublishCounts(supabase, "posts"),
+  ]);
 
   return {
     /* 목록은 본문(content) 컬럼을 일부러 빼므로 Post 와 완전히 겹치지 않는다 — /api/posts 의 admin
        목록이 client 에서 Post 로 다뤄지는 것과 같은 취급이다. */
     posts: (data ?? []) as unknown as Post[],
-    total: count ?? 0,
+    counts,
     totalPages: Math.ceil((count ?? 0) / limit),
   };
 }

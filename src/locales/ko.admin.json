@@ -245,6 +245,8 @@
       "lockedSeconds": "로그인 시도가 너무 많습니다. {{n}}초 후 다시 시도해주세요."
     },
     "common": {
+      "countTotal": "전체 {{count}}",
+      "countPublished": "발행 {{count}}",
       "noContent": "내용 없음",
       "delete": "삭제",
       "cancel": "취소",

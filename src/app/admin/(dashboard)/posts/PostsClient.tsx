@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import BusyOverlay from "@/components/admin/BusyOverlay/BusyOverlay";
 import dynamic from "next/dynamic";
-import type { LocalizedText } from "@/types/common";
+import type { LocalizedText, PublishCounts } from "@/types/common";
 import type { GithubImportResponse } from "@/types";
 import { QUERY_PARAM } from "@/constants";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -26,6 +26,7 @@ import { useMyRole } from "@/hooks/useMyRole";
 import AdminListShell, {
   adminShellStyles as shell,
 } from "@/components/admin/AdminListShell";
+import PublishCountTitle from "@/components/admin/PublishCountTitle";
 import AdminTable from "@/components/admin/AdminTable/AdminTable";
 import StickyGlassBar from "@/components/admin/StickyGlassBar/StickyGlassBar";
 import { useModalStore } from "@/stores/modalStore";
@@ -52,12 +53,12 @@ const PAGE_SIZE_OPTIONS = pageSizeOptions(10, 20, 50, 100);
 interface PostsClientProps {
   /* 서버가 미리 그려 내려보낸 기본 뷰(필터 없음·최신순) 1페이지. 첫 조회를 건너뛰는 근거다. */
   initialPosts: Post[];
-  initialTotalCount: number;
+  initialCounts: PublishCounts | null;
   initialTotalPages: number;
   initialPerPage: number;
 }
 
-export default function PostsClient({ initialPosts, initialTotalCount, initialTotalPages, initialPerPage }: PostsClientProps) {
+export default function PostsClient({ initialPosts, initialCounts, initialTotalPages, initialPerPage }: PostsClientProps) {
   const { t, language } = useLanguage();
   const siteConf = useSiteConfig();
   const router = useRouter();
@@ -69,8 +70,8 @@ export default function PostsClient({ initialPosts, initialTotalCount, initialTo
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(initialTotalPages);
-  /* 제목 옆에 붙는 전체 개수 — 목록 응답이 세어 준다. 첫 조회를 건너뛰므로 처음 값은 서버가 넘긴다 */
-  const [totalCount, setTotalCount] = useState(initialTotalCount);
+  /* 제목 옆에 붙는 전체 · 발행 개수(필터와 무관). 첫 조회를 건너뛰므로 처음 값은 서버가 넘긴다 */
+  const [counts, setCounts] = useState(initialCounts);
 
   /* Filters & sort */
   const [search, setSearch] = useState("");
@@ -178,6 +179,7 @@ export default function PostsClient({ initialPosts, initialTotalCount, initialTo
     setLoading(true);
     const params = new URLSearchParams({
       all: "true",
+      counts: "true",
       page: String(page),
       limit: String(perPage),
       sort,
@@ -194,7 +196,7 @@ export default function PostsClient({ initialPosts, initialTotalCount, initialTo
     const data = await res.json();
     setPosts(data.posts ?? []);
     setTotalPages(data.totalPages ?? 1);
-    setTotalCount(data.total ?? data.posts?.length ?? 0);
+    if (data.counts) setCounts(data.counts);
     setLoading(false);
   }, [page, perPage, sort, filterCategory, filterSeries, effectiveAuthor, debouncedSearch, searchType, syntaxMode]);
 
@@ -411,13 +413,17 @@ export default function PostsClient({ initialPosts, initialTotalCount, initialTo
     const next = !post.published;
     if (!guardWritableRef.current(post)) return;
     setPosts((prev) => prev.map((p) => (p.id === post.id ? { ...p, published: next } : p)));
+    setCounts((c) => c && { ...c, published: c.published + (next ? 1 : -1) });
     const res = await sendAction(`/api/posts/${post.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ published: next }),
     }, t, t("admin.common.publishFailed"));
-    if (!res) setPosts((prev) => prev.map((p) => (p.id === post.id ? { ...p, published: post.published } : p)));
-  }, [t]);
+    if (!res) {
+      setPosts((prev) => prev.map((p) => (p.id === post.id ? { ...p, published: post.published } : p)));
+      setCounts((c) => c && { ...c, published: c.published + (post.published ? 1 : -1) });
+    }
+  }, [setCounts, t]);
 
   const columns = useMemo(() => createPostColumns(t, handleTogglePublished), [t, handleTogglePublished]);
 
@@ -449,7 +455,7 @@ export default function PostsClient({ initialPosts, initialTotalCount, initialTo
     <BusyOverlay show={busy} />
     <AdminListShell
       icon={<FileText size={26} strokeWidth={1.6} />}
-      title={`${t("admin.posts.title")} (${totalCount})`}
+      title={<PublishCountTitle title={t("admin.posts.title")} counts={counts} />}
       newHref="/admin/posts/new"
       newLabel={t("admin.posts.newPost")}
       headerExtra={

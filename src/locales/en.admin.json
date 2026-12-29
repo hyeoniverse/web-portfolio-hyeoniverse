@@ -245,6 +245,8 @@
       "lockedSeconds": "Too many login attempts. Try again in {{n}}s."
     },
     "common": {
+      "countTotal": "{{count}} total",
+      "countPublished": "{{count}} published",
       "noContent": "No content",
       "delete": "Delete",
       "cancel": "Cancel",

@@ -11,6 +11,7 @@ import { PERM } from "@/lib/api/roles";
 import { placeWork, renumberWorks } from "@/lib/api/placeWork";
 import { revalidatePublicWorks } from "@/lib/api/revalidateWorks";
 import { applySearchQuery } from "@/lib/api/applySearchQuery";
+import { fetchPublishCounts } from "@/lib/api/publishCounts";
 import type { SyntaxMode } from "@/lib/searchQuery";
 /* 휴지통 목록이 쓰는 칸 — 표·미리보기 툴팁·편집 권한 판정(author_ids)에 쓰는 것만 읽는다.
    설명과 랜딩 데이터는 뺀다.
@@ -41,6 +42,11 @@ export async function GET(request: Request) {
     if (auth.error) return auth.error;
     supabase = auth.supabase;
   }
+
+  /* 관리 목록 제목에 쓰는 전체 · 발행 개수 — 달라고 할 때만 목록 조회와 나란히 센다 */
+  const countsPromise = showAll && searchParams.get("counts") === "true"
+    ? fetchPublishCounts(supabase, "works")
+    : undefined;
 
   let query = supabase.from("works").select(showTrash ? WORKS_TRASH_COLS : "*", { count: "exact" });
 
@@ -123,6 +129,7 @@ export async function GET(request: Request) {
     total,
     page: page || 1,
     totalPages: limit > 0 ? Math.ceil(total / limit) : 1,
+    counts: await countsPromise,
   });
   if (!showAll && !showTrash) {
     res.headers.set("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
