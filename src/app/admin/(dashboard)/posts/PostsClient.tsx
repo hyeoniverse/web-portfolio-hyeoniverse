@@ -52,11 +52,12 @@ const PAGE_SIZE_OPTIONS = pageSizeOptions(10, 20, 50, 100);
 interface PostsClientProps {
   /* 서버가 미리 그려 내려보낸 기본 뷰(필터 없음·최신순) 1페이지. 첫 조회를 건너뛰는 근거다. */
   initialPosts: Post[];
+  initialTotalCount: number;
   initialTotalPages: number;
   initialPerPage: number;
 }
 
-export default function PostsClient({ initialPosts, initialTotalPages, initialPerPage }: PostsClientProps) {
+export default function PostsClient({ initialPosts, initialTotalCount, initialTotalPages, initialPerPage }: PostsClientProps) {
   const { t, language } = useLanguage();
   const siteConf = useSiteConfig();
   const router = useRouter();
@@ -68,8 +69,8 @@ export default function PostsClient({ initialPosts, initialTotalPages, initialPe
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(initialTotalPages);
-  /* 제목 옆에 붙는 전체 개수 — 목록 응답이 세어 준다 */
-  const [totalCount, setTotalCount] = useState(0);
+  /* 제목 옆에 붙는 전체 개수 — 목록 응답이 세어 준다. 첫 조회를 건너뛰므로 처음 값은 서버가 넘긴다 */
+  const [totalCount, setTotalCount] = useState(initialTotalCount);
 
   /* Filters & sort */
   const [search, setSearch] = useState("");
