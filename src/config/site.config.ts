@@ -332,7 +332,7 @@ export const siteConfig = {
     copyright_ko: `HYEON © ${new Date().getFullYear()}, All Rights Reserved`,
     musicCreditTitle: "Ghost Duet",
     musicCreditArtist: "Louie Zong  ",
-    musicCreditUrl: "https://www.youtube.com/channel/UCdkkQvJoB0kGgYHCYwSkdww",
+    musicCreditUrl: "https://louiezong.bandcamp.com/album/ghost-songs",
   },
 
   // ---------------------------------------------------------------------------
