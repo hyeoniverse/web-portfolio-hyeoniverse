@@ -21,7 +21,8 @@ import { profileDefaults, isProfileAllOpen, toggleProfileAll, type ProfileExpand
 import { ProfileSectionProvider, type ProfileKey } from "@/components/admin/ProfileSectionActions";
 import type { ProfileData } from "@/types/profile";
 import { TAB_IDS, TAB_CONFIG_KEYS, CONTENT_SUBTAB_KEYS, type TabId, CONTENT_SUBTABS, type ContentSubTab, LIBRARY_SECTIONS, type LibrarySection, deepMerge, deepEqual, computeDelta, extractDefaults, detectConflicts, isDeltaFormat, filterOrphanedKeys, getTabForConfigPath, getContentSubTabForKey, getByPath, setByPath, type ConfigConflict } from "./_data/settingsConstants";
-import { buildDeltaPayload as sharedBuildDeltaPayload } from "@/lib/settingsDelta";
+import { notifySettingsUpdated } from "@/lib/settingsBroadcast";
+import { buildDeltaPayload as sharedBuildDeltaPayload, keepPendingDefaults } from "@/lib/settingsDelta";
 import GeneralTab from "./_components/GeneralTab";
 import { preloadSettingsTab } from "./_components/settingsTabLoaders";
 import SectionHeader from "./_components/SectionHeader";
@@ -89,6 +90,8 @@ async function sourceTranslated(res: Response): Promise<boolean> {
   const body = (await res.clone().json().catch(() => null)) as { sourceTranslated?: unknown } | null;
   return body?.sourceTranslated === true;
 }
+
+const getConflictKey = (c: ConfigConflict) => `${c.source}:${c.path}`;
 
 export default function SettingsPage() {
   const { t } = useLanguage();
@@ -224,6 +227,7 @@ export default function SettingsPage() {
   const [allConflicts, setAllConflicts] = useState<ConfigConflict[]>([]);
   const [checkedConflicts, setCheckedConflicts] = useState<Set<string>>(new Set());
   const [conflictExpanded, setConflictExpanded] = useState(false);
+  const [applyingConflicts, setApplyingConflicts] = useState(false);
 
   // 현재 탭/서브탭에 해당하는 충돌만 필터
   const tabConflicts = useMemo(() => {
@@ -405,24 +409,10 @@ export default function SettingsPage() {
       const siteConfigConflicts = checkedItems.filter((c) => c.source === "siteConfig");
       const profileConflicts = checkedItems.filter((c) => c.source === "profile");
 
-      if (siteConfigConflicts.length > 0) {
-        const defaults = structuredClone(siteConfig) as unknown as Record<string, unknown>;
-        for (const c of siteConfigConflicts) {
-          const parts = c.path.split(".");
-          if (parts.length === 1) {
-            merged[parts[0]] = defaults[parts[0]];
-          } else {
-            const section = { ...(merged[parts[0]] as Record<string, unknown>) };
-            const defSection = defaults[parts[0]] as Record<string, unknown>;
-            if (section && defSection) {
-              section[parts[1]] = defSection[parts[1]];
-              merged[parts[0]] = section;
-            }
-          }
-        }
+      let mergedConfig = merged as unknown as SiteConfigData;
+      for (const c of siteConfigConflicts) {
+        mergedConfig = setByPath(mergedConfig, c.path, structuredClone(getByPath(siteConfig, c.path)));
       }
-
-      const mergedConfig = merged as unknown as SiteConfigData;
 
       // ── 체크된 profile 충돌을 머지 ──
       let mergedProfile = profileData;
@@ -482,11 +472,7 @@ export default function SettingsPage() {
       setMessage(t("admin.settings.saveSuccess"));
       // 탭 favicon 즉시 갱신 (reload 전에도 최신 반영)
       try { window.dispatchEvent(new Event(FAVICON_REFRESH_EVENT)); } catch {}
-      try {
-        const bc = new BroadcastChannel("settings-updated");
-        bc.postMessage({ type: "settings-updated", timestamp: Date.now() });
-        bc.close();
-      } catch {}
+      notifySettingsUpdated();
       // full reload로 서버 config 반영 (router.refresh()는 hydration mismatch 유발)
       setTimeout(() => window.location.reload(), 600);
     } catch (err) {
@@ -660,11 +646,7 @@ export default function SettingsPage() {
       setConfig(applySaved);
       const othersUnsaved = !deepEqual(applySaved(source ?? config), merged);
       setMessage(t("admin.settings.saveSuccess"));
-      try {
-        const bc = new BroadcastChannel("settings-updated");
-        bc.postMessage({ type: "settings-updated", timestamp: Date.now() });
-        bc.close();
-      } catch {}
+      notifySettingsUpdated();
       /* 저장한 키가 전부 "이 화면에 안 보이는 것" 이면 새로고침하지 않는다.
          화면은 위의 setConfig 로 이미 갱신됐고, 다른 탭에는 BroadcastChannel 이 알린다.
          다른 섹션에 저장하지 않은 변경이 남아 있어도 새로고침하지 않는다 — 새로고침하면 그 변경이 사라진다. */
@@ -680,55 +662,6 @@ export default function SettingsPage() {
     }
   }, [config, buildDeltaPayload, t, validationError, NO_RELOAD_KEYS]);
 
-  // 단일 충돌 resolve (머지 결과 적용)
-  const resolveConflict = useCallback(async (c: ConfigConflict, mergedValue: unknown) => {
-    if (c.source === "siteConfig") {
-      const updated = { ...savedConfigRef.current } as Record<string, unknown>;
-      const parts = c.path.split(".");
-      if (parts.length === 1) {
-        updated[parts[0]] = mergedValue;
-      } else {
-        const section = { ...(updated[parts[0]] as Record<string, unknown>) };
-        section[parts[1]] = mergedValue;
-        updated[parts[0]] = section;
-      }
-      const mergedConfig = updated as unknown as SiteConfigData;
-      setConfig(structuredClone(mergedConfig));
-      savedConfigRef.current = structuredClone(mergedConfig);
-      await saveDelta(savedConfigRef.current);
-    } else if (c.source === "profile") {
-      setProfileData((prev) => {
-        const next = { ...prev };
-        (next as Record<string, unknown>)[c.path] = structuredClone(mergedValue);
-        return next;
-      });
-    }
-    setAllConflicts((prev) => prev.filter((x) => !(x.source === c.source && x.path === c.path)));
-    closeModal();
-    setTimeout(() => window.location.reload(), 600);
-  }, [saveDelta, closeModal]);
-
-  const openDiffModal = useCallback((c: ConfigConflict) => {
-    const label = c.source === "profile" ? (PROFILE_SECTION_LABELS[c.path] ?? c.path) : c.path;
-
-    openModal(
-      <DiffResolver
-        conflict={c}
-        label={label}
-        onResolve={(merged) => resolveConflict(c, merged)}
-        onDismiss={() => closeModal()}
-      />,
-      {
-        width: "min(90vw, 700px)",
-        closeButton: false,
-      },
-    );
-  }, [openModal, resolveConflict, closeModal]);
-
-  const getConflictKey = (c: ConfigConflict) => `${c.source}:${c.path}`;
-  const getConflictLabel = (c: ConfigConflict) =>
-    c.source === "profile" ? (PROFILE_SECTION_LABELS[c.path] ?? c.path) : c.path;
-
   const hasChanges = useMemo(() => {
     const keys = TAB_CONFIG_KEYS[activeTab] ?? [];
     for (const key of keys) {
@@ -737,6 +670,100 @@ export default function SettingsPage() {
     if (activeTab === "content" && !deepEqual(profileData, savedProfileRef.current)) return true;
     return false;
   }, [activeTab, config, profileData]);
+
+  /* 기본값이 바뀐 항목 반영 — 배너의 "선택 항목 반영" 과 비교 창의 적용이 함께 쓴다.
+     고른 항목의 경로만 저장하고, 고르지 않은 항목의 알림과 저장하지 않은 다른 변경은 남긴다. */
+  const applyConflicts = useCallback(async (items: { conflict: ConfigConflict; value: unknown }[]) => {
+    if (items.length === 0) return;
+    setApplyingConflicts(true);
+    setMessage("");
+    try {
+      const site = items.filter((i) => i.conflict.source === "siteConfig");
+      const profile = items.filter((i) => i.conflict.source === "profile");
+      const applied = new Set(items.map((i) => getConflictKey(i.conflict)));
+      const pending = allConflicts.filter((c) => !applied.has(getConflictKey(c)));
+      const send = async (url: string, body: unknown) => {
+        const res = await fetch(url, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) throw errorFromBody(await res.json().catch(() => null), res.status);
+        return res;
+      };
+      const settle = (done: typeof items) => {
+        const keys = new Set(done.map((i) => getConflictKey(i.conflict)));
+        setAllConflicts((prev) => prev.filter((c) => !keys.has(getConflictKey(c))));
+        setCheckedConflicts((prev) => new Set([...prev].filter((k) => !keys.has(k))));
+      };
+
+      if (site.length > 0) {
+        const put = (base: SiteConfigData) =>
+          site.reduce((acc, i) => setByPath(acc, i.conflict.path, structuredClone(i.value)), base);
+        const merged = put(savedConfigRef.current);
+        const payload = buildDeltaPayload(merged, site.map((i) => i.conflict.path));
+        const res = await send("/api/admin/settings", {
+          config: {
+            ...payload,
+            savedDefaults: keepPendingDefaults(payload.savedDefaults, pending.filter((c) => c.source === "siteConfig")),
+          },
+        });
+        if (await sourceTranslated(res)) {
+          window.location.reload();
+          return;
+        }
+        savedConfigRef.current = structuredClone(merged);
+        storedDeltaRef.current = structuredClone(payload.delta);
+        setConfig(put);
+        settle(site);
+      }
+
+      if (profile.length > 0) {
+        const put = (base: ProfileData) =>
+          profile.reduce((acc, i) => setByPath(acc, i.conflict.path, structuredClone(i.value)), base);
+        const merged = put(savedProfileRef.current);
+        await send("/api/admin/profile", {
+          data: merged,
+          savedDefaults: keepPendingDefaults(profileDefaults, pending.filter((c) => c.source === "profile")),
+        });
+        savedProfileRef.current = structuredClone(merged);
+        setProfileData(put);
+        settle(profile);
+      }
+
+      setMessage(t("admin.settings.saveSuccess"));
+      notifySettingsUpdated();
+      /* 사이트 설정은 네비 · 푸터 등 지금 화면에도 쓰여 다시 불러온다. 저장하지 않은 변경이 있으면 지우지 않으려고 그대로 둔다 */
+      if (site.length > 0 && !hasChanges) setTimeout(() => window.location.reload(), 600);
+    } catch (err) {
+      setMessage(saveFailure(err, t).message);
+    } finally {
+      setApplyingConflicts(false);
+    }
+  }, [allConflicts, buildDeltaPayload, hasChanges, t]);
+
+  const openDiffModal = useCallback((c: ConfigConflict) => {
+    const label = c.source === "profile" ? (PROFILE_SECTION_LABELS[c.path] ?? c.path) : c.path;
+
+    openModal(
+      <DiffResolver
+        conflict={c}
+        label={label}
+        onResolve={(merged) => {
+          closeModal();
+          void applyConflicts([{ conflict: c, value: merged }]);
+        }}
+        onDismiss={() => closeModal()}
+      />,
+      {
+        width: "min(90vw, 700px)",
+        closeButton: false,
+      },
+    );
+  }, [openModal, applyConflicts, closeModal]);
+
+  const getConflictLabel = (c: ConfigConflict) =>
+    c.source === "profile" ? (PROFILE_SECTION_LABELS[c.path] ?? c.path) : c.path;
 
   /* 위쪽 "기본값으로" — 지금 보는 탭(콘텐츠는 하위 탭)의 설정만 코드 기본값으로 되돌린다. 화면 위쪽에 있어 이 탭의
      단추로 읽히는데, 예전에는 설정 전체를 되돌려 홈 탭이 다 기본값이어도 다른 탭이 다르면 켜져 있었다.
@@ -1077,6 +1104,20 @@ export default function SettingsPage() {
                       }}
                     />
                     <span className={styles.conflictSelectAllLabel}><T k="admin.settings.conflictSelectAll" /></span>
+                    <Button
+                      variant="primary"
+                      className={styles.conflictApply}
+                      disabled={checkedConflicts.size === 0 || saving}
+                      loading={applyingConflicts}
+                      onClick={() => applyConflicts(
+                        tabConflicts
+                          .filter((c) => checkedConflicts.has(getConflictKey(c)))
+                          .map((c) => ({ conflict: c, value: c.codeDefault })),
+                      )}
+                    >
+                      <T k="admin.settings.conflictApply" />
+                      {checkedConflicts.size > 0 && <span className={styles.saveCount} aria-hidden>{checkedConflicts.size}</span>}
+                    </Button>
                   </div>
                   <div className={styles.conflictList}>
                     {tabConflicts.map((c) => {
