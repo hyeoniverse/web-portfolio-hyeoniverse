@@ -17,7 +17,7 @@ export const ADMIN_LIST_COLS =
  */
 export async function fetchAdminPostsFirstPage(
   limit: number,
-): Promise<{ posts: Post[]; totalPages: number }> {
+): Promise<{ posts: Post[]; total: number; totalPages: number }> {
   const supabase = await createClient();
   const { data, count } = await supabase
     .from("posts")
@@ -30,6 +30,7 @@ export async function fetchAdminPostsFirstPage(
     /* 목록은 본문(content) 컬럼을 일부러 빼므로 Post 와 완전히 겹치지 않는다 — /api/posts 의 admin
        목록이 client 에서 Post 로 다뤄지는 것과 같은 취급이다. */
     posts: (data ?? []) as unknown as Post[],
+    total: count ?? 0,
     totalPages: Math.ceil((count ?? 0) / limit),
   };
 }
