@@ -174,6 +174,14 @@ BREAKING CHANGE: API 응답이 { success: boolean } 에서
 
 ---
 
+## PR
+
+PR 제목도 커밋 제목과 같은 규칙으로 쓴다. 본문은 [PR 템플릿](../.github/pull_request_template.md)이 자동으로 채워지며, 해당 없는 절은 지운다.
+
+한 PR 에는 한 가지 일만 담는다. 리뷰하기 쉽고, 문제가 생겼을 때 그것만 되돌릴 수 있다.
+
+---
+
 ## 자동 검사
 
 Husky 의 `commit-msg` 훅(`.husky/commit-msg`)이 `commitlint --edit` 로 메시지를 검사한다. 위 표에서 "거부" 인 규칙을 어기면 커밋이 만들어지지 않는다.
