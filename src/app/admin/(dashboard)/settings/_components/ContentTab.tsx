@@ -327,12 +327,24 @@ export default function ContentTab({
 
           {/* Footer */}
           <section className={styles.section}>
-            <SectionHeader title="Footer" paths={["footer"]} {...sh} />
+            <SectionHeader title="Footer" paths={["footer", "bgm"]} {...sh} />
             <div className={styles.fields}>
               <BilingualFieldPair
                 label={t("admin.settings.footerCopyright")}
                 en={{ value: config.footer.copyright, onChange: (v) => update("footer", "copyright", v) }}
                 ko={{ value: config.footer.copyright_ko, onChange: (v) => update("footer", "copyright_ko", v) }}
+              />
+              {/* 일반 탭의 배경 음악과 같은 값이다. 탭을 옮기면 저장하지 않은 변경이 버려지므로, 음원과 출처를 한 번에
+                  바꿀 수 있게 여기에도 둔다 */}
+              <UploadField
+                kind="audio"
+                label={t("admin.settings.bgmFile")}
+                hint={t("admin.settings.footerBgmHint")}
+                url={config.bgm.url}
+                uploadLabel={t("admin.settings.uploadBgm")}
+                removeLabel={t("admin.settings.removeLogo")}
+                onUploaded={(url) => update("bgm", "url", url)}
+                onRemove={() => update("bgm", "url", "")}
               />
               <div className={styles.fieldPair}>
                 <Field label={t("admin.settings.musicCreditTitle")} value={config.footer.musicCreditTitle} onChange={(v) => update("footer", "musicCreditTitle", v)} placeholder="Ghost Duet" />

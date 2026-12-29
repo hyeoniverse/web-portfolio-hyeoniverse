@@ -405,6 +405,7 @@
       "bgm": "배경 음악",
       "bgmFile": "BGM 파일",
       "bgmUploadHint": "MP3, WAV, OGG 등 · 최대 10MB",
+      "footerBgmHint": "일반 탭의 배경 음악과 같은 파일 · 최대 10MB",
       "uploadBgm": "오디오 업로드",
       "resumeFile": "이력서 파일",
       "resumeUploadHint": "PDF · 최대 {{max}}MB",
