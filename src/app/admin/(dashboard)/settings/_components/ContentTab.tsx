@@ -334,12 +334,11 @@ export default function ContentTab({
                 en={{ value: config.footer.copyright, onChange: (v) => update("footer", "copyright", v) }}
                 ko={{ value: config.footer.copyright_ko, onChange: (v) => update("footer", "copyright_ko", v) }}
               />
-              {/* 일반 탭의 배경 음악과 같은 값이다. 탭을 옮기면 저장하지 않은 변경이 버려지므로, 음원과 출처를 한 번에
-                  바꿀 수 있게 여기에도 둔다 */}
+              {/* 음원을 바꾸면 아래 곡명 · 아티스트 · 출처도 함께 바꾸게 되므로 한 섹션에 둔다 */}
               <UploadField
                 kind="audio"
                 label={t("admin.settings.bgmFile")}
-                hint={t("admin.settings.footerBgmHint")}
+                hint={t("admin.settings.bgmUploadHint")}
                 url={config.bgm.url}
                 uploadLabel={t("admin.settings.uploadBgm")}
                 removeLabel={t("admin.settings.removeLogo")}

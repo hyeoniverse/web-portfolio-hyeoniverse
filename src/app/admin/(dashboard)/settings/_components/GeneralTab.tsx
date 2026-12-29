@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/providers/LanguageProvider";
 import type { SettingsTabProps } from "../_types";
-import Field, { UploadField, TagField } from "./SettingsFormFields";
+import Field, { TagField } from "./SettingsFormFields";
 import SectionHeader from "./SectionHeader";
 import Select from "@/components/ui/Select";
 import FieldRow from "@/components/ui/FieldRow";
@@ -30,7 +30,7 @@ export default function GeneralTab({ config, savedConfig, update, saveSection, r
         </div>
       </section>
 
-      {/* SEO / Metadata — 폼이 길어 2단에 넣으면 옆(BGM)이 비므로 전체 폭 세로 배치 */}
+      {/* SEO / Metadata — 폼이 길어 전체 폭 세로 배치 */}
       <section className={`${styles.section} ${styles.sectionWide}`}>
         <SectionHeader title={t("admin.settings.seoMetadata")} paths={["metadata"]} {...sh} />
         <div className={styles.fields}>
@@ -52,24 +52,6 @@ export default function GeneralTab({ config, savedConfig, update, saveSection, r
           </FieldRow>
         </div>
       </section>
-
-      {/* BGM */}
-      <section className={styles.section}>
-        <SectionHeader title={t("admin.settings.bgm")} paths={["bgm"]} {...sh} />
-        <div className={styles.fields}>
-          <UploadField
-            kind="audio"
-            label={t("admin.settings.bgmFile")}
-            hint={t("admin.settings.bgmUploadHint")}
-            url={config.bgm.url}
-            uploadLabel={t("admin.settings.uploadBgm")}
-            removeLabel={t("admin.settings.removeLogo")}
-            onUploaded={(url) => update("bgm", "url", url)}
-            onRemove={() => update("bgm", "url", "")}
-          />
-        </div>
-      </section>
-
     </>
   );
 }
