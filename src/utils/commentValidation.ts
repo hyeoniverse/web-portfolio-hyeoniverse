@@ -5,6 +5,8 @@
  * - 길이 제한, UUID 포맷, 제어문자 제거, 이메일 검증
  */
 
+import { stripTags } from "@/utils/stripTags";
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** UUID 포맷 검증 */
@@ -17,11 +19,6 @@ function stripControlChars(str: string): string {
   return str.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
 }
 
-/** HTML 태그 제거 */
-function stripHtmlTags(str: string): string {
-  return str.replace(/<[^>]*>/g, "");
-}
-
 /** 댓글 content 검증 + 정제 */
 export function sanitizeContent(raw: unknown): { valid: boolean; value: string; error?: string } {
   if (typeof raw !== "string") {
@@ -29,7 +26,7 @@ export function sanitizeContent(raw: unknown): { valid: boolean; value: string; 
   }
 
   let sanitized = stripControlChars(raw);
-  sanitized = stripHtmlTags(sanitized);
+  sanitized = stripTags(sanitized);
   const trimmed = sanitized.trim();
 
   if (!trimmed) {
@@ -99,7 +96,7 @@ export function validateNickname(raw: unknown): { valid: boolean; value: string;
   }
 
   let sanitized = stripControlChars(raw);
-  sanitized = stripHtmlTags(sanitized);
+  sanitized = stripTags(sanitized);
   const trimmed = sanitized.trim();
 
   if (trimmed.length > 50) {

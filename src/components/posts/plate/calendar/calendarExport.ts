@@ -102,9 +102,9 @@ function toJson(cal: CalendarData): string {
 
 // ── Markdown ── 테이블
 function mdCell(s: string): string {
-  return s.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+  return s.replace(/[\\|]/g, "\\$&").replace(/\r?\n/g, " ");
 }
-function toMarkdown(cal: CalendarData, title = "Calendar", language = "ko"): string {
+export function toMarkdown(cal: CalendarData, title = "Calendar", language = "ko"): string {
   const head = language === "ko" ? "| 날짜 | 시간 | 제목 | 라벨 | 태그 | 설명 |" : "| Date | Time | Title | Label | Tags | Description |";
   const lines = [`# ${title}`, "", head, "| --- | --- | --- | --- | --- | --- |"];
   for (const ev of sortedEvents(cal)) {

@@ -14,71 +14,10 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 
 import { BlockDropZone, useBlockDrag } from "../BlockDragHandle";
 
+import { parseEmbed } from "./parseEmbed";
 import { InlineCaption } from "./shared";
 
-type EmbedInfo =
-  | { type: "iframe"; src: string; aspect?: string }
-  | { type: "script"; platform: string; id: string; href: string }
-  | { type: "video"; src: string }
-  | null;
-
 /* 미디어 임베드 — 영상 · 외부 스크립트 임베드 — elements.tsx 에서 분리 (#680). */
-
-const VIDEO_EXTENSIONS = /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i;
-
-function parseEmbed(url: string): EmbedInfo {
-  // 직접 업로드된 비디오 파일
-  if (VIDEO_EXTENSIONS.test(url)) return { type: "video", src: url };
-
-  let m: RegExpMatchArray | null;
-  // YouTube
-  m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/)([\w-]+)/);
-  if (m) return { type: "iframe", src: `https://www.youtube.com/embed/${m[1]}` };
-  // YouTube Shorts
-  m = url.match(/youtube\.com\/shorts\/([\w-]+)/);
-  if (m) return { type: "iframe", src: `https://www.youtube.com/embed/${m[1]}` };
-  // Vimeo
-  m = url.match(/vimeo\.com\/(\d+)/);
-  if (m) return { type: "iframe", src: `https://player.vimeo.com/video/${m[1]}` };
-  // Spotify
-  m = url.match(/open\.spotify\.com\/(track|album|playlist|episode|show)\/([\w]+)/);
-  if (m) return { type: "iframe", src: `https://open.spotify.com/embed/${m[1]}/${m[2]}`, aspect: m[1] === "track" ? "352/80" : "352/380" };
-  // SoundCloud
-  if (/soundcloud\.com\//.test(url)) return { type: "iframe", src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&auto_play=false`, aspect: "100/166" };
-  // X (Twitter)
-  m = url.match(/(?:twitter\.com|x\.com)\/.+\/status\/(\d+)/);
-  if (m) return { type: "script", platform: "twitter", id: m[1], href: url };
-  // Instagram
-  m = url.match(/instagram\.com\/(?:p|reel)\/([\w-]+)/);
-  if (m) return { type: "script", platform: "instagram", id: m[1], href: url };
-  // Facebook post/video
-  if (/facebook\.com\/.+\/(posts|videos|photos)\//.test(url) || /fb\.watch\//.test(url)) {
-    return { type: "iframe", src: `https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(url)}&show_text=true&width=500`, aspect: "500/600" };
-  }
-  // TikTok
-  m = url.match(/tiktok\.com\/@[\w.]+\/video\/(\d+)/);
-  if (m) return { type: "iframe", src: `https://www.tiktok.com/embed/v2/${m[1]}`, aspect: "325/580" };
-  // Figma
-  if (/figma\.com\/(file|design|proto)\//.test(url)) {
-    return { type: "iframe", src: `https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(url)}` };
-  }
-  // CodePen
-  m = url.match(/codepen\.io\/([\w-]+)\/pen\/([\w]+)/);
-  if (m) return { type: "iframe", src: `https://codepen.io/${m[1]}/embed/${m[2]}?default-tab=result` };
-  // CodeSandbox — /s/<id>, /embed/<id>, /p/sandbox/<id>
-  m = url.match(/codesandbox\.io\/(?:s|embed)\/([\w-]+)/) || url.match(/codesandbox\.io\/p\/sandbox\/([\w-]+)/);
-  if (m) return { type: "iframe", src: `https://codesandbox.io/embed/${m[1]}?view=preview&hidenavigation=1`, aspect: "16/11" };
-  // StackBlitz — /edit/<slug>, /github/<owner>/<repo>
-  if (/stackblitz\.com\/(edit|github)\//.test(url)) {
-    const base = url.split(/[?#]/)[0];
-    return { type: "iframe", src: `${base}?embed=1&view=preview`, aspect: "16/11" };
-  }
-  // Google Maps
-  if (/google\.\w+\/maps/.test(url)) {
-    return { type: "iframe", src: `https://maps.google.com/maps?q=${encodeURIComponent(url)}&output=embed` };
-  }
-  return null;
-}
 
 /** X/Instagram embed script 로더 */
 function ScriptEmbed({ platform, href }: { platform: string; href: string }) {
@@ -266,7 +205,7 @@ export function MediaEmbedElement(props: PlateElementProps) {
   const iframeWidth = (el.width as number) || 0;
   const isIframe = embed?.type === "iframe";
   const iframeActive = isIframe && selected && focused;
-  const isYouTube = isIframe && /youtube\.com\/embed\//.test((embed as { src: string }).src || "");
+  const isYouTube = isIframe && embed.src.startsWith("https://www.youtube.com/embed/");
 
   // YouTube 옵션 (노드 속성에 저장)
   const ytStart = (el.ytStart as number) || 0;

@@ -3,6 +3,7 @@ import { jsonError } from "@/lib/api/response";
 import { requireOwner } from "@/lib/api/requireRole";
 import { getSecret } from "@/lib/getSecret";
 import { logGithubFailure } from "@/lib/serviceLog";
+import { stripTags } from "@/utils/stripTags";
 
 /**
  * GET /api/admin/giscus-repo?repo=owner/name — giscus 설정용
@@ -96,11 +97,10 @@ export async function GET(request: Request) {
   }
 
   // emojiHTML(<g-emoji>📣</g-emoji>) 안의 실제 유니코드 추출. 커스텀 img 이모지 등 추출 불가면 빈 값(:shortcode: 노출 방지).
-  const stripTags = (s: string) => (s || "").replace(/<[^>]*>/g, "").trim();
   const categories = (repository.discussionCategories?.nodes ?? []).map((c) => ({
     id: c.id,
     name: c.name,
-    emoji: stripTags(c.emojiHTML),
+    emoji: stripTags(c.emojiHTML || "").trim(),
   }));
 
   return NextResponse.json({

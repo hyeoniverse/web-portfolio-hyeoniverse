@@ -102,7 +102,8 @@ function parseRegexGroup(q: string): ParsedSearchQuery {
 export function parseSearchQuery(q: string, mode: SyntaxMode = "prefix"): ParsedSearchQuery {
   const trimmed = q.trim();
   if (!trimmed) return { required: [], excluded: [], phrases: [], or: [] };
-  const orSplit = trimmed.split(/\s+OR\s+/);
+  /* 앞뒤 공백은 하나씩만 본다(남은 공백은 아래에서 버려진다) — \s+ 로 잡으면 긴 공백에서 길이의 제곱만큼 걸린다 */
+  const orSplit = trimmed.split(/\sOR\s/).filter((part) => part.trim());
   const parse = mode === "regex" ? parseRegexGroup : parsePrefixGroup;
   if (orSplit.length === 1) return parse(trimmed);
   return { required: [], excluded: [], phrases: [], or: orSplit.map(parse) };

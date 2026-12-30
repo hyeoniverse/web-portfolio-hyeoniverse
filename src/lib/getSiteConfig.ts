@@ -12,6 +12,7 @@ function deepMerge<T extends Record<string, any>>(
 ): T {
   const result = { ...target } as any;
   for (const key of Object.keys(source)) {
+    if (key === "__proto__") continue; // 값이 아니라 객체의 원형을 바꾼다
     const val = source[key];
     if (val === undefined || val === null) continue;
     // 빈 문자열이 기본값을 덮어쓰지 않도록 방지

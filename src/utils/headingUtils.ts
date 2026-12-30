@@ -1,4 +1,5 @@
 import type { TocHeading } from "@/types";
+import { stripTags } from "@/utils/stripTags";
 
 /** 제목 → id 조각. 마크다운 렌더러와 richtext 처리(addIdsToHtml)가 같이 쓴다.
  *  여기 둔다 — MarkdownRenderer 에서 가져오면 marked · katex 가 richtext 글 · TIL 첫 로드까지 따라온다 */
@@ -8,7 +9,7 @@ export function slugify(text: string): string {
   let plain = text;
   for (let prev = ""; prev !== plain; ) {
     prev = plain;
-    plain = plain.replace(/<[^>]*>/g, "");
+    plain = stripTags(plain);
   }
   return plain
     .toLowerCase()
@@ -65,7 +66,7 @@ export function extractHeadings(content: string, isMarkdown: boolean): TocHeadin
   const regex = /<h([1-4])[^>]*>(.*?)<\/h\1>/gi;
   let m;
   while ((m = regex.exec(content)) !== null) {
-    const plainText = m[2].replace(/<[^>]*>/g, "");
+    const plainText = stripTags(m[2]);
     headings.push({
       level: parseInt(m[1]),
       text: plainText,
@@ -86,7 +87,7 @@ export function appendTocEntry(headings: TocHeading[], entry: Omit<TocHeading, "
 export function addIdsToHtml(html: string): string {
   const slug = createSlugger();
   return html.replace(/<h([1-4])([^>]*)>(.*?)<\/h\1>/gi, (_, level, attrs, text) => {
-    const plainText = text.replace(/<[^>]*>/g, "");
+    const plainText = stripTags(text);
     const id = slug(plainText);
     return `<h${level}${attrs} id="${id}">${text}</h${level}>`;
   });

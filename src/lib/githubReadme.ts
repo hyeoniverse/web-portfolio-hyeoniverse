@@ -7,6 +7,7 @@
  *
  * 파싱은 정규식으로 한다 — 마크다운 파서를 서버에 들이기에는 뽑을 것이 세 가지뿐이다.
  */
+import { stripTags } from "@/utils/stripTags";
 
 /* 표지로 쓰면 안 되는 이미지. 셋으로 나뉜다 —
    빌드·버전 배지, 프로필 꾸미기용 생성형 배너·통계 카드, 기술 스택 아이콘 띠.
@@ -16,11 +17,11 @@ const DECORATIVE_IMAGE =
 
 /** 문단에서 마크다운 표식을 걷어내 읽을 수 있는 한 줄로 */
 function stripInline(text: string): string {
-  return text
+  const plain = text
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")        // 이미지
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")      // 링크 → 글자만
-    .replace(/\[([^\]]*)\]\[[^\]]*\]/g, "$1")     // 참조식 링크 → 글자만
-    .replace(/<[^>]+>/g, "")                      // HTML 태그
+    .replace(/\[([^\]]*)\]\[[^\]]*\]/g, "$1");    // 참조식 링크 → 글자만
+  return stripTags(plain, true)
     .replace(/[*_`~]/g, "")                       // 강조 기호
     .replace(/\s+/g, " ")
     .trim();

@@ -14,13 +14,14 @@ function getHighlighter() {
   return highlighterPromise;
 }
 
+/* &amp; 는 마지막에 — 먼저 풀면 코드에 적힌 "&lt;" 글자가 "<" 로 한 번 더 풀린다 */
 const unescape = (s: string) =>
   s
-    .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&");
 
 async function highlightOne(h: Highlighter, code: string, lang: string): Promise<string> {
   let useLang = lang;

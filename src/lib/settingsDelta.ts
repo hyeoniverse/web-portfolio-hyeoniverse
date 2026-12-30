@@ -66,6 +66,7 @@ export function deepMerge<T extends Record<string, any>>(
 ): T {
   const result = { ...target } as any;
   for (const key of Object.keys(source)) {
+    if (key === "__proto__") continue; // 값이 아니라 객체의 원형을 바꾼다
     const val = (source as any)[key];
     if (val === undefined || val === null) continue;
     if (
