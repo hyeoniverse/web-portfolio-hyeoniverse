@@ -194,6 +194,16 @@ function start() {
   setTimeout(complete, MAX_WAIT_MS);
 }
 
+/**
+ * 로딩 덮개가 걷혔는지. 지금 화면에 필요 없는 것(다른 페이지 미리 받기 · 조작해야 뜨는 부품)을 그 뒤로 미룰 때 쓴다 —
+ * 덮개가 기다리는 3D 코드와 회선을 나눠 쓰면 느린 망에서 덮개가 그만큼 오래 남는다.
+ */
+export function useCoverLifted(): boolean {
+  const lifted = useSyncExternalStore(subscribe, () => !snap.isLoading, () => false);
+  useEffect(start, []);
+  return lifted;
+}
+
 export function useLoadingScreen(): LoadingScreenResult {
   const state = useSyncExternalStore(subscribe, () => snap, () => SERVER_SNAP);
   useEffect(start, []);

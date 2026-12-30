@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { useCoverLifted } from "@/hooks/useLoadingProgress";
 import NavSkeleton from "@/components/layout/NavSkeleton/NavSkeleton";
 
 const PageTransitionOverlay = dynamic(() => import("@/components/layout/PageTransitionOverlay"), { ssr: false });
@@ -23,11 +24,13 @@ const CustomFontsLoader = dynamic(() => import("@/components/common/CustomFontsL
  * 내려받고 있었다. 문의 서랍만 64 KiB 다.
  *
  * 그래서 페이지 전환만 곧바로 올리고(로딩 화면은 문서 맨 앞, layout.tsx), 나머지는 화면이 자리를 잡은 뒤
- * 한가한 틈에 올린다. 늦게 올라와도 문제가 없는 이유는 이것들이 모두 스토어의 값을 보고
+ * 한가한 틈에 올린다. 로딩 덮개가 떠 있는 동안은 조작할 수 없으니 걷힐 때까지 더 기다린다
+ * (예외 둘: 방문 집계는 걷히기 전에 떠난 방문도 세야 하고, 커스텀 폰트는 화면이 드러난 뒤 글꼴이 바뀌면 안 된다). 늦게 올라와도 문제가 없는 이유는 이것들이 모두 스토어의 값을 보고
  * 그리기 때문이다 — 올라오기 전에 토스트를 띄우면 스토어에 쌓여 있다가 그려진다.
  */
 export default function ClientOverlays() {
   const [ready, setReady] = useState(false);
+  const coverLifted = useCoverLifted();
 
   useEffect(() => {
     let idle = 0;
@@ -55,14 +58,18 @@ export default function ClientOverlays() {
       <NavSkeleton />
       {ready && (
         <>
+          <VisitTracker />
+          <CustomFontsLoader />
+        </>
+      )}
+      {ready && coverLifted && (
+        <>
           <Modal />
           <ToastContainer />
           <ContactDrawerWrapper />
           <CursorTrail />
           <BGMController />
-          <VisitTracker />
           <SettingsSync />
-          <CustomFontsLoader />
         </>
       )}
     </aside>

@@ -171,6 +171,8 @@ export default function Navigation() {
   const logoBarRef = useRef<HTMLAnchorElement>(null);
   const hasAnyImageLogo = !useSystemLogo && !!(logoOnBg(logos.short, "light").url || logoOnBg(logos.short, "dark").url);
   const { isLoading, isTransitioning } = useLoadingScreen();
+  /* 덮개가 떠 있는 동안은 다른 페이지를 미리 받지 않는다(이유는 useCoverLifted). 걷히면 Link 가 그때 받기 시작한다 */
+  const linkPrefetch = isLoading ? false : undefined;
   const backdropTone = useNavBackdropTone(logoBarRef, hasAnyImageLogo, pathname, isLoading || isTransitioning);
   const logoBg: "dark" | "light" = backdropTone ?? (isDark ? "dark" : "light");
   const shortPick = logoOnBg(logos.short, logoBg);
@@ -608,6 +610,7 @@ export default function Navigation() {
     <Link
       ref={logoBarRef}
       href={blogHref(section.homeHref)}
+      prefetch={linkPrefetch}
       aria-label={useBadgeLogo || !morphIsCharCut ? DISPLAY_NAME : undefined}
       className={`${styles.logoNavBar} ${logoDifferenceOn ? "" : styles.logoNavBarNoDifference} ${siteConfig.brand.logoGlitch ? "glith-on-hover" : ""} ${landingNav && !showLoadingLogo ? styles.logoNavBarHidden : ""}`}
       aria-hidden={landingNav && !showLoadingLogo ? true : undefined}
@@ -763,6 +766,7 @@ export default function Navigation() {
             <Link
               key={item.key}
               href={blogHref(item.href)}
+              prefetch={linkPrefetch}
               ref={(el) => { navLinkRefs.current[item.key] = el; }}
               className={`${styles.navLink} glith-on-hover`}
               onMouseEnter={() => {
