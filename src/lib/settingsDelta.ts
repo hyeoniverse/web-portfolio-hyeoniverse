@@ -189,3 +189,16 @@ export function buildDeltaPayload(
   delta = JSON.parse(JSON.stringify(delta));
   return { delta, savedDefaults: extractDefaults(delta, defaults) };
 }
+
+/**
+ * 아직 고르지 않은 "기본값이 바뀐 항목"의 옛 기본값을 savedDefaults 에 되살린다.
+ *
+ * buildDeltaPayload 는 savedDefaults 를 지금 기본값으로 새로 뜬다. 그대로 저장하면 하나만 반영해도
+ * 나머지 항목까지 확인한 것으로 처리돼 알림이 사라진다.
+ */
+export function keepPendingDefaults<T>(
+  savedDefaults: T,
+  pending: { path: string; oldDefault: unknown }[],
+): T {
+  return pending.reduce((acc, c) => setByPath(acc, c.path, c.oldDefault), savedDefaults);
+}
