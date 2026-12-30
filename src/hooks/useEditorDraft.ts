@@ -25,7 +25,6 @@ import { useSyncRef } from "@/hooks/useSyncRef";
 interface UseEditorDraftOptions<T> {
   entityType: "post" | "work";
   entityId: string | undefined;
-  draftEntityId?: string;
   snapshot: T;
   applyDraft: (draft: T) => void;
   /** 로컬 초기 로드(related-works 등) 끝나야 true — localStorage 복원 + pristine baseline 캡처 시점. */
@@ -51,7 +50,7 @@ interface DraftEnvelope<T> {
   s: T;
 }
 
-function readLocalDraft<T>(key: string): { data: T; savedAt: number } | null {
+export function readLocalDraft<T>(key: string): { data: T; savedAt: number } | null {
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return null;
@@ -82,7 +81,6 @@ export function draftKey(entityType: string, id: string): string {
 export function useEditorDraft<T>({
   entityType,
   entityId,
-  draftEntityId,
   snapshot,
   applyDraft,
   ready,
@@ -91,8 +89,7 @@ export function useEditorDraft<T>({
   serverDraft,
   baseSavedAt,
 }: UseEditorDraftOptions<T>) {
-  const effectiveId = entityId ?? draftEntityId;
-  const key = effectiveId ? draftKey(entityType, effectiveId) : null;
+  const key = entityId ? draftKey(entityType, entityId) : null;
   const serverDraftRef = useRef(serverDraft);
   useSyncRef(serverDraftRef, serverDraft);
   const restoredRef = useRef(false); // localStorage 복원 결정 완료 여부(= write 활성화)

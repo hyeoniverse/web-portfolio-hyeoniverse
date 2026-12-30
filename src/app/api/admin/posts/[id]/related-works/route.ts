@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { jsonServerError } from "@/lib/api/response";
+import { replaceRelatedWorks } from "@/lib/api/relatedWorks";
 import { requirePostAccess } from "@/lib/api/requirePostAccess";
 
 interface RouteContext {
@@ -56,20 +57,8 @@ export async function PUT(request: Request, context: RouteContext) {
   if (authError) return authError;
 
   const body = await request.json();
-  const workIds: string[] = Array.isArray(body.workIds)
-    ? body.workIds.filter((x: unknown) => typeof x === "string")
-    : [];
-
-
-  // 1) 기존 관계 모두 삭제
-  await supabase.from("post_work_relations").delete().eq("post_id", id);
-
-  // 2) 새 관계 일괄 insert
-  if (workIds.length > 0) {
-    const rows = workIds.map((workId) => ({ post_id: id, work_id: workId }));
-    const { error } = await supabase.from("post_work_relations").insert(rows);
-    if (error) return jsonServerError(error, "PUT /api/admin/posts/[id]/related-works");
-  }
+  const { workIds, error } = await replaceRelatedWorks(supabase, id, body.workIds);
+  if (error) return jsonServerError(error, "PUT /api/admin/posts/[id]/related-works");
 
   // 글 상세는 관련 작업물을 서버에서 그린다(#917) — 관계가 바뀌면 다시 그리게 한다
   revalidatePath("/posts/[slug]", "page");

@@ -194,11 +194,14 @@ export async function POST(request: Request) {
   const sourceLang = await currentSourceLang();
   if (sourceLang) filtered.source_lang = sourceLang;
 
-  const { data, error } = await supabase
-    .from("works")
-    .insert(filtered)
-    .select()
-    .single();
+  /* 편집기는 저장 전 초안에 쓰던 id 를 보낸다 — 그 id 로 만들어야 초안의 리비전이 이 작업물의 것이 된다 */
+  if (typeof body.id === "string") filtered.id = body.id;
+  let { data, error } = await supabase.from("works").insert(filtered).select().single();
+  if (error?.code === "23505" && filtered.id) {
+    /* 다른 탭이 같은 초안으로 먼저 만들었다 — 그것을 덮지 않고 따로 만든다 */
+    delete filtered.id;
+    ({ data, error } = await supabase.from("works").insert(filtered).select().single());
+  }
 
   if (error) {
     return jsonServerError(error, "POST /api/works");

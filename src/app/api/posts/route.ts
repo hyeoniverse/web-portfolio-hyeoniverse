@@ -7,6 +7,7 @@ import { titleTooLong, POST_TITLE_MAX } from "@/lib/postConstants";
 import { createClient } from "@/lib/supabase/server";
 import { ensurePostCategory, expandPostCategoryFilters } from "@/lib/api/validateCategory";
 import { requireAuth } from "@/lib/api/requireAuth";
+import { replaceRelatedWorks } from "@/lib/api/relatedWorks";
 import { applySearchQuery } from "@/lib/api/applySearchQuery";
 import { ADMIN_LIST_COLS } from "@/lib/api/adminPostList";
 import { fetchPublishCounts } from "@/lib/api/publishCounts";
@@ -257,7 +258,8 @@ export async function POST(request: Request) {
   const { supabase, error: authError } = await requireAuth();
   if (authError) return authError;
 
-  const body: PostFormData = await request.json();
+  /* 연관 작업물은 posts 의 칸이 아니라 관계 테이블에 있다. 편집기는 떠나면서 요청을 하나만 보낼 수 있어 글과 함께 싣는다 */
+  const { related_work_ids: relatedWorkIds, ...body }: PostFormData & { id?: string } = await request.json();
 
   // 초안(draft)은 제목·슬러그 같은 필수값이 없어도 저장되도록 임의 기본값을 채운다.
   const isDraft = body.published === false;
@@ -294,7 +296,17 @@ export async function POST(request: Request) {
   const { data, error } = await supabase.from("posts").insert(body).select().single();
 
   if (error) {
+    /* 편집기는 새 글의 id 를 정해 보낸다. 그 id 가 이미 있으면 다른 탭이 같은 초안을 먼저 저장한 것이라 저장 충돌로 답한다 */
+    if (error.code === "23505" && body.id) {
+      const { data: existing } = await supabase.from("posts").select("version").eq("id", body.id).maybeSingle();
+      if (existing) return NextResponse.json({ error: "version_conflict", currentVersion: existing.version }, { status: 409 });
+    }
     return jsonServerError(error, "POST /api/posts");
+  }
+
+  if (relatedWorkIds?.length) {
+    const { error: relatedError } = await replaceRelatedWorks(supabase, data.id, relatedWorkIds);
+    if (relatedError) console.error("[api] POST /api/posts related works:", relatedError.message); // 글은 저장됐다
   }
 
   // 발행 상태로 생성되면 공개 목록/홈 캐시 즉시 무효화

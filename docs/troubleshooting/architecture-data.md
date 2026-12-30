@@ -38,7 +38,7 @@
 **해결**: 저장은 두 층으로 나누고, 복원은 두 단계로 나눴다.
 
 - `useEditorDraft` 는 입력이 바뀔 때마다 `localStorage` 에 초안을 쓴다. 예상하지 못한 탭 종료나 새로고침에 대비한 같은 기기용 백업이다. 실제 저장에 성공하면 지운다.
-- `useEditorAutoSave` 는 마지막 편집 뒤 3초가 지나면 `POST /api/revisions` 로 DB 리비전을 남긴다. 페이지를 떠날 때(탭 숨김, `beforeunload`, SPA 이동)는 `navigator.sendBeacon` 으로 마지막 상태를 보낸다. sendBeacon 은 최선 노력 방식이라 전송이 보장되지는 않는다.
+- `useEditorAutoSave` 는 마지막 편집 뒤 3초가 지나면 `POST /api/revisions` 로 DB 리비전을 남긴다. 페이지를 떠날 때(탭 숨김, `beforeunload`, SPA 이동)는 `navigator.sendBeacon` 으로 마지막 상태를 보낸다. sendBeacon 은 최선 노력 방식이라 전송이 보장되지는 않는다. 본문이 64KB 를 넘으면 브라우저가 받지 않으므로 보통 `fetch` 로 보낸다.
 
 저장하지 않는 조건은 다음과 같다. 비교 기준은 처음 유효한 id 를 얻었을 때의 스냅숏 해시로 잡는다. 사용자가 키 입력, 포인터, 붙여넣기, 끌어 놓기, IME 조합 중 하나라도 하기 전의 변경은 불러오기 과정의 자동 변경으로 보고 기준에 흡수한다. 공통 접두사와 접미사를 뺀 실제 변경 구간이 10자 미만이면 저장하지 않는다. 저장 중에는 mutex 로 중복 요청을 막는다.
 

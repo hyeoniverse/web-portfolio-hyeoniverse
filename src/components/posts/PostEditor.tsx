@@ -4,6 +4,8 @@ import { blogHref } from "@/lib/siteHosts";
 import { authoringLangOf } from "@/lib/siteLanguage";
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useSyncRef } from "@/hooks/useSyncRef";
+import { useNewDraftId } from "@/hooks/useNewDraftId";
+import { useNewPostLeaveSave } from "@/hooks/useNewPostLeaveSave";
 import { useShallowStable } from "@/hooks/useShallowStable";
 import { useFocusOnceWhenReady } from "@/hooks/useFocusOnceWhenReady";
 import type { UploadResponse } from "@/types";
@@ -173,15 +175,13 @@ function postSnapshotMeta(s: PostFormData, seriesList: { id: string; title: stri
   ];
 }
 
-// 새 글을 발행 없이 이탈해도 draft 로 저장 — 이 탭 세션에서 만든 draft id 를 보관해 중복 생성 방지.
-const NEW_DRAFT_SESSION_KEY = "new-post-draft-id";
-
 export default function PostEditor({ post }: PostEditorProps) {
   const router = useRouter();
   const { t, language } = useLanguage();
   const config = useSiteConfig();
   const mediaLimits = (config.media as Record<string, unknown>)?.limits as Record<string, number> | undefined;
   const isEdit = !!post;
+  const newDraft = useNewDraftId("post", !isEdit, (id) => router.replace(`/admin/posts/${id}/edit`));
   const categories = useCategories();
   const serviceStatus = useServiceStatus();
   // 카테고리 ko 또는 en 값으로 매칭 — 2단계 트리 전체(대분류/소분류)에서 탐색
@@ -214,7 +214,7 @@ export default function PostEditor({ post }: PostEditorProps) {
   const [draftCover] = useState<{ cover_image?: string; cover_position?: number; cover_zoom?: number } | null>(() => {
     if (typeof window === "undefined") return null;
     try {
-      const raw = window.localStorage.getItem(draftKey("post", post?.id ?? "draft-new-post"));
+      const raw = window.localStorage.getItem(draftKey("post", post?.id ?? newDraft.id));
       if (!raw) return null;
       const d = JSON.parse(raw) as Partial<PostFormData>;
       return { cover_image: d.cover_image, cover_position: d.cover_position, cover_zoom: d.cover_zoom };
@@ -364,7 +364,7 @@ export default function PostEditor({ post }: PostEditorProps) {
   const [slugManual, setSlugManual] = useState(isEdit);
   // 커버 배너의 페이지 이모지/아이콘 — form.icon 으로 저장(DB posts.icon)
   const initialFormRef = useRef(form);
-  // 최신 form 스냅샷 — 이탈(unmount/unload) 핸들러가 stale closure 없이 현재 값을 읽게.
+  // 최신 form 스냅샷 — 이벤트 핸들러가 stale closure 없이 현재 값을 읽게.
   const formRef = useRef(form);
   useSyncRef(formRef, form);
   // 수동 저장/발행이 끝났으면 이탈저장(draft) 을 발동하지 않음 — 발행글을 draft 로 되돌리는 사고 방지.
@@ -374,24 +374,24 @@ export default function PostEditor({ post }: PostEditorProps) {
     [form],
   );
 
-  // 새 글도 DB revision 저장을 위해 임시 ID 사용
-  const draftEntityId = post?.id ?? "draft-new-post";
+  // 새 글도 저장 전부터 id 가 있어 리비전을 남긴다. 어떤 id 를 쓸지 정해지기 전에는 비워 둔다
+  const entityId = post?.id ?? (newDraft.ready ? newDraft.id : undefined);
   const { revisions: dbRevisions, loaded: revisionsLoaded, latestSnapshot, saveRevision, loadRevisionSnapshot, deleteRevision } = useRevisions<PostFormData>({
     entityType: "post",
-    entityId: draftEntityId,
+    entityId,
   });
   // 새 글이면 초안 확인이 끝난 뒤 제목 칸에 한 번 포커스를 준다(#897)
-  useFocusOnceWhenReady(titleInputRef, !isEdit && revisionsLoaded);
+  useFocusOnceWhenReady(titleInputRef, !isEdit && newDraft.ready && revisionsLoaded);
 
   // 교차 기기 최신 로딩 — 서버 최신 리비전이 마지막 저장본(updated_at)보다 실제로 더 나중일 때만 복원.
   // updated_at 은 저장 시 명시 갱신되고 저장 시 옛 revision 은 dismiss 되므로, 저장본보다 오래된
   // stale 리비전이 내용을 되돌리는 사고를 이 가드가 막는다. (편집 중이면 useEditorDraft 가 추가로 차단.)
   const serverDraft = useMemo(() => {
-    if (!latestSnapshot) return null;
-    const savedContentAt = post?.updated_at ? new Date(post.updated_at).getTime() : 0;
+    if (!latestSnapshot || !post) return null; // 새 글의 초안은 localStorage 에서만 잇는다
+    const savedContentAt = post.updated_at ? new Date(post.updated_at).getTime() : 0;
     if (latestSnapshot.savedAt <= savedContentAt) return null;
     return latestSnapshot;
-  }, [latestSnapshot, post?.updated_at]);
+  }, [latestSnapshot, post]);
 
   // draft 복원 모달은 제거 — autosave 가 background 에서 조용히 동작.
   // 사용자가 복원하고 싶으면 revision history 패널에서 명시적으로 비교/복원.
@@ -427,17 +427,21 @@ export default function PostEditor({ post }: PostEditorProps) {
     setStatus(te("autoSaved"));
     setStatusType("success");
   }, [te, setStatus]);
+  const onAutoSaveFailed = useCallback(() => {
+    setStatus(te("autoSaveFailed"));
+    setStatusType("info");
+  }, [te, setStatus]);
 
   const { markBaseline } = useEditorAutoSave<PostFormData>({
     entityType: "post",
-    entityId: post?.id,
-    draftEntityId,
+    entityId,
     snapshot: form,
     getTitle: () => form.title || form.title_en || "(untitled)",
     saveRevision,
     ignoredKeys: ["scheduled_at"],
     block: saving || translating,
     onSaved: onAutoSaved,
+    onSaveFailed: onAutoSaveFailed,
     // 마지막 편집 후 3초 멈추면 저장 — 60초는 사실상 자동저장이 아니라 특수블록 넣고 확인하면 아직 저장 전이었다.
     // debounce 라 연속 타이핑 중엔 저장 안 하고 멈출 때마다 저장(과도하지 않음).
     debounceMs: 3000,
@@ -447,12 +451,11 @@ export default function PostEditor({ post }: PostEditorProps) {
   // Revision (DB save point) 와 분리: draft 는 "예상치 못한 종료 복구" 용, revision 은 "돌아갈 수 있는 save point".
   const { clearDraft } = useEditorDraft<PostFormData>({
     entityType: "post",
-    entityId: post?.id,
+    entityId,
     baseSavedAt: post?.updated_at ? new Date(post.updated_at).getTime() : undefined,
-    draftEntityId,
     snapshot: form,
     // 로컬 로드 완료 → localStorage 복원 + baseline. 서버 로드 완료 → 서버(cross-device) 복원(단 미편집 시).
-    ready: initialLoadsReady,
+    ready: initialLoadsReady && (isEdit || newDraft.ready),
     serverReady: revisionsLoaded,
     applyDraft: (draft) => {
       setForm((prev) => restoreSavedForm(prev, draft));
@@ -520,52 +523,23 @@ export default function PostEditor({ post }: PostEditorProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [post?.id]);
 
-  // ── 새 글: 발행 없이 이탈해도 draft(미발행)로 저장 ──
-  // 새 글은 이전 이탈-draft 를 '이어받지' 않는다. '완전 이탈'(탭 닫기 / SPA 이동) 시 draft 로 저장한 뒤
-  // 새 글 autosave(localStorage · 서버 revision · 세션 id) 를 비워, 다음 '새 글'은 이전 내용을 복원하지
-  // 않고 완전히 새로 시작한다. 탭 전환(hidden)은 복귀 가능성이 있어 draft 만 남기고 autosave 는 유지.
-  const flushNewDraft = useCallback((keepalive: boolean, finalize = false) => {
-    if (isEdit || finalizedRef.current) return;
-    const f = formRef.current;
-    const meaningful = !!(
-      f.title.trim() || f.title_en.trim() ||
-      stripHtml(f.content || "").trim() || stripHtml(f.content_en || "").trim()
-    );
-    if (!meaningful) return; // 빈 글은 draft 안 만들고 autosave 도 건드리지 않음
-    const postBody: Record<string, unknown> = { ...f };
-    delete postBody.related_work_ids; // posts 컬럼 아님 — 별도 endpoint 대상(이탈저장에선 생략)
-    const body = JSON.stringify({ ...postBody, published: false });
-    const headers = { "Content-Type": "application/json" };
-    const url = savedId.current ? `/api/posts/${savedId.current}` : "/api/posts";
-    const method = savedId.current ? "PATCH" : "POST";
-    const req = fetch(url, { method, headers, body, keepalive });
-    // '완전 이탈'(SPA 이동/unmount) 이고 draft 저장이 성공했을 때만 새 글 autosave 를 비운다 →
-    // 다음 '새 글'은 완전히 새로 시작. 저장 실패 시엔 내용을 잃지 않도록 autosave 를 남긴다.
-    if (finalize && !keepalive) {
-      req.then((r) => {
-        if (!r.ok) return;
-        try { window.localStorage.removeItem(draftKey("post", "draft-new-post")); } catch { /* ignore */ }
-        fetch(`/api/revisions?entity_type=post&entity_id=draft-new-post`, { method: "DELETE" }).catch(() => {});
-        try { window.sessionStorage.removeItem(NEW_DRAFT_SESSION_KEY); } catch { /* ignore */ }
-      }).catch(() => {});
-    } else {
-      req.catch(() => {});
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEdit]);
-
-  useEffect(() => {
-    if (isEdit) return;
-    const onBeforeUnload = () => flushNewDraft(true, true);   // 탭 닫기/새로고침 = 완전 이탈
-    const onVis = () => { if (document.hidden) flushNewDraft(true, false); }; // 탭 전환 = 복귀 가능 → 유지
-    window.addEventListener("beforeunload", onBeforeUnload);
-    document.addEventListener("visibilitychange", onVis);
-    return () => {
-      window.removeEventListener("beforeunload", onBeforeUnload);
-      document.removeEventListener("visibilitychange", onVis);
-      flushNewDraft(false, true); // SPA 이동/unmount = 완전 이탈
-    };
-  }, [isEdit, flushNewDraft]);
+  /* 새 글을 발행하지 않고 떠나면 미발행 글로 저장한다. 빈 글은 만들지 않고, 직접 저장하는 중이거나 저장을 끝냈으면
+     보내지 않는다 — 발행한 글이 미발행으로 돌아간다 */
+  const { settled: leaveSaveSettled } = useNewPostLeaveSave({
+    enabled: !isEdit,
+    id: newDraft.id,
+    getBody: () => {
+      if (!newDraft.ready || saving || finalizedRef.current) return null;
+      const meaningful = [form.title, form.title_en, stripHtml(form.content || ""), stripHtml(form.content_en || "")]
+        .some((text) => text.trim());
+      return meaningful ? { ...form } : null;
+    },
+    savedId,
+    version: baseVersionRef,
+    onSaved: () => setHasSavedId(true),
+    release: newDraft.release,
+    hold: newDraft.hold,
+  });
 
   const updateField = useCallback(
     <K extends keyof PostFormData>(key: K, value: PostFormData[K]) => {
@@ -749,6 +723,7 @@ export default function PostEditor({ post }: PostEditorProps) {
       setSaving(true);
       setError("");
       setStatus("");
+      await leaveSaveSettled(); // 탭을 가렸을 때 시작한 저장이 남아 있으면 기다린다 — 글이 둘 생기지 않게
 
       // posts 테이블에는 related_work_ids 컬럼이 없음 — 분리해서 별도 endpoint로 sync.
       const { related_work_ids, ...postBody } = form;
@@ -758,6 +733,8 @@ export default function PostEditor({ post }: PostEditorProps) {
         published: willPublish,
         // 기존 글 수정 + version 로드됨(마이그레이션 후)일 때만 낙관적 버전 체크
         ...(isPatch && typeof baseVersionRef.current === "number" ? { baseVersion: baseVersionRef.current } : {}),
+        // 새 글은 저장 전부터 쓰던 id 로 만든다 — 그동안의 리비전이 이 글의 것이 된다
+        ...(isPatch ? {} : { id: newDraft.id }),
       };
 
       try {
@@ -777,13 +754,31 @@ export default function PostEditor({ post }: PostEditorProps) {
         // 저장 충돌 — 다른 기기/탭에서 먼저 저장됨. 덮어쓰기/최신 불러오기/취소 선택.
         if (res.status === 409 && data.error === "version_conflict") {
           setSaving(false);
+          // 새 글인데 충돌했으면 다른 탭이 같은 초안을 먼저 저장한 것이다
+          const conflictId = savedId.current ?? newDraft.id;
+          const loadLatest = async () => {
+            closeModal("post-save-conflict");
+            /* 이 탭의 초안과 리비전이 방금 불러올 최신 글을 덮지 않게 한다. 리비전은 히스토리에 남아 되돌릴 수 있다 */
+            finalizedRef.current = true;
+            markBaseline();
+            clearDraft();
+            if (!isEdit) newDraft.release();
+            await fetch(`/api/revisions`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ entity_type: "post", entity_id: conflictId, dismissed: true }),
+            }).catch(() => {});
+            if (isEdit) window.location.reload();
+            else router.push(`/admin/posts/${conflictId}/edit`);
+          };
           openModal(
             <SaveConflictDialog
               language={language}
               onCancel={() => closeModal("post-save-conflict")}
-              onReload={() => { closeModal("post-save-conflict"); clearDraft(); window.location.reload(); }}
+              onReload={() => void loadLatest()}
               onOverwrite={() => {
                 closeModal("post-save-conflict");
+                savedId.current = conflictId;
                 if (typeof data.currentVersion === "number") baseVersionRef.current = data.currentVersion;
                 handleSave(publish, { stay }); // 최신 version 으로 재시도 → 덮어쓰기
               }}
@@ -844,19 +839,17 @@ export default function PostEditor({ post }: PostEditorProps) {
           window.open(blogHref(`/posts/${savedSlug}`), "_blank");
         }
 
-        // 새 글이었으면 임시 draft revision 정리 + 이탈저장 세션 id 정리(다음 새 글은 fresh)
-        if (!isEdit) {
-          fetch(`/api/revisions?entity_type=post&entity_id=draft-new-post`, { method: "DELETE" }).catch(() => {});
-          try { window.sessionStorage.removeItem(NEW_DRAFT_SESSION_KEY); } catch { /* ignore */ }
-        } else if (savedId.current) {
-          // 기존 글: 이 저장으로 대체된 autosave revision 을 dismiss → 다음 진입 시 저장본이
-          // 옛 autosave 로 되돌아가지 않게(서버 복원은 non-dismissed 최신만 대상).
-          fetch(`/api/revisions`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ entity_type: "post", entity_id: savedId.current, dismissed: true }),
-          }).catch(() => {});
-        }
+        // 다음 새 글은 새 id 로 시작한다
+        if (!isEdit) newDraft.release();
+        // 이 저장으로 대체된 autosave revision 을 dismiss → 다음 진입 시 저장본이
+        // 옛 autosave 로 되돌아가지 않게(서버 복원은 non-dismissed 최신만 대상).
+        fetch(`/api/revisions`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ entity_type: "post", entity_id: savedId.current, dismissed: true }),
+        }).catch(() => {});
+        // 저장한 내용이 기준이다 — 목록으로 나갈 때 저장 전 상태를 리비전으로 또 남기지 않게
+        markBaseline();
         // 실제 save 성공 — localStorage draft 정리 (DB 가 진실의 원천)
         clearDraft();
         if (stay) {
@@ -875,7 +868,7 @@ export default function PostEditor({ post }: PostEditorProps) {
         setSaving(false);
       }
     },
-    [form, router, te, isEdit, markBaseline] // eslint-disable-line react-hooks/exhaustive-deps
+    [form, router, te, isEdit, markBaseline, newDraft.id] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   const handleDelete = useCallback(async () => {
