@@ -191,9 +191,9 @@ export default function Banner({
           </div>
         )}
 
-        {/* Arrows */}
-        {showArrows && (
-          <>
+        {/* 이전 · 진행 막대 · 다음 — 터치 화면에서는 한 덩어리의 막대, 마우스를 쓰는 화면에서는 화살표만 양옆으로 떨어진다 */}
+        <div className={styles.controls}>
+          {showArrows && (
             <Pressable
               className={`${styles.arrow} ${styles.arrowPrev}`}
               onClick={goPrev}
@@ -203,6 +203,34 @@ export default function Banner({
             >
               <ChevronLeft size={16} />
             </Pressable>
+          )}
+          {showDots && (
+            <div className={styles.dots}>
+              {slides.map((_, i) => (
+                <Pressable
+                  key={i}
+                  className={`${styles.dot} ${i === current ? styles.dotActive : ""}`}
+                  onClick={() => goTo(i)}
+                  aria-label={`Go to slide ${i + 1}`}
+                  data-clickable="true"
+                >
+                  {i === current && autoAdvance && (
+                    <motion.div
+                      key={progressKey}
+                      className={styles.dotFill}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: paused ? 0 : 1 }}
+                      transition={{
+                        duration: paused ? 0 : interval / 1000,
+                        ease: "linear",
+                      }}
+                    />
+                  )}
+                </Pressable>
+              ))}
+            </div>
+          )}
+          {showArrows && (
             <Pressable
               className={`${styles.arrow} ${styles.arrowNext}`}
               onClick={goNext}
@@ -212,36 +240,8 @@ export default function Banner({
             >
               <ChevronRight size={16} />
             </Pressable>
-          </>
-        )}
-
-        {/* Dots indicator */}
-        {showDots && (
-          <div className={styles.dots}>
-            {slides.map((_, i) => (
-              <Pressable
-                key={i}
-                className={`${styles.dot} ${i === current ? styles.dotActive : ""}`}
-                onClick={() => goTo(i)}
-                aria-label={`Go to slide ${i + 1}`}
-                data-clickable="true"
-              >
-                {i === current && autoAdvance && (
-                  <motion.div
-                    key={progressKey}
-                    className={styles.dotFill}
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: paused ? 0 : 1 }}
-                    transition={{
-                      duration: paused ? 0 : interval / 1000,
-                      ease: "linear",
-                    }}
-                  />
-                )}
-              </Pressable>
-            ))}
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

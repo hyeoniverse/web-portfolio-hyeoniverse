@@ -15,7 +15,8 @@ import { adminShellStyles as shell } from "@/components/admin/AdminListShell";
 import { ModalConfirm } from "@/components/ui/ModalTemplates";
 import { sendAction, sendActions } from "@/lib/sendAction";
 import { PurgeModal } from "./PostModals";
-import { createTrashColumns } from "../_columns";
+import { formatPostTitle } from "@/utils/post";
+import { createTrashColumns, createTrashRowMenu } from "../_columns";
 import { searchTypeOptions, pageSizeOptions, useSubTableControls, type SearchType } from "./subTableControls";
 import { useTrashSearchIds } from "@/hooks/useTrashSearchIds";
 import styles from "../AdminPosts.module.css";
@@ -107,6 +108,8 @@ export default function TrashPanel({
         onToggle={onToggle}
         allItems={filtered}
         columns={columns}
+        getTitle={(p) => formatPostTitle(p)}
+        rowMenu={createTrashRowMenu(t, handleRestore, handlePurge, handleExtend)}
         gridTemplate="28px 64px 1fr 200px 180px"
         selected={selected}
         onSelectChange={setSelected}

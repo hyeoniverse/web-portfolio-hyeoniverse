@@ -18,7 +18,7 @@ import { ModalConfirm } from "@/components/ui/ModalTemplates";
 import { sendAction, sendActions, notifyFailures, tryRequest } from "@/lib/sendAction";
 import { CodedError } from "@/lib/apiError";
 import { SeriesDeleteModal } from "./PostModals";
-import { createSeriesColumns } from "../_columns";
+import { createSeriesColumns, createSeriesRowMenu } from "../_columns";
 import { searchTypeOptions, pageSizeOptions, matchesSearch, useSubTableControls, type SearchType } from "./subTableControls";
 import styles from "../AdminPosts.module.css";
 
@@ -128,6 +128,8 @@ export default function SeriesPanel({ seriesList, loading, loadFailed, busy, set
         }
         allItems={filtered}
         columns={columns}
+        getTitle={(s) => s.title}
+        rowMenu={createSeriesRowMenu(t, handleDelete, handleExport)}
         gridTemplate="28px 64px 1fr 80px 60px 80px 180px"
         selected={selected}
         onSelectChange={setSelected}

@@ -19,7 +19,22 @@ interface RowActionsMenuLabels {
   export?: string;
 }
 
+/** 메뉴에 더 넣을 항목 — onClick 이나 href(새 창) 하나를 준다 */
+export interface RowMenuItem {
+  key: string;
+  icon: ReactNode;
+  label: ReactNode;
+  onClick?: () => void;
+  href?: string;
+  danger?: boolean;
+}
+
 interface RowActionsMenuProps {
+  /** 이동 · 내보내기 앞뒤에 놓을 항목. 하나라도 있으면 항목 수와 상관없이 ⋯ 메뉴로 그린다 */
+  before?: RowMenuItem[];
+  after?: RowMenuItem[];
+  /** 터치 화면의 시트 제목 — 시트가 목록을 가리므로 어느 항목의 메뉴인지 적는다 */
+  sheetTitle?: string;
   /** 위치 이동 콜백 — undefined 면 Move 액션 숨김 */
   onMove?: (newOrder: number) => void | Promise<void>;
   currentOrder?: number;
@@ -115,7 +130,22 @@ function IconTriggerButton({
   );
 }
 
+function ExtraItem({ item, close }: { item: RowMenuItem; close: () => void }) {
+  return (
+    <MenuItem
+      icon={item.icon}
+      label={item.label}
+      href={item.href}
+      danger={item.danger}
+      onClick={() => { close(); item.onClick?.(); }}
+    />
+  );
+}
+
 export default function RowActionsMenu({
+  before = [],
+  after = [],
+  sheetTitle,
   onMove,
   currentOrder = 0,
   totalCount = 0,
@@ -141,7 +171,8 @@ export default function RowActionsMenu({
   const hasMove = !!onMove && totalCount > 0;
   const hasExport = !!onExport;
   const count = (hasMove ? 1 : 0) + (hasExport ? 1 : 0);
-  if (count === 0) return null;
+  const hasItems = before.length + after.length > 0;
+  if (count === 0 && !hasItems) return null;
 
   const apply = async (target: number) => {
     if (!onMove) return;
@@ -152,7 +183,7 @@ export default function RowActionsMenu({
   };
 
   // ── 액션 1개 + Export 만: kebab/popover 없이 바로 노출 ──
-  if (count === 1 && hasExport) {
+  if (count === 1 && hasExport && !hasItems) {
     return (
       <IconTriggerButton
         icon={<Download size={14} />}
@@ -163,7 +194,7 @@ export default function RowActionsMenu({
   }
 
   // ── 액션 1개 + Move 만: trigger = Move 아이콘, popover 내용 = Move 입력 UI 직행 ──
-  if (count === 1 && hasMove) {
+  if (count === 1 && hasMove && !hasItems) {
     return (
       <Popover
         open={open}
@@ -209,7 +240,7 @@ export default function RowActionsMenu({
       }}
       placement="bottom-end"
       menu contentClassName={styles.body}
-      sheetTitle={labels.menuTitle}
+      sheetTitle={sheetTitle || labels.menuTitle}
       trigger={
         <IconTriggerButton
           icon={<MoreHorizontal size={16} />}
@@ -220,6 +251,7 @@ export default function RowActionsMenu({
     >
       {({ close }) => (
         <>
+          {before.map((it) => <ExtraItem key={it.key} item={it} close={close} />)}
           {hasMove && (
             <MenuItem
               icon={<ArrowUpDown size={14} />}
@@ -261,7 +293,7 @@ export default function RowActionsMenu({
               </motion.div>
             )}
           </AnimatePresence>
-          {hasMove && hasExport && <MenuDivider />}
+          {hasMove && hasExport && !hasItems && <MenuDivider />}
           {hasExport && (
             <MenuItem
               icon={<Download size={14} />}
@@ -269,6 +301,8 @@ export default function RowActionsMenu({
               onClick={() => { onExport?.(); close(); }}
             />
           )}
+          {after.length > 0 && <MenuDivider />}
+          {after.map((it) => <ExtraItem key={it.key} item={it} close={close} />)}
         </>
       )}
     </Popover>

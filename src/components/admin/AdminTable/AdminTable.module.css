@@ -279,8 +279,25 @@
   align-items: center;
 }
 /* kebab 메뉴 trigger 는 오른쪽 끝으로 */
-.colActions > span {
+.actionsWide > span {
   margin-left: auto;
+}
+
+/* 넓은 화면의 단추들 · 좁은 화면의 ⋯ 메뉴 — 맨 아래 container 에서 서로 바뀐다 */
+.actionsWide {
+  display: contents;
+}
+
+.actionsNarrow {
+  display: none;
+}
+
+/* 제목과 정보 칸 묶음 — 넓은 화면에서는 없는 것처럼 칸이 표의 열에 그대로 놓인다 */
+.colMain {
+  display: contents;
+}
+
+.colStatus {
 }
 
 /* 상세 보기 아이콘 버튼 — RowActionsMenu trigger 와 동일 사이즈/스타일 */
@@ -659,7 +676,7 @@
   }
 }
 
-/* ── 좁은 자리(폰): 줄을 두 줄짜리 카드로 — 첫 줄은 체크박스 · 번호 · 썸네일 · 제목, 다음 줄은 나머지와 단추.
+/* ── 좁은 자리(폰): 어느 항목인지와 발행 상태를 먼저 읽게 한다. 썸네일 옆에 제목, 그 아래 작은 정보 한 줄, 끝에 ⋯ 메뉴.
    가로로 미는 표에서는 고정된 관리 열이 제목을 가려(359px 중 19px 만 보였다) 어느 항목을 지우는지 알 수 없었다 ── */
 @container admin-table (width < 640px) {
   .tableInner {
@@ -676,15 +693,14 @@
     min-width: 0;
   }
 
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-8) var(--spacing-4);
-    padding: var(--spacing-12) 0;
-  }
-
   .tableHeader {
     display: flex;
+  }
+
+  .row {
+    display: flex;
+    gap: var(--spacing-12);
+    padding: var(--spacing-12) 0;
   }
 
   /* 머리줄은 전체 선택과 "제목"만 남긴다 */
@@ -697,6 +713,7 @@
     position: static;
     align-self: center;
     margin: 0;
+    padding: 0;
   }
 
   .tableHeader .colCheck::after,
@@ -709,14 +726,23 @@
   .row .colThumbWrap {
     flex: none;
     align-self: center;
-    width: var(--size-48);
-    height: var(--size-48);
-    margin: 0 var(--spacing-4) 0 0;
+    width: var(--size-56);
+    height: var(--size-56);
+    margin: 0;
   }
 
-  /* 첫 줄의 남은 자리를 다 차지해 다음 칸부터 아랫줄로 내린다. 뺀 값은 체크박스 · 번호 · 썸네일 · 보기 단추와 사이 간격 */
+  .row .colMain {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-4) var(--spacing-12);
+    min-width: 0;
+  }
+
   .row .colTitle {
-    flex: 1 1 calc(100% - var(--_lead));
+    order: -2;
+    flex: 0 0 100%;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -724,19 +750,46 @@
     overflow-wrap: anywhere;
   }
 
+  .colMain [data-label]::before {
+    content: attr(data-label) " ";
+  }
+
+  /* 상태는 점과 글자만 남겨 정보 줄에 맞춘다. 작은 글자를 잘못 눌러 발행이 바뀌지 않게 전환은 메뉴로 옮겼다 */
+  .colMain .colStatus {
+    order: -1;
+  }
+
+  .colMain .colStatus > * {
+    height: auto;
+    padding: 0;
+    background: none;
+    pointer-events: none;
+  }
+
+  .colMain .colView {
+    display: none;
+  }
+
   .row .colActions {
     position: static;
     align-self: center;
-    margin: 0 0 0 auto;
+    margin: 0;
     background: none;
   }
 
-  .row {
-    --_lead: 160px;
+  .row .rowNum,
+  .row .actionsWide {
+    display: none;
   }
 
-  .row .rowNum {
-    flex: none;
-    width: var(--size-32);
+  .row .actionsNarrow {
+    display: block;
+  }
+}
+
+/* 더 좁은 폰(화면 약 380px 아래)은 상태 · 날짜만 — 조회수까지 두면 정보 줄이 두 줄로 꺾인다 */
+@container admin-table (width < 350px) {
+  .colMain [data-label] {
+    display: none;
   }
 }

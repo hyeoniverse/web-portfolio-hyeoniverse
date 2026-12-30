@@ -42,7 +42,7 @@ import SeriesPanel from "./_components/SeriesPanel";
 import TrashPanel from "./_components/TrashPanel";
 import { searchTypeOptions, pageSizeOptions } from "./_components/subTableControls";
 import PreviewTooltip from "./_components/PreviewTooltip";
-import { createPostColumns } from "./_columns";
+import { createPostColumns, createPostRowMenu } from "./_columns";
 
 /* 클릭 시에만 뜨는 모달들 — 초기 번들에서 빼고 열릴 때 받는다 */
 const AccessRequestModal = dynamic(() => import("@/components/admin/AccessRequestModal"));
@@ -445,6 +445,7 @@ export default function PostsClient({ initialPosts, initialCounts, initialTotalP
   }, [setCounts, t]);
 
   const columns = useMemo(() => createPostColumns(t, handleTogglePublished), [t, handleTogglePublished]);
+  const rowMenu = useMemo(() => createPostRowMenu(t, handleTogglePublished), [t, handleTogglePublished]);
 
   const labels = useMemo(
     () => ({
@@ -705,6 +706,7 @@ export default function PostsClient({ initialPosts, initialCounts, initialTotalP
         rowDisabled={(p: Post) => !canEdit(p)}
         onDenied={(p: Post) => openDeniedModal([p])}
         highlightId={restoredId}
+        rowMenu={rowMenu}
         footerExtra={
           <Button variant="ghost" title={t("admin.posts.exportMdAll")} onClick={handleExportAll} disabled={exporting} soundDisabled icon={<Download size={14} />}>
             {exporting ? "..." : t("admin.posts.exportMdAll")}

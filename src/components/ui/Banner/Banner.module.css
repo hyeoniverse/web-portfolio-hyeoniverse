@@ -84,68 +84,113 @@
   z-index: 1;
 }
 
-/* ── Arrows ── */
-.viewportWrap .arrow {
-  /* 터치 화면에서는 늘 보이므로 글을 가리지 않게 아래 모서리, 점과 같은 높이에 둔다 */
+/* ── Controls — 이전 · 진행 막대 · 다음 ──
+   터치 화면은 올려서 드러낼 수 없어 화살표가 늘 보인다. 진행 막대와 한 덩어리로 묶어 그림 위에 따로 떠 있지 않게 한다 */
+.controls {
   position: absolute;
-  bottom: var(--spacing-4);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--control-height-xl);
-  height: var(--control-height-xl);
-  border: var(--border-white);
-  border-radius: var(--radius-full);
-  background: var(--bg-glass);
-  backdrop-filter: blur(8px);
-  color: var(--text-white);
-  cursor: pointer;
-  transition: background var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard), backdrop-filter var(--duration-base) var(--ease-standard);
-}
-
-/* 마우스를 쓰는 기기에서만 올렸을 때 드러낸다. 터치 화면은 올릴 수 없어 늘 보이고(안 보이는 단추가 눌려
-   배너 대신 슬라이드가 넘어갔다), 키보드로 배너 안에 들어오면 마우스 없이도 보인다 */
-@media (hover: hover) {
-  .viewportWrap .arrow {
-    top: 50%;
-    bottom: auto;
-    transform: translateY(-50%);
-  }
-
-  .viewportWrap:not(:hover, :has(:focus-visible)) .arrow {
-    opacity: 0;
-  }
-}
-
-.viewportWrap .arrow:hover {
-  background: var(--text-white);
-  color: var(--text-black);
-  backdrop-filter: none;
-}
-
-.arrowPrev {
-  left: var(--spacing-12);
-}
-
-.arrowNext {
-  right: var(--spacing-12);
-}
-
-/* ── Dots indicator ── */
-.dots {
-  position: absolute;
-  bottom: var(--spacing-16);
+  bottom: var(--spacing-12);
   left: 50%;
   transform: translateX(-50%);
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: var(--spacing-8);
-  padding: var(--spacing-4) var(--spacing-12);
   background: var(--bg-overlay);
   backdrop-filter: blur(8px);
   border-radius: var(--radius-full);
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  padding: var(--spacing-4) var(--spacing-12);
+}
+
+.viewportWrap .arrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-lg);
+  height: var(--control-height-md);
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-white);
+  cursor: pointer;
+}
+
+/* 보이는 막대는 얇게 두고 눌리는 자리만 위아래와 바깥쪽으로 넓힌다 */
+.viewportWrap .arrow::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--spacing-8)) 0;
+}
+
+.arrow + .dots {
+  padding-inline: var(--spacing-4);
+}
+
+.viewportWrap .arrowPrev::after {
+  left: calc(-1 * var(--spacing-8));
+}
+
+.viewportWrap .arrowNext::after {
+  right: calc(-1 * var(--spacing-8));
+}
+
+/* 마우스를 쓰는 화면 — 화살표는 양옆 가운데에 두고, 올리거나 키보드로 배너 안에 들어왔을 때만 드러낸다 */
+@media (hover: hover) {
+  .controls {
+    display: contents;
+  }
+
+  .viewportWrap .dots {
+    position: absolute;
+    bottom: var(--spacing-16);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    padding: var(--spacing-4) var(--spacing-12);
+    background: var(--bg-overlay);
+    backdrop-filter: blur(8px);
+    border-radius: var(--radius-full);
+  }
+
+  .viewportWrap .arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: var(--control-height-xl);
+    height: var(--control-height-xl);
+    border: var(--border-white);
+    background: var(--bg-glass);
+    backdrop-filter: blur(8px);
+    transition: background var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard), backdrop-filter var(--duration-base) var(--ease-standard);
+  }
+
+  .viewportWrap .arrow::after {
+    content: none;
+  }
+
+  .viewportWrap:not(:hover, :has(:focus-visible)) .arrow {
+    opacity: 0;
+  }
+
+  .viewportWrap .arrow:hover {
+    background: var(--text-white);
+    color: var(--text-black);
+    backdrop-filter: none;
+  }
+
+  .viewportWrap .arrowPrev {
+    left: var(--spacing-12);
+  }
+
+  .viewportWrap .arrowNext {
+    right: var(--spacing-12);
+  }
 }
 
 .viewportWrap .dot {
@@ -182,26 +227,28 @@
     height: 380px;
   }
 
+  .cylinder {
+    left: 10%;
+    width: 80%;
+  }
+}
+
+@media (hover: hover) and (width > 768px) {
+  .viewportWrap .dots {
+    bottom: var(--spacing-20);
+  }
+
   .viewportWrap .arrow {
     width: var(--float-button-size-md);
     height: var(--float-button-size-md);
   }
 
-  .arrowPrev {
+  .viewportWrap .arrowPrev {
     left: var(--spacing-20);
   }
 
-  .arrowNext {
+  .viewportWrap .arrowNext {
     right: var(--spacing-20);
-  }
-
-  .dots {
-    bottom: var(--spacing-20);
-  }
-
-  .cylinder {
-    left: 10%;
-    width: 80%;
   }
 }
 }

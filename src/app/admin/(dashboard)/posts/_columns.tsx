@@ -1,5 +1,5 @@
 import { blogHref } from "@/lib/siteHosts";
-import { Download, ExternalLink } from "@/components/icons";
+import { CalendarPlus, Download, Eye, EyeOff, ExternalLink, Pencil, RotateCcw, Trash2 } from "@/components/icons";
 import type { TFunction } from "@/providers/LanguageProvider";
 import T from "@/components/ui/T";
 import StatusBadge from "@/components/ui/StatusBadge/StatusBadge";
@@ -8,6 +8,7 @@ import { formatPostTitle } from "@/utils/post";
 import { SITE_TIME_ZONE } from "@/constants";
 import { IMAGE_FALLBACK_SRC } from "@/lib/imageFallback";
 import MediaThumb from "@/components/admin/MediaThumb";
+import type { RowMenuItem } from "@/components/admin/AdminTable/RowActionsMenu";
 import EditableRowNumber from "@/components/admin/AdminTable/EditableRowNumber";
 import {
   adminTableStyles as ts,
@@ -20,6 +21,31 @@ import { translateCategory } from "@/hooks/useCategories";
 import styles from "./AdminPosts.module.css";
 import Pressable from "@/components/ui/Pressable";
 
+
+/** 발행된 글은 공개 상세로, 임시저장은 관리자 미리보기로 — 표의 보기 아이콘과 ⋯ 메뉴가 함께 쓴다 */
+function postView(t: TFunction, post: Post) {
+  const live = post.published && post.slug;
+  return {
+    href: live ? blogHref(`/posts/${post.slug}`) : `/admin/posts/preview?fetch=${encodeURIComponent(post.id)}`,
+    label: t(live ? "admin.posts.viewDetail" : "admin.posts.previewDraft"),
+  };
+}
+
+const isScheduled = (post: Post) =>
+  !post.published && !!post.scheduled_at && new Date(post.scheduled_at).getTime() > Date.now();
+
+/** 좁은 화면 ⋯ 메뉴 — 넓은 화면에서 열로 있는 보기와 발행 전환. 예약된 글은 표에서도 배지를 누를 수 없다 */
+export function createPostRowMenu(t: TFunction, onTogglePublished: (post: Post) => void) {
+  return (post: Post): RowMenuItem[] => [
+    { key: "view", icon: <ExternalLink size={14} />, ...postView(t, post) },
+    ...(isScheduled(post) ? [] : [{
+      key: "publish",
+      icon: post.published ? <EyeOff size={14} /> : <Eye size={14} />,
+      label: t(post.published ? "admin.posts.unpublishedTooltip" : "admin.posts.publishedTooltip"),
+      onClick: () => onTogglePublished(post),
+    }]),
+  ];
+}
 
 export function createPostColumns(t: TFunction, onTogglePublished?: (post: Post) => void): AdminTableColumn<Post>[] {
   return [
@@ -49,11 +75,10 @@ export function createPostColumns(t: TFunction, onTogglePublished?: (post: Post)
       className: ts.colView,
       /* 발행된 글은 공개 상세로, 임시저장은 같은 자리 같은 아이콘으로 관리자 미리보기를 새 창에 연다(툴팁으로 가른다) — 작업물 목록과 같다 */
       render: (post) => {
-        const live = post.published && post.slug;
-        const label = t(live ? "admin.posts.viewDetail" : "admin.posts.previewDraft");
+        const { href, label } = postView(t, post);
         return (
           <a
-            href={live ? blogHref(`/posts/${post.slug}`) : `/admin/posts/preview?fetch=${encodeURIComponent(post.id)}`}
+            href={href}
             target="_blank"
             rel="noopener noreferrer"
             className={ts.viewBtn}
@@ -80,16 +105,16 @@ export function createPostColumns(t: TFunction, onTogglePublished?: (post: Post)
       key: "views",
       label: t("admin.posts.tableViews"),
       className: ts.colMono,
+      narrowLabel: true,
       render: (post) => String(post.view_count),
       skeletonWidth: "30px",
     },
     {
       key: "status",
       label: t("admin.posts.tableStatus"),
-      className: ts.colMeta,
+      className: `${ts.colMeta} ${ts.colStatus}`,
       render: (post) => {
-        const isScheduled = !post.published && post.scheduled_at && new Date(post.scheduled_at).getTime() > Date.now();
-        if (isScheduled) {
+        if (isScheduled(post)) {
           return (
             <StatusBadge variant="scheduled" title={post.scheduled_at ?? ""}>
               {t("admin.posts.scheduled") || "Scheduled"}
@@ -116,6 +141,27 @@ export function createPostColumns(t: TFunction, onTogglePublished?: (post: Post)
       },
       skeletonWidth: "50px",
     },
+  ];
+}
+
+export function createTrashRowMenu(
+  t: TFunction,
+  handleRestore: (id: string) => void,
+  handlePurge: (id: string, title: string) => void,
+  handleExtend: (id: string) => void,
+) {
+  return (post: Post): RowMenuItem[] => [
+    { key: "restore", icon: <RotateCcw size={14} />, label: t("admin.posts.trashRestore"), onClick: () => handleRestore(post.id) },
+    { key: "extend", icon: <CalendarPlus size={14} />, label: t("admin.posts.trashExtend"), onClick: () => handleExtend(post.id) },
+    { key: "purge", icon: <Trash2 size={14} />, label: t("admin.posts.trashPurge"), danger: true, onClick: () => handlePurge(post.id, formatPostTitle(post) || t("admin.posts.untitled")) },
+  ];
+}
+
+export function createSeriesRowMenu(t: TFunction, handleDeleteSeries: (s: Series) => void, handleExportSeries: (seriesId: string) => void) {
+  return (s: Series): RowMenuItem[] => [
+    { key: "edit", icon: <Pencil size={14} />, label: t("admin.posts.edit"), href: `/admin/settings?tab=content&sub=posts&series=${s.id}` },
+    { key: "export", icon: <Download size={14} />, label: t("admin.posts.exportMd"), onClick: () => handleExportSeries(s.id) },
+    { key: "delete", icon: <Trash2 size={14} />, label: t("admin.posts.delete"), danger: true, onClick: () => handleDeleteSeries(s) },
   ];
 }
 
@@ -249,13 +295,14 @@ export function createSeriesColumns(
     {
       key: "count",
       label: t("admin.posts.tablePostCount"),
+      narrowLabel: true,
       className: st.colMeta,
       render: (s) => <span>{s.post_count ?? 0}</span>,
     },
     {
       key: "status",
       label: t("admin.posts.tableStatus"),
-      className: st.colMeta,
+      className: `${st.colMeta} ${st.colStatus}`,
       render: (s) => (
         <StatusBadge variant={s.published ? "published" : "draft"}>
           {s.published ? <T k="admin.posts.published" /> : <T k="admin.posts.draft" />}

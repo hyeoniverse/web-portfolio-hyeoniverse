@@ -10,8 +10,8 @@ import { usePopoverRef } from "@/hooks/useTopLayer";
 import MediaThumb from "@/components/admin/MediaThumb";
 import HighlightedText from "@/components/ui/HighlightedText";
 import { SearchHighlightProvider } from "@/providers/SearchHighlightProvider";
-import { Trash2, Plus, ExternalLink, Folder } from "@/components/icons";
-import { useLanguage } from "@/providers/LanguageProvider";
+import { CalendarPlus, ExternalLink, Eye, EyeOff, Folder, Plus, RotateCcw, Trash2 } from "@/components/icons";
+import { useLanguage, type TFunction } from "@/providers/LanguageProvider";
 import { getTrashDaysLeft } from "@/utils/trash";
 import { formatProjectNumber } from "@/utils/formatProjectNumber";
 import { fillTemplate } from "@/utils/format";
@@ -136,6 +136,15 @@ function PreviewTooltip({
       </div>
     </>
   );
+}
+
+/** 발행된 작업물은 공개 상세로, 임시저장은 관리자 미리보기로 — 표의 보기 아이콘과 ⋯ 메뉴가 함께 쓴다 */
+function workView(t: TFunction, work: Work) {
+  const live = work.published && (work.slug || work.id);
+  return {
+    href: live ? `/works/${work.slug || work.id}` : `/admin/works/preview?fetch=${encodeURIComponent(work.id)}`,
+    label: t(live ? "admin.works.viewDetail" : "admin.works.previewDraft"),
+  };
 }
 
 export default function AdminWorksPage() {
@@ -489,11 +498,10 @@ export default function AdminWorksPage() {
         className: ts.colView,
         /* 발행된 글은 공개 상세로, 임시저장은 같은 자리 같은 단추로 관리자 미리보기를 연다 */
         render: (work) => {
-          const live = work.published && (work.slug || work.id);
-          const label = t(live ? "admin.works.viewDetail" : "admin.works.previewDraft");
+          const { href, label } = workView(t, work);
           return (
             <a
-              href={live ? `/works/${work.slug || work.id}` : `/admin/works/preview?fetch=${encodeURIComponent(work.id)}`}
+              href={href}
               target="_blank"
               rel="noopener noreferrer"
               className={ts.viewBtn}
@@ -517,7 +525,7 @@ export default function AdminWorksPage() {
       {
         key: "status",
         label: t("admin.works.tableStatus"),
-        className: ts.colMeta,
+        className: `${ts.colMeta} ${ts.colStatus}`,
         render: (work) => (
           <StatusBadge
             variant={work.published ? "published" : "draft"}
@@ -630,6 +638,12 @@ export default function AdminWorksPage() {
         onToggle={() => { if (!trashOpen) fetchTrash(); setTrashOpen((v) => !v); }}
         allItems={filteredTrash}
         columns={trashColumns}
+        getTitle={(w) => w.title}
+        rowMenu={(w) => [
+          { key: "restore", icon: <RotateCcw size={14} />, label: t("admin.works.trashRestore"), onClick: () => { void handleRestore(w.id); } },
+          { key: "extend", icon: <CalendarPlus size={14} />, label: t("admin.works.trashExtend"), onClick: () => { void handleExtend(w.id); } },
+          { key: "purge", icon: <Trash2 size={14} />, label: t("admin.works.trashPurge"), danger: true, onClick: () => handlePurge(w.id, w.title || t("admin.works.untitled")) },
+        ]}
         gridTemplate="28px 64px 1fr 100px 180px"
         selected={trashSelected}
         onSelectChange={setTrashSelected}
@@ -926,6 +940,15 @@ export default function AdminWorksPage() {
         onRowHover={handleRowHover}
         onRowLeave={handleRowLeave}
         onRowClick={(w: Work, e) => { if (guardWritable([w])) handleRowClick(w, e); }}
+        rowMenu={(w: Work) => [
+          { key: "view", icon: <ExternalLink size={14} />, ...workView(t, w) },
+          {
+            key: "publish",
+            icon: w.published ? <EyeOff size={14} /> : <Eye size={14} />,
+            label: t(w.published ? "admin.works.unpublishedTooltip" : "admin.works.publishedTooltip"),
+            onClick: () => { void handleToggleWorkPublished(w); },
+          },
+        ]}
         rowDisabled={(w: Work) => !canEdit(w)}
         onDenied={(w: Work) => openDeniedModal([w])}
       />
