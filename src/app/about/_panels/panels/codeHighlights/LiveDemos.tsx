@@ -59,7 +59,7 @@ function Frame({ children, caption }: { children: ReactNode; caption: ReactNode 
 const KINDS = ["wipe", "iris", "rise", "slide"] as const;
 type Kind = (typeof KINDS)[number];
 
-export function SceneCutDemo({ active }: DemoProps) {
+function SceneCutDemo({ active }: DemoProps) {
   const { language } = useLanguage();
   // 한 바퀴 = 컷 네 개. 컷마다 드러나는 1.1초 + 멈춤 0.5초
   const loop = useLoop(active, 6.4, 0.35);
@@ -107,7 +107,7 @@ export function SceneCutDemo({ active }: DemoProps) {
 }
 
 /* ── 2. 속도를 이어받는 스냅 ── */
-export function SnapDemo({ active }: DemoProps) {
+function SnapDemo({ active }: DemoProps) {
   const { language } = useLanguage();
   const loop = useLoop(active, 3.2, 0.7);
   const u = clamp01(loop / 0.75); // 0.75 까지 움직이고 나머지는 멈춰 보여 준다
@@ -152,7 +152,7 @@ export function SnapDemo({ active }: DemoProps) {
 }
 
 /* ── 3. 구간 진행도를 CSS 변수로 ── */
-export function ScrollVarsDemo({ active }: DemoProps) {
+function ScrollVarsDemo({ active }: DemoProps) {
   const { language } = useLanguage();
   const auto = useLoop(active, 7, 0.4);
   const [progress, setProgress] = useScrub(auto);
@@ -195,7 +195,7 @@ export function ScrollVarsDemo({ active }: DemoProps) {
 }
 
 /* ── 4. 가로 스크롤과 Lenis 휠 ── */
-export function LenisWheelDemo({ active }: DemoProps) {
+function LenisWheelDemo({ active }: DemoProps) {
   const { language } = useLanguage();
   // 한 바퀴 = 표시 없음 4틱 → 표시 있음 4틱
   const loop = useLoop(active, 6, 0.3);
