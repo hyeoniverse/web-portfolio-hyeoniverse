@@ -14,10 +14,12 @@ import { SkeletonLine, SkeletonPill } from "@/components/ui/Skeleton";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import AdminListShell from "@/components/admin/AdminListShell";
 import EmptyState from "@/components/ui/EmptyState/EmptyState";
+import LoadError from "@/components/admin/LoadError";
 import ReportDetail from "./ReportDetail";
 import styles from "../Reports.module.css";
 import type { Report, StatusFilter } from "../_types";
 import { formatRelativeTime } from "@/utils/relativeTime";
+import { useLatestRequest } from "@/hooks/useLatestRequest";
 import { useNow } from "@/hooks/useNow";
 import { localizeReportReason } from "@/lib/reportReasons";
 import Badge from "@/components/ui/Badge";
@@ -79,22 +81,30 @@ export default function ReportsList({
   const filter = controlled ? controlledFilter : ownFilter;
   const setFilter = controlled ? (onFilterChange ?? (() => {})) : setOwnFilter;
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
+  const beginFetch = useLatestRequest();
   const fetchReports = useCallback(async () => {
+    const isLatest = beginFetch();
     setLoading(true);
     try {
       const res = await fetch(`/api/admin/reports?status=${filter}`);
-      if (res.ok) {
-        const data = await res.json();
-        setReports(data.reports ?? []);
-        setPendingCount(data.pendingCount ?? 0);
-        setStatusCounts(data.statusCounts ?? { pending: 0, resolved: 0, dismissed: 0, all: 0 });
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!isLatest()) return;
+      setReports(data.reports ?? []);
+      setPendingCount(data.pendingCount ?? 0);
+      setStatusCounts(data.statusCounts ?? { pending: 0, resolved: 0, dismissed: 0, all: 0 });
+      setLoadFailed(false);
     } catch {
+      if (!isLatest()) return;
+      /* 개수도 모르는 값이라 지운다 — 0 이 아니라 숫자 없이 그린다(tabCount) */
       setReports([]);
+      setPendingCount(0);
+      setLoadFailed(true);
     }
     setLoading(false);
-  }, [filter]);
+  }, [beginFetch, filter]);
 
   useEffect(() => {
     fetchReports();
@@ -158,13 +168,15 @@ export default function ReportsList({
     );
   };
 
+  const tabCount = (n: number) => (loadFailed ? null : <span className={styles.tabCount}>{n}</span>);
+
   const filterControl = (
     <SegmentedControl<StatusFilter>
       items={[
-        { value: "pending", label: <><T k="admin.reports.filter.pending" /> <span className={styles.tabCount}>{statusCounts.pending}</span></> },
-        { value: "resolved", label: <><T k="admin.reports.filter.resolved" /> <span className={styles.tabCount}>{statusCounts.resolved}</span></> },
-        { value: "dismissed", label: <><T k="admin.reports.filter.dismissed" /> <span className={styles.tabCount}>{statusCounts.dismissed}</span></> },
-        { value: "all", label: <><T k="admin.reports.filter.all" /> <span className={styles.tabCount}>{statusCounts.all}</span></> },
+        { value: "pending", label: <><T k="admin.reports.filter.pending" /> {tabCount(statusCounts.pending)}</> },
+        { value: "resolved", label: <><T k="admin.reports.filter.resolved" /> {tabCount(statusCounts.resolved)}</> },
+        { value: "dismissed", label: <><T k="admin.reports.filter.dismissed" /> {tabCount(statusCounts.dismissed)}</> },
+        { value: "all", label: <><T k="admin.reports.filter.all" /> {tabCount(statusCounts.all)}</> },
       ]}
       value={filter}
       onChange={setFilter}
@@ -173,6 +185,8 @@ export default function ReportsList({
 
   const body = loading ? (
     <ReportsSkeleton />
+  ) : loadFailed ? (
+    <LoadError onRetry={fetchReports} />
   ) : reports.length === 0 ? (
     <EmptyState circle><T k="admin.reports.empty" /></EmptyState>
   ) : (

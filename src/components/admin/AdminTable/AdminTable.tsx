@@ -16,6 +16,7 @@ import CloseButton from "@/components/ui/CloseButton";
 import { Skeleton, SkeletonLine } from "@/components/ui/Skeleton";
 import { ModalPrompt } from "@/components/ui/ModalTemplates";
 import Pagination from "@/components/ui/Pagination";
+import LoadError from "@/components/admin/LoadError";
 import EditableRowNumber from "./EditableRowNumber";
 import RowActionsMenu from "./RowActionsMenu";
 import styles from "./AdminTable.module.css";
@@ -87,6 +88,9 @@ export interface AdminTableProps<T extends { id: string; published: boolean }> {
   footerExtra?: ReactNode;
   gridTemplate: string;
   loading?: boolean;
+  /** 목록을 불러오지 못했는가 — 빈 목록 대신 오류와 다시 시도를 보인다(onRetry 와 함께) */
+  loadFailed?: boolean;
+  onRetry?: () => void;
   emptyMessage?: string;
   skeletonRows?: number;
   labels: AdminTableLabels;
@@ -133,6 +137,8 @@ export default function AdminTable<T extends { id: string; published: boolean }>
   footerExtra,
   gridTemplate,
   loading = false,
+  loadFailed = false,
+  onRetry,
   emptyMessage = "No items yet",
   skeletonRows = 6,
   labels,
@@ -311,8 +317,8 @@ export default function AdminTable<T extends { id: string; published: boolean }>
               className={styles.row}
               style={{ pointerEvents: "none" }}
             >
-              <span><SkeletonLine width="16px" /></span>
-              {hasNumCol && <span><SkeletonLine width="16px" /></span>}
+              <span className={styles.colCheck}><SkeletonLine width="16px" /></span>
+              {hasNumCol && <span className={styles.rowNum}><SkeletonLine width="16px" /></span>}
               {columns.map((col) => (
                 <span key={col.key} className={col.className}>
                   {col.skeletonShape === "box" ? (
@@ -328,7 +334,7 @@ export default function AdminTable<T extends { id: string; published: boolean }>
                   )}
                 </span>
               ))}
-              <span>
+              <span className={styles.colActions}>
                 <SkeletonLine width="90px" />
               </span>
             </div>
@@ -337,6 +343,8 @@ export default function AdminTable<T extends { id: string; published: boolean }>
       </div>
     );
   }
+
+  if (loadFailed && onRetry) return <LoadError onRetry={onRetry} />;
 
   /* ── Empty ── */
   if (items.length === 0) {

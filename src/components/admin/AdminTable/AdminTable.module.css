@@ -500,6 +500,7 @@
   position: relative;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  container: admin-table / inline-size; /* 맨 아래 좁은 자리 카드의 기준 폭 */
 }
 
 /* 모바일/태블릿에서는 가로 스크롤 충돌 방지 위해 drag handle 숨김 (drag 자체는 동작 가능) */
@@ -655,5 +656,87 @@
 
   .colActions {
     gap: var(--spacing-8);
+  }
+}
+
+/* ── 좁은 자리(폰): 줄을 두 줄짜리 카드로 — 첫 줄은 체크박스 · 번호 · 썸네일 · 제목, 다음 줄은 나머지와 단추.
+   가로로 미는 표에서는 고정된 관리 열이 제목을 가려(359px 중 19px 만 보였다) 어느 항목을 지우는지 알 수 없었다 ── */
+@container admin-table (width < 640px) {
+  .tableInner {
+    min-width: 0;
+    width: auto;
+  }
+
+  .tableHeader,
+  .row {
+    min-width: 0;
+  }
+
+  .colTitle {
+    min-width: 0;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8) var(--spacing-4);
+    padding: var(--spacing-12) 0;
+  }
+
+  .tableHeader {
+    display: flex;
+  }
+
+  /* 머리줄은 전체 선택과 "제목"만 남긴다 */
+  .tableHeader > :not(.colCheck, .colTitle) {
+    display: none;
+  }
+
+  .tableHeader .colCheck,
+  .row .colCheck {
+    position: static;
+    align-self: center;
+    margin: 0;
+  }
+
+  .tableHeader .colCheck::after,
+  .row .colCheck::after,
+  .tableHeader .colActions::before,
+  .row .colActions::before {
+    content: none;
+  }
+
+  .row .colThumbWrap {
+    flex: none;
+    align-self: center;
+    width: var(--size-48);
+    height: var(--size-48);
+    margin: 0 var(--spacing-4) 0 0;
+  }
+
+  /* 첫 줄의 남은 자리를 다 차지해 다음 칸부터 아랫줄로 내린다. 뺀 값은 체크박스 · 번호 · 썸네일 · 보기 단추와 사이 간격 */
+  .row .colTitle {
+    flex: 1 1 calc(100% - var(--_lead));
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .row .colActions {
+    position: static;
+    align-self: center;
+    margin: 0 0 0 auto;
+    background: none;
+  }
+
+  .row {
+    --_lead: 160px;
+  }
+
+  .row .rowNum {
+    flex: none;
+    width: var(--size-32);
   }
 }

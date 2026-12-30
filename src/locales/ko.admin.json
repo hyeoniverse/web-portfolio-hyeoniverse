@@ -142,6 +142,7 @@
     },
     "notifications": {
       "title": "알림",
+      "loadMoreFailed": "알림을 더 불러오지 못했습니다. 다시 눌러 주세요.",
       "loading": "불러오는 중...",
       "empty": "알림이 없습니다",
       "emptyHint": "새로운 댓글이나 시스템 알림이 도착하면 여기에 표시됩니다",
@@ -246,6 +247,7 @@
     },
     "common": {
       "countTotal": "전체 {{count}}",
+      "listLoadFailed": "목록을 불러오지 못했습니다",
       "countPublished": "발행 {{count}}",
       "noContent": "내용 없음",
       "delete": "삭제",

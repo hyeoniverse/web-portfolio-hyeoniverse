@@ -12,6 +12,7 @@ import { SkeletonLine, SkeletonCircle } from "@/components/ui/Skeleton";
 import Tooltip from "@/components/ui/Tooltip";
 import T from "@/components/ui/T";
 import EmptyState from "@/components/ui/EmptyState/EmptyState";
+import LoadError from "@/components/admin/LoadError";
 import Button from "@/components/ui/Button";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import SearchCapsule from "@/components/ui/SearchCapsule/SearchCapsule";
@@ -25,7 +26,9 @@ import { formatRelativeTime } from "@/utils/relativeTime";
 import { useNow } from "@/hooks/useNow";
 import { useAdminTexts } from "@/hooks/useAdminTexts";
 import { errorText } from "@/lib/apiError";
+import { fetchJson } from "@/lib/fetchJson";
 import { sendAction } from "@/lib/sendAction";
+import { showToast } from "@/stores/toastStore";
 
 type TabKey = "all" | "comment" | "system" | "report";
 
@@ -78,6 +81,9 @@ export default function NotificationsPage() {
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  /* 더 불러오다 실패했을 때 찾고 있던 ?id — 다른 알림을 지목하면 다시 찾아야 하므로 대상별로 기억한다 */
+  const [moreFailedFor, setMoreFailedFor] = useState<string | null>(null);
   const [ownTab, setOwnTab] = useState<TabKey>("all");
   /* 신고 탭의 상태 필터 — 탭의 하위 세그먼트로 그리므로 여기서 쥔다. */
   const [reportFilter, setReportFilter] = useState<StatusFilter>("pending");
@@ -132,28 +138,25 @@ export default function NotificationsPage() {
     setLoading(true);
     try {
       const res = await fetch(`/api/admin/notifications?offset=0&limit=${PAGE_SIZE}&meta=1`);
-      if (res.ok) {
-        const data = (await res.json()) as NotifResponse;
-        setNotifications(data.notifications ?? []);
-        setUnreadCount(data.unreadCount ?? 0);
-        setTotalCount(data.totalCount ?? 0);
-        setTypeCounts(data.typeCounts ?? ZERO_COUNTS);
-        setPendingReportCount(data.pendingReportCount ?? 0);
-        setHasMore(!!data.hasMore);
-      } else {
-        setNotifications([]);
-        setUnreadCount(0);
-        setTotalCount(0);
-        setTypeCounts(ZERO_COUNTS);
-        setPendingReportCount(0);
-        setHasMore(false);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as NotifResponse;
+      setNotifications(data.notifications ?? []);
+      setUnreadCount(data.unreadCount ?? 0);
+      setTotalCount(data.totalCount ?? 0);
+      setTypeCounts(data.typeCounts ?? ZERO_COUNTS);
+      setPendingReportCount(data.pendingReportCount ?? 0);
+      setHasMore(!!data.hasMore);
+      setLoadFailed(false);
+      setMoreFailedFor(null);
     } catch {
+      /* 개수도 모르는 값이라 지운다 — 탭에는 0 이 아니라 숫자 없이 그린다(tabCount) */
       setNotifications([]);
       setUnreadCount(0);
       setTotalCount(0);
       setTypeCounts(ZERO_COUNTS);
+      setPendingReportCount(0);
       setHasMore(false);
+      setLoadFailed(true);
     }
     setLoading(false);
   }, []);
@@ -161,22 +164,20 @@ export default function NotificationsPage() {
   // 더보기 — 현재 로드된 개수를 offset 으로 다음 50개를 append.
   const loadMore = useCallback(async () => {
     setLoadingMore(true);
-    try {
-      const res = await fetch(`/api/admin/notifications?offset=${notifications.length}&limit=${PAGE_SIZE}&meta=1`);
-      if (res.ok) {
-        const data = (await res.json()) as NotifResponse;
-        setNotifications((prev) => [...prev, ...(data.notifications ?? [])]);
-        setUnreadCount(data.unreadCount ?? 0);
-        setTotalCount(data.totalCount ?? 0);
-        setTypeCounts(data.typeCounts ?? ZERO_COUNTS);
-        setPendingReportCount(data.pendingReportCount ?? 0);
-        setHasMore(!!data.hasMore);
-      }
-    } catch {
-      /* noop */
+    const data = await fetchJson<NotifResponse>(`/api/admin/notifications?offset=${notifications.length}&limit=${PAGE_SIZE}&meta=1`);
+    setMoreFailedFor(data ? null : targetId);
+    if (data) {
+      setNotifications((prev) => [...prev, ...(data.notifications ?? [])]);
+      setUnreadCount(data.unreadCount ?? 0);
+      setTotalCount(data.totalCount ?? 0);
+      setTypeCounts(data.typeCounts ?? ZERO_COUNTS);
+      setPendingReportCount(data.pendingReportCount ?? 0);
+      setHasMore(!!data.hasMore);
+    } else {
+      showToast(t("admin.notifications.loadMoreFailed"), "error");
     }
     setLoadingMore(false);
-  }, [notifications.length]);
+  }, [notifications.length, targetId, t]);
 
   useEffect(() => {
     fetchNotifications();
@@ -186,12 +187,13 @@ export default function NotificationsPage() {
      탭·검색을 상태로 두되 ?id 가 붙어 있는 동안에는 그 값을 무시한다. 효과 안에서 되돌리면
      렌더 → setState → 렌더가 한 번 더 돈다. */
 
-  /* 목록은 50개씩 끊어 온다. 오래된 알림은 첫 페이지에 없으므로 찾을 때까지 더 가져온다. */
+  /* 목록은 50개씩 끊어 온다. 오래된 알림은 첫 페이지에 없으므로 찾을 때까지 더 가져온다.
+     한 번 실패하면 멈춘다 — 계속 부르면 실패가 끝없이 되풀이된다. 이어서 찾으려면 더보기를 누른다. */
   useEffect(() => {
-    if (!targetId || loading || loadingMore || !hasMore) return;
+    if (!targetId || loading || loadingMore || !hasMore || moreFailedFor === targetId) return;
     if (notifications.some((n) => n.id === targetId)) return;
     loadMore();
-  }, [targetId, loading, loadingMore, hasMore, notifications, loadMore]);
+  }, [targetId, loading, loadingMore, hasMore, moreFailedFor, notifications, loadMore]);
 
   /* 조작이 들어오면 강조를 끈다. 스크롤은 트리거로 쓰지 않는다 —
      도착 직후 scrollIntoView 가 스스로 스크롤을 일으켜 곧바로 꺼져 버린다. */
@@ -331,6 +333,8 @@ export default function NotificationsPage() {
     );
   };
 
+  const tabCount = (n: number) => (loadFailed ? null : <span className={styles.tabCount}>{n}</span>);
+
   return (
     <div className={styles.container}>
       <motion.div
@@ -411,15 +415,15 @@ export default function NotificationsPage() {
       <div className={styles.tabsRow}>
         <SegmentedControl<TabKey, StatusFilter>
           items={[
-            { value: "all", label: <>{t("admin.notifications.tab.all")} <span className={styles.tabCount}>{typeCounts.all}</span></> },
-            { value: "comment", label: <>{t("admin.notifications.tab.comment")} <span className={styles.tabCount}>{typeCounts.comment}</span></> },
-            { value: "system", label: <>{t("admin.notifications.tab.system")} <span className={styles.tabCount}>{typeCounts.system}</span></> },
+            { value: "all", label: <>{t("admin.notifications.tab.all")} {tabCount(typeCounts.all)}</> },
+            { value: "comment", label: <>{t("admin.notifications.tab.comment")} {tabCount(typeCounts.comment)}</> },
+            { value: "system", label: <>{t("admin.notifications.tab.system")} {tabCount(typeCounts.system)}</> },
             /* 신고 배지는 처리 대기 건수다 — 알림 개수를 쓰면 다 처리해도 숫자가 남는다.
                상태 필터는 하위 세그먼트로 붙는다 — 탭 줄 아래에 또 하나의 세그먼트가 생기면
                둘 중 무엇이 상위인지 읽히지 않는다. */
             {
               value: "report",
-              label: <>{t("admin.notifications.tab.report")} <span className={styles.tabCount}>{pendingReportCount}</span></>,
+              label: <>{t("admin.notifications.tab.report")} {tabCount(pendingReportCount)}</>,
               subItems: [
                 { value: "pending", label: t("admin.reports.filter.pending") },
                 { value: "resolved", label: t("admin.reports.filter.resolved") },
@@ -462,6 +466,8 @@ export default function NotificationsPage() {
             </div>
           ))}
         </div>
+      ) : loadFailed ? (
+        <LoadError onRetry={fetchNotifications} />
       ) : filteredNotifs.length === 0 ? (
         <EmptyState circle>
           <span className={styles.emptyTitle}>

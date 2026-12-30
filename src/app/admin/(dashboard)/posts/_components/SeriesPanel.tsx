@@ -26,6 +26,7 @@ type Props = {
   /** 시리즈 목록. 글 목록 화면의 시리즈 필터도 같은 목록을 쓰기 때문에 바깥에서 받아온다. */
   seriesList: Series[];
   loading: boolean;
+  loadFailed: boolean;
   /** 화면 전체를 덮는 대기 표시 — 일괄 삭제처럼 오래 걸리는 작업 동안 켠다. */
   busy: boolean;
   setBusy: (v: boolean) => void;
@@ -43,7 +44,7 @@ type Props = {
  * 정렬·검색·쪽 번호처럼 이 패널 안에서만 쓰이는 상태를 스스로 들고 있다.
  * 바깥은 시리즈 목록과 새로고침 방법만 넘긴다.
  */
-export default function SeriesPanel({ seriesList, loading, busy, setBusy, onRefresh, onReorder, onDeleted }: Props) {
+export default function SeriesPanel({ seriesList, loading, loadFailed, busy, setBusy, onRefresh, onReorder, onDeleted }: Props) {
   const { t, language } = useLanguage();
   const categories = useCategories();
   const { openModal } = useModalStore();
@@ -171,6 +172,8 @@ export default function SeriesPanel({ seriesList, loading, busy, setBusy, onRefr
         onPageChange={setPage}
         emptyMessage={t("admin.posts.noSeriesYet")}
         loading={loading}
+        loadFailed={loadFailed}
+        onRetry={onRefresh}
         filterBar={
           <div className={shell.filterBar}>
             <SegmentedControl

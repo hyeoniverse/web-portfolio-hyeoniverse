@@ -24,6 +24,7 @@ import SegmentedControl from "@/components/ui/SegmentedControl";
 import Button from "@/components/ui/Button";
 import ButtonGroup from "@/components/ui/ButtonGroup";
 import AccessRequestModal from "@/components/admin/AccessRequestModal";
+import { useLatestRequest } from "@/hooks/useLatestRequest";
 import { useMyRole } from "@/hooks/useMyRole";
 import AdminListShell, {
   adminShellStyles as shell,
@@ -42,6 +43,7 @@ import { useModalStore } from "@/stores/modalStore";
 import { ModalConfirm } from "@/components/ui/ModalTemplates";
 import BulkCategoryModal from "@/components/admin/BulkCategoryModal";
 import type { BilingualCategory, PublishCounts } from "@/types/common";
+import { fetchJson } from "@/lib/fetchJson";
 import { sendAction, sendActions } from "@/lib/sendAction";
 import styles from "./AdminWorks.module.css";
 import Pressable from "@/components/ui/Pressable";
@@ -171,6 +173,8 @@ export default function AdminWorksPage() {
   const siteConf = useSiteConfig();
   const router = useRouter();
   const [works, setWorks] = useState<Work[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [trashFailed, setTrashFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -250,8 +254,12 @@ export default function AdminWorksPage() {
       .catch(() => {});
   }, []);
 
+  const beginWorks = useLatestRequest();
+  const beginTrash = useLatestRequest();
+
   /** silent — 목록을 스켈레톤으로 바꾸지 않고 뒤에서 맞춘다(순서 바꾼 뒤 등 화면에 이미 반영한 변경) */
   const fetchWorks = useCallback(async ({ silent = false }: { silent?: boolean } = {}) => {
+    const isLatest = beginWorks({ supersede: !silent });
     if (!silent) setLoading(true);
     const params = new URLSearchParams({
       all: "true",
@@ -268,14 +276,18 @@ export default function AdminWorksPage() {
       params.set("searchType", searchType);
       params.set("syntaxMode", syntaxMode);
     }
-    const res = await fetch(`/api/works?${params}`);
-    const data = await res.json();
-    setWorks(data.works ?? []);
-    setTotalPages(data.totalPages ?? 1);
-    setTotalCount(data.total ?? data.works?.length ?? 0);
-    if (data.counts) setCounts(data.counts);
+    const data = await fetchJson<{ works?: Work[]; total?: number; totalPages?: number; counts?: PublishCounts }>(`/api/works?${params}`);
+    if (!isLatest()) return;
+    if (data) {
+      setWorks(data.works ?? []);
+      setTotalPages(data.totalPages ?? 1);
+      setTotalCount(data.total ?? data.works?.length ?? 0);
+      if (data.counts) setCounts(data.counts);
+    }
+    /* 조용히 맞추다 실패하면 보이던 목록을 그대로 둔다 */
+    if (data || !silent) setLoadFailed(!data);
     if (!silent) setLoading(false);
-  }, [page, perPage, sort, filterCategory, filterNature, filterYear, search, searchType, syntaxMode]);
+  }, [beginWorks, page, perPage, sort, filterCategory, filterNature, filterYear, search, searchType, syntaxMode]);
 
   /* 순서 바꾸기 — 화면에는 곧바로 반영하고, 서버 저장은 뒤에서 차례로 한다. 예전엔 저장이 다 끝날 때까지 기다린 뒤
      목록을 스켈레톤과 함께 다시 불러와, 여러 개를 연달아 옮기면 매번 기다리고 깜빡였다.
@@ -299,10 +311,12 @@ export default function AdminWorksPage() {
   /* setTrashWorks 는 바뀌지 않는 값이지만 React Compiler 가 의존성으로 추론한다. 적지 않으면 추론과 달라
      이 화면의 최적화를 건너뛴다(preserve-manual-memoization) */
   const fetchTrash = useCallback(async () => {
-    const res = await fetch("/api/works?trash=true&limit=100");
-    const data = await res.json();
-    setTrashWorks(data.works ?? []);
-  }, [setTrashWorks]);
+    const isLatest = beginTrash();
+    const data = await fetchJson<{ works?: Work[] }>("/api/works?trash=true&limit=100");
+    if (!isLatest()) return;
+    setTrashFailed(!data);
+    if (data) setTrashWorks(data.works ?? []);
+  }, [beginTrash, setTrashWorks]);
 
   useEffect(() => {
     fetchWorks();
@@ -665,6 +679,8 @@ export default function AdminWorksPage() {
         perPage={trashPerPage}
         onPageChange={setTrashPage}
         emptyMessage={t("admin.works.trashEmpty")}
+        loadFailed={trashFailed}
+        onRetry={fetchTrash}
         /* 글 휴지통과 같게 — 올리면 미리보기 툴팁, 누르면 미리보기를 새 탭으로 연다.
            휴지통 항목은 편집 화면이 아니라 미리보기로 연다. 미리보기가 id 로 불러온 작업물이 지워진 것이면
            위에 복구·영구 삭제 막대를 띄운다(admin/(preview)/works/preview). */
@@ -900,6 +916,8 @@ export default function AdminWorksPage() {
         getRowLabel={(w) => String(w.sort_order)}
         loading={loading}
         emptyMessage={t("admin.works.noWorksYet")}
+        loadFailed={loadFailed}
+        onRetry={() => { void fetchWorks(); }}
         skeletonRows={4}
         labels={labels}
         page={page}

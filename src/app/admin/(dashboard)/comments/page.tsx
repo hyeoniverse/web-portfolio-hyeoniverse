@@ -5,12 +5,14 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Trash2, RotateCcw, MessageSquare } from "@/components/icons";
 import { useLanguage } from "@/providers/LanguageProvider";
+import { useLatestRequest } from "@/hooks/useLatestRequest";
 import { useStaticPageScroll } from "@/hooks/useStaticPageScroll";
 import { useModalStore } from "@/stores/modalStore";
 import { sendAction, sendActions } from "@/lib/sendAction";
 import { ModalConfirm } from "@/components/ui/ModalTemplates";
 import T from "@/components/ui/T";
 import EmptyState from "@/components/ui/EmptyState/EmptyState";
+import LoadError from "@/components/admin/LoadError";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import SearchCapsule from "@/components/ui/SearchCapsule/SearchCapsule";
@@ -49,6 +51,7 @@ export default function CommentsModerationPage() {
   const [items, setItems] = useState<CommentRow[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [page, setPage] = useState(1);
   const [source, setSource] = useState<SourceFilter>("all");
   const [status, setStatus] = useState<StatusFilter>("active");
@@ -57,7 +60,9 @@ export default function CommentsModerationPage() {
   const [syntaxMode, setSyntaxMode] = useState<"prefix" | "regex">("prefix");
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
+  const beginFetch = useLatestRequest();
   const fetchComments = useCallback(async () => {
+    const isLatest = beginFetch();
     setLoading(true);
     const params = new URLSearchParams({
       source,
@@ -73,14 +78,18 @@ export default function CommentsModerationPage() {
       const res = await fetch(`/api/admin/comments?${params}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
+      if (!isLatest()) return;
       setItems(data.items ?? []);
       setTotal(data.total ?? 0);
+      setLoadFailed(false);
     } catch {
+      if (!isLatest()) return;
       setItems([]);
       setTotal(0);
+      setLoadFailed(true);
     }
     setLoading(false);
-  }, [source, status, search, syntaxMode, page]);
+  }, [beginFetch, source, status, search, syntaxMode, page]);
 
   useEffect(() => {
     fetchComments();
@@ -253,6 +262,8 @@ export default function CommentsModerationPage() {
             </div>
           ))}
         </div>
+      ) : loadFailed ? (
+        <LoadError onRetry={fetchComments} />
       ) : items.length === 0 ? (
         <EmptyState circle><T k="admin.comments.empty" /></EmptyState>
       ) : (

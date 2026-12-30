@@ -142,6 +142,7 @@
     },
     "notifications": {
       "title": "Notifications",
+      "loadMoreFailed": "Couldn't load more notifications. Try again.",
       "loading": "Loading...",
       "empty": "No notifications",
       "emptyHint": "New comments and system alerts will appear here",
@@ -246,6 +247,7 @@
     },
     "common": {
       "countTotal": "{{count}} total",
+      "listLoadFailed": "Couldn't load the list",
       "countPublished": "{{count}} published",
       "noContent": "No content",
       "delete": "Delete",

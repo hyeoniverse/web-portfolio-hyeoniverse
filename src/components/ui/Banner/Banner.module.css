@@ -86,9 +86,9 @@
 
 /* ── Arrows ── */
 .viewportWrap .arrow {
+  /* 터치 화면에서는 늘 보이므로 글을 가리지 않게 아래 모서리, 점과 같은 높이에 둔다 */
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
+  bottom: var(--spacing-4);
   z-index: 2;
   display: flex;
   align-items: center;
@@ -100,13 +100,22 @@
   background: var(--bg-glass);
   backdrop-filter: blur(8px);
   color: var(--text-white);
-  opacity: 0;
   cursor: pointer;
   transition: background var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard), backdrop-filter var(--duration-base) var(--ease-standard);
 }
 
-.viewportWrap:hover .arrow {
-  opacity: 1;
+/* 마우스를 쓰는 기기에서만 올렸을 때 드러낸다. 터치 화면은 올릴 수 없어 늘 보이고(안 보이는 단추가 눌려
+   배너 대신 슬라이드가 넘어갔다), 키보드로 배너 안에 들어오면 마우스 없이도 보인다 */
+@media (hover: hover) {
+  .viewportWrap .arrow {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+
+  .viewportWrap:not(:hover, :has(:focus-visible)) .arrow {
+    opacity: 0;
+  }
 }
 
 .viewportWrap .arrow:hover {

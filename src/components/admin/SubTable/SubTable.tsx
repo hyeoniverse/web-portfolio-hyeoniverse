@@ -5,6 +5,7 @@ import { ChevronDown } from "@/components/icons";
 import Checkbox from "@/components/ui/Checkbox";
 import { SkeletonLine } from "@/components/ui/Skeleton";
 import Pagination from "@/components/ui/Pagination";
+import LoadError from "@/components/admin/LoadError";
 import styles from "./SubTable.module.css";
 import Button from "@/components/ui/Button";
 import Pressable from "@/components/ui/Pressable";
@@ -56,6 +57,9 @@ export interface SubTableProps<T extends { id: string }> {
   /* States */
   emptyMessage?: string;
   loading?: boolean;
+  /** 목록을 불러오지 못했는가 — 빈 목록 대신 오류와 다시 시도를 보이고 개수를 감춘다(onRetry 와 함께) */
+  loadFailed?: boolean;
+  onRetry?: () => void;
   skeletonRows?: number;
 
   /* Row interactions */
@@ -92,6 +96,8 @@ export default function SubTable<T extends { id: string }>({
   onPageChange,
   emptyMessage = "No items",
   loading = false,
+  loadFailed = false,
+  onRetry,
   skeletonRows = 3,
   onRowHover,
   onRowLeave,
@@ -169,7 +175,7 @@ export default function SubTable<T extends { id: string }>({
           <span>
             {title}
             {/* 0 개도 숫자를 보여 준다 — 숫자가 없으면 "아직 안 세어 본 것" 처럼 읽힌다 */}
-            {count != null && ` (${count})`}
+            {count != null && !loadFailed && ` (${count})`}
           </span>
           <span className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`}>
             <ChevronIcon />
@@ -192,9 +198,9 @@ export default function SubTable<T extends { id: string }>({
                 <ul className={styles.list}>
                   {Array.from({ length: skeletonRows }, (_, i) => (
                     <li key={i} className={styles.row} style={{ ...gridStyle, opacity: 0.4 }}>
-                      <span />
+                      <span className={styles.colCheck} />
                       {columns.map((col) => (
-                        <span key={col.key}>
+                        <span key={col.key} className={col.className}>
                           <SkeletonLine width={col.skeletonWidth ?? "60%"} />
                         </span>
                       ))}
@@ -203,6 +209,9 @@ export default function SubTable<T extends { id: string }>({
                 </ul>
               </div>
             </div>
+          ) : loadFailed && onRetry ? (
+            /* 접혀 있을 때는 그리지 않는다 — 안 보이는 단추에 초점이 간다 */
+            open && <LoadError onRetry={onRetry} circle={false} />
           ) : allItems.length === 0 ? (
             <p className={styles.empty}>{emptyMessage}</p>
           ) : (
