@@ -1,5 +1,4 @@
 import type { SiteConfigData } from "@/config/site.config";
-import { deepEqual } from "@/lib/settingsDelta";
 
 /* delta 저장 형식을 다루는 순수 헬퍼는 `@/lib/settingsDelta` 로 옮겼다 —
    동기화 스크립트(scripts/sync-about.ts)와 API 도 같은 규칙으로 조립해야 해서다.
@@ -13,6 +12,8 @@ export {
   filterOrphanedKeys,
   extractDefaults,
   isDeltaFormat,
+  detectConflicts,
+  type ConfigConflict,
 } from "@/lib/settingsDelta";
 
 /* library — 여러 글이 함께 쓰는 자료(공유 달력·커스텀 이모지). 설정값이 아니라 각자 API 로 저장한다 */
@@ -159,53 +160,3 @@ export function getContentSubTabForKey(topKey: string): ContentSubTab {
   }
   return "home";
 }
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-export interface ConfigConflict {
-  path: string;
-  dbValue: any;
-  codeDefault: any;
-  oldDefault: any;
-  source?: "siteConfig" | "profile";
-  tab?: string;
-  subTab?: string;
-}
-
-/**
- * 충돌 감지: delta에 있는 키 중 siteConfig 기본값이 저장 이후 변경된 것을 찾음
- */
-export function detectConflicts(
-  delta: any,
-  savedDefaults: any,
-  currentDefaults: any,
-  prefix = ""
-): ConfigConflict[] {
-  const conflicts: ConfigConflict[] = [];
-  if (!savedDefaults) return conflicts;
-
-  for (const key of Object.keys(delta)) {
-    const path = prefix ? `${prefix}.${key}` : key;
-    const d = delta[key];
-    const saved = savedDefaults[key];
-    const current = currentDefaults?.[key];
-
-    if (
-      d !== null &&
-      typeof d === "object" &&
-      !Array.isArray(d) &&
-      saved !== null &&
-      typeof saved === "object" &&
-      !Array.isArray(saved)
-    ) {
-      conflicts.push(...detectConflicts(d, saved, current, path));
-    } else if (
-      saved !== undefined &&
-      !deepEqual(saved, current)
-    ) {
-      conflicts.push({ path, dbValue: d, codeDefault: current, oldDefault: saved });
-    }
-  }
-  return conflicts;
-}
-
-/* eslint-enable @typescript-eslint/no-explicit-any */

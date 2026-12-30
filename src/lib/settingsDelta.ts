@@ -190,6 +190,53 @@ export function buildDeltaPayload(
   return { delta, savedDefaults: extractDefaults(delta, defaults) };
 }
 
+export interface ConfigConflict {
+  path: string;
+  dbValue: any;
+  codeDefault: any;
+  oldDefault: any;
+  source?: "siteConfig" | "profile";
+  tab?: string;
+  subTab?: string;
+}
+
+/**
+ * 충돌 감지: delta에 있는 키 중 siteConfig 기본값이 저장 이후 변경된 것을 찾음
+ */
+export function detectConflicts(
+  delta: any,
+  savedDefaults: any,
+  currentDefaults: any,
+  prefix = ""
+): ConfigConflict[] {
+  const conflicts: ConfigConflict[] = [];
+  if (!savedDefaults) return conflicts;
+
+  for (const key of Object.keys(delta)) {
+    const path = prefix ? `${prefix}.${key}` : key;
+    const d = delta[key];
+    const saved = savedDefaults[key];
+    const current = currentDefaults?.[key];
+
+    if (
+      d !== null &&
+      typeof d === "object" &&
+      !Array.isArray(d) &&
+      saved !== null &&
+      typeof saved === "object" &&
+      !Array.isArray(saved)
+    ) {
+      conflicts.push(...detectConflicts(d, saved, current, path));
+    } else if (
+      saved !== undefined &&
+      !deepEqual(saved, current)
+    ) {
+      conflicts.push({ path, dbValue: d, codeDefault: current, oldDefault: saved });
+    }
+  }
+  return conflicts;
+}
+
 /**
  * 저장해도 계속 알려야 하는 "기본값이 바뀐 항목" — 이번 저장으로 값이 달라지지 않은 것.
  * 값을 직접 고쳐 저장한 항목만 확인한 것으로 본다. 같은 섹션의 다른 칸을 저장했다고 알림이 사라지지 않게 한다.

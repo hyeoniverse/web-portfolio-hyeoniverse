@@ -28,7 +28,10 @@ import { createClient } from "@supabase/supabase-js";
 import { config as loadEnv } from "dotenv";
 import { siteConfig } from "@/config/site.config";
 import type { SiteConfigData } from "@/config/site.config";
-import { deepMerge, unwrapDelta, buildDeltaPayload, deepEqual } from "@/lib/settingsDelta";
+import {
+  deepMerge, unwrapDelta, buildDeltaPayload, deepEqual,
+  isDeltaFormat, filterOrphanedKeys, detectConflicts, pendingAfterSave, keepPendingDefaults, type ConfigConflict,
+} from "@/lib/settingsDelta";
 import { parseDecisionMarkdown, mergeDecisionPair, itemToMarkdown, itemFileName } from "@/lib/about/decisionsMarkdown";
 import {
   parseSimpleMarkdown, securityPanel, featuresPanel, processPanel, overviewPanel, creditsPanel,
@@ -283,6 +286,8 @@ async function main() {
   /* --eject 는 DB 없이도 돈다 — 정적 기본값만으로 파일을 꺼낼 수 있어야 처음 옮길 때 편하다. */
   let storedDelta: Record<string, unknown> = {};
   let merged = defaults;
+  /* 설정 화면이 "업데이트 반영 필요" 로 알리는 항목. 동기화해도 남겨야 한다 */
+  let conflicts: ConfigConflict[] = [];
   let supabase: ReturnType<typeof createClient> | null = null;
 
   if (SUPABASE_URL && SUPABASE_KEY) {
@@ -294,6 +299,9 @@ async function main() {
       process.exit(1);
     }
     storedDelta = unwrapDelta(data?.config);
+    if (isDeltaFormat(data?.config)) {
+      conflicts = detectConflicts(filterOrphanedKeys(storedDelta, defaults), data.config.savedDefaults, defaults);
+    }
     merged = deepMerge(structuredClone(defaults), storedDelta as never);
   } else if (!EJECT) {
     console.log("⏭  Supabase 환경변수 없음 — 동기화 건너뜀");
@@ -321,6 +329,7 @@ async function main() {
   let warningCount = 0;
   const warn = (message: string) => { warningCount++; console.warn(`   ⚠ ${message}`); };
 
+  const before = structuredClone(merged);
   const nextConfig = merged;
   const changedPaths: string[] = [];
 
@@ -400,6 +409,7 @@ async function main() {
   }
 
   const payload = buildDeltaPayload(storedDelta, nextConfig, defaults, changedPaths);
+  payload.savedDefaults = keepPendingDefaults(payload.savedDefaults, pendingAfterSave(conflicts, before, nextConfig));
 
   /* 설정 화면 PATCH 와 같은 검사를 지난다. 두 경로가 규칙을 따로 두면 한쪽으로 들어온 값이
      다른 쪽 검사를 비웃게 되고, 화면을 죽이는 값이 파일 경유로 들어온다. */
