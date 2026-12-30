@@ -26,7 +26,9 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.tbBtn:hover { color: var(--text-primary); background: var(--bg-secondary); }
+@media (hover: hover) {
+  .tbBtn:hover { color: var(--text-primary); background: var(--bg-secondary); }
+}
 .tbBtn:disabled { opacity: var(--opacity-disabled); cursor: default; }
 .tbBtnOn, .tbBtnOn:hover { color: var(--text-accent); background: var(--bg-accent-subtle); }
 .sep { width: 1px; align-self: stretch; margin: var(--spacing-4) var(--spacing-2); background: var(--border-color-light); }
@@ -86,7 +88,9 @@
   text-overflow: ellipsis;
   cursor: pointer;
 }
-.mentionItem:hover { background: var(--bg-secondary); }
+@media (hover: hover) {
+  .mentionItem:hover { background: var(--bg-secondary); }
+}
 .mentionItemOn { background: var(--bg-accent-subtle); color: var(--text-accent); }
 .mentionIcon { flex-shrink: 0; color: var(--text-tertiary); }
 .mentionEmpty { padding: var(--spacing-4) var(--spacing-12); font: var(--font-body-sm); color: var(--text-tertiary); }
@@ -104,7 +108,9 @@
   white-space: nowrap;
   cursor: pointer;
 }
-:global(.cal-event-mention):hover { background: var(--bg-accent-light); }
+@media (hover: hover) {
+  :global(.cal-event-mention):hover { background: var(--bg-accent-light); }
+}
 
 /* 날짜 멘션 칩 — 이벤트 멘션과 구분되는 중립 톤 */
 :global(.cal-date-mention) {

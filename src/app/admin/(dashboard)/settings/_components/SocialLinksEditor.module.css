@@ -72,8 +72,10 @@
   transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
-.socialIconClickable:hover {
-  border-color: var(--text-primary);
+@media (hover: hover) {
+  .socialIconClickable:hover {
+    border-color: var(--text-primary);
+  }
 }
 /* 업로드 trigger 임을 알리는 우상단 + 배지 */
 .socialIconPlus {
@@ -118,9 +120,11 @@
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.socialRemoveBtn:hover {
-  background: var(--bg-tertiary-alt);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .socialRemoveBtn:hover {
+    background: var(--bg-tertiary-alt);
+    color: var(--text-primary);
+  }
 }
 .socialRemoveBtn {
   position: relative;
@@ -136,10 +140,12 @@
   transform: rotate(0deg);
 }
 
-.socialRemoveBtn:hover .socialRemoveLine:first-child {
-  transform: rotate(45deg);
-}
+@media (hover: hover) {
+  .socialRemoveBtn:hover .socialRemoveLine:first-child {
+    transform: rotate(45deg);
+  }
 
-.socialRemoveBtn:hover .socialRemoveLine:last-child {
-  transform: rotate(-45deg);
+  .socialRemoveBtn:hover .socialRemoveLine:last-child {
+    transform: rotate(-45deg);
+  }
 }

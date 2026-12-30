@@ -23,8 +23,10 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.envKeyLink:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .envKeyLink:hover {
+    color: var(--text-accent);
+  }
 }
 
 
@@ -298,8 +300,10 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.hintLink:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .hintLink:hover {
+    color: var(--text-accent);
+  }
 }
 
 /* ── AI · 외부 서비스 — 기능별 공급자와 대체 순서(커버 · 요약 · 번역 · TTS) ──

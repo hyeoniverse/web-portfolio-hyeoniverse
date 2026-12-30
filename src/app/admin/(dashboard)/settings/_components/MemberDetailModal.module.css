@@ -72,8 +72,10 @@
   color: var(--text-secondary);
   text-decoration: none;
 }
-.memberDetailMetaLink:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .memberDetailMetaLink:hover {
+    text-decoration: underline;
+  }
 }
 .memberDetailBio {
   margin: 0;
@@ -96,6 +98,8 @@
   text-decoration: none;
 }
 
-.memberDetailHandle:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .memberDetailHandle:hover {
+    color: var(--text-accent);
+  }
 }

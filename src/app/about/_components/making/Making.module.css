@@ -319,10 +319,15 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.ganttRow:hover,
 .ganttRow[data-past],
 .ganttRow[data-on] {
   color: var(--text-primary);
+}
+
+@media (hover: hover) {
+  .ganttRow:hover {
+    color: var(--text-primary);
+  }
 }
 
 .ganttGuide {
@@ -550,13 +555,15 @@
   fill: var(--text-primary);
 }
 
-.decIndexRow:hover {
-  color: var(--text-primary);
-}
+@media (hover: hover) {
+  .decIndexRow:hover {
+    color: var(--text-primary);
+  }
 
-.decIndexRow:hover .decIndexStar {
-  fill: var(--text-primary);
-  scale: 1.3;
+  .decIndexRow:hover .decIndexStar {
+    fill: var(--text-primary);
+    scale: 1.3;
+  }
 }
 
 .decIndexRow[data-on] {

@@ -98,12 +98,14 @@
    row-reverse 로 화면 위치는 그대로 둔다. 두 단추가 한 줄에 들어가는 너비에서만 건다.
    Safari 는 따로 떼어 그린 층(translateZ)에 이 순서를 적용하지 않아 겹친 쪽이 흐려지지 않는다 — 감수한다 */
 @media (width > 768px) {
-  .buttonGroup:has(> .buttonWrapper:first-child .magneticInner:hover) {
-    flex-direction: row-reverse;
-  }
+  @media (hover: hover) {
+    .buttonGroup:has(> .buttonWrapper:first-child .magneticInner:hover) {
+      flex-direction: row-reverse;
+    }
 
-  .buttonGroup:has(> .buttonWrapper:first-child .magneticInner:hover) > .buttonWrapper:first-child {
-    order: 1;
+    .buttonGroup:has(> .buttonWrapper:first-child .magneticInner:hover) > .buttonWrapper:first-child {
+      order: 1;
+    }
   }
 }
 
@@ -124,8 +126,10 @@
   transition: backdrop-filter var(--duration-base) var(--ease-standard);
 }
 
-.cta .magneticInner:hover::before {
-  backdrop-filter: var(--blur-4) saturate(120%);
+@media (hover: hover) {
+  .cta .magneticInner:hover::before {
+    backdrop-filter: var(--blur-4) saturate(120%);
+  }
 }
 
 /* CTA 버튼 — 거대한 타이틀에 맞춰 size xl(40px)보다 크게. 폰트는 역할 토큰 상한(body)이라
@@ -143,12 +147,18 @@
 
 /* 공통 outline 단추는 hover·누름 때 반전색(다크에서는 흰색)으로 채운다. 그 규칙과 우선순위가 같으면
    배포 빌드에서 CSS 파일 순서에 따라 채움이 이겨 흰 단추가 된다 — 클래스를 하나 더 붙여 늘 이긴다 */
-.cta .ctaBtn:hover:not(:disabled),
 .cta .ctaBtn:active:not(:disabled),
-.cta .resumeBtn:hover:not(:disabled),
 .cta .resumeBtn:active:not(:disabled) {
   color: var(--text-primary);
   background: transparent;
+}
+
+@media (hover: hover) {
+  .cta .ctaBtn:hover:not(:disabled),
+  .cta .resumeBtn:hover:not(:disabled) {
+    color: var(--text-primary);
+    background: transparent;
+  }
 }
 
 /* ── 단추는 커피잔 위를 지난다 ──
@@ -160,11 +170,16 @@
    마우스를 올렸을 때 선이 굵어진 것처럼 보인다(공통 단추의 hover 규칙이 색을 넣는다) */
 .cta .ctaBtn,
 .cta .resumeBtn,
-.cta .ctaBtn:hover:not(:disabled),
-.cta .resumeBtn:hover:not(:disabled),
 .cta .ctaBtn:active:not(:disabled),
 .cta .resumeBtn:active:not(:disabled) {
   border-color: transparent;
+}
+
+@media (hover: hover) {
+  .cta .ctaBtn:hover:not(:disabled),
+  .cta .resumeBtn:hover:not(:disabled) {
+    border-color: transparent;
+  }
 }
 
 .cta .ctaBtn::before,
@@ -250,10 +265,12 @@
     color var(--duration-base) var(--ease-standard);
 }
 
-.cta .socialLink:hover {
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
-  border-color: var(--bg-inverse);
+@media (hover: hover) {
+  .cta .socialLink:hover {
+    background: var(--bg-inverse);
+    color: var(--text-inverse);
+    border-color: var(--bg-inverse);
+  }
 }
 
 .socialLink svg {

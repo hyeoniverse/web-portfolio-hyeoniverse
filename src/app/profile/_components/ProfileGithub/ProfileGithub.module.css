@@ -70,8 +70,10 @@
   transition: transform var(--duration-base);
 }
 
-.head:hover .title > svg {
-  transform: rotate(-12deg) scale(1.1);
+@media (hover: hover) {
+  .head:hover .title > svg {
+    transform: rotate(-12deg) scale(1.1);
+  }
 }
 
 .profileLink {
@@ -87,9 +89,11 @@
   transition: color var(--duration-fast), transform var(--duration-fast);
 }
 
-.profileLink:hover {
-  color: var(--text-accent);
-  transform: translateX(2px);
+@media (hover: hover) {
+  .profileLink:hover {
+    color: var(--text-accent);
+    transform: translateX(2px);
+  }
 }
 
 /* ── 활동 지표 ── */
@@ -138,8 +142,10 @@
   transition: transform var(--duration-fast);
 }
 
-.stat:hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .stat:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .stats .statValue,
@@ -147,12 +153,14 @@
   transition: color var(--duration-fast);
 }
 
-.stat:hover .statValue {
-  color: var(--text-accent);
-}
+@media (hover: hover) {
+  .stat:hover .statValue {
+    color: var(--text-accent);
+  }
 
-.stat:hover .statLabel {
-  color: var(--text-secondary);
+  .stat:hover .statLabel {
+    color: var(--text-secondary);
+  }
 }
 
 /* 단위는 숫자보다 작게 — 올라가는 숫자에 시선이 가야 한다 */
@@ -260,16 +268,20 @@
   transition: color var(--duration-fast);
 }
 
-.lang:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .lang:hover {
+    color: var(--text-primary);
+  }
 }
 
 .langList .langDot {
   transition: transform var(--duration-fast);
 }
 
-.lang:hover .langDot {
-  transform: scale(1.5);
+@media (hover: hover) {
+  .lang:hover .langDot {
+    transform: scale(1.5);
+  }
 }
 
 .langDot {
@@ -368,8 +380,10 @@
   transition: background-color var(--duration-fast);
 }
 
-.activityCol:hover .activityBar {
-  background: var(--bg-accent-solid);
+@media (hover: hover) {
+  .activityCol:hover .activityBar {
+    background: var(--bg-accent-solid);
+  }
 }
 
 @keyframes barGrow {
@@ -441,8 +455,10 @@
   transition: transform var(--duration-base) var(--ease-enter);
 }
 
-.repo:hover::after {
-  transform: scaleX(1);
+@media (hover: hover) {
+  .repo:hover::after {
+    transform: scaleX(1);
+  }
 }
 
 /* 링크는 눌리는 게 아니라 나가는 것이다 — 살짝 오른쪽으로 밀어 방향을 준다. */
@@ -450,8 +466,10 @@
   transition: transform var(--duration-base) var(--ease-enter);
 }
 
-.repo:hover {
-  transform: translateX(4px);
+@media (hover: hover) {
+  .repo:hover {
+    transform: translateX(4px);
+  }
 }
 
 /* 패널이 자리를 잡으면 선이 왼쪽에서 오른쪽으로 그어진다. 항목마다 조금씩 늦춰 차례로.
@@ -481,17 +499,21 @@
   transition: color var(--duration-fast);
 }
 
-.repo:hover .repoName {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .repo:hover .repoName {
+    color: var(--text-accent);
+  }
 }
 
 .repos .repoTopic {
   transition: background-color var(--duration-fast), color var(--duration-fast);
 }
 
-.repo:hover .repoTopic {
-  border: var(--border-accent);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .repo:hover .repoTopic {
+    border: var(--border-accent);
+    color: var(--text-accent);
+  }
 }
 
 /* 카드에서 눈이 가장 먼저 닿는 자리 — 설명과 굵기가 비슷하면 어디부터 읽을지 정하지 못한다.

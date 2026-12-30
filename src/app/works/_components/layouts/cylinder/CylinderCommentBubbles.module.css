@@ -28,9 +28,11 @@
   will-change: transform;
 }
 
-.floatingBubble:hover {
-  opacity: 1;
-  border-color: color-mix(in oklch, var(--border-color-white) 30%, transparent);
+@media (hover: hover) {
+  .floatingBubble:hover {
+    opacity: 1;
+    border-color: color-mix(in oklch, var(--border-color-white) 30%, transparent);
+  }
 }
 
 .bubbleNick {

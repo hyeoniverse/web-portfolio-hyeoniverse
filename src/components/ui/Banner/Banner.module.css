@@ -214,9 +214,14 @@
   overflow: hidden;
 }
 
-.dot:hover .dotBar,
 .dotActive .dotBar {
   background: var(--bg-white);
+}
+
+@media (hover: hover) {
+  .dot:hover .dotBar {
+    background: var(--bg-white);
+  }
 }
 
 .viewportWrap .dot.dotActive {

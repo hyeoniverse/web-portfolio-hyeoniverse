@@ -38,9 +38,11 @@
   transition: border-color var(--duration-base) var(--ease-standard), background var(--duration-base) var(--ease-standard);
 }
 
-.option:hover:not(.disabled) .dot {
-  outline: 1.5px solid var(--border-color-default);
-  outline-offset: 2px;
+@media (hover: hover) {
+  .option:hover:not(.disabled) .dot {
+    outline: 1.5px solid var(--border-color-default);
+    outline-offset: 2px;
+  }
 }
 
 /* 선택됨 — 안쪽 dot (8px) 강조 */
@@ -63,9 +65,14 @@
   white-space: nowrap;
 }
 
-.option:hover:not(.disabled) .label,
 .optionActive .label {
   color: var(--text-primary);
+}
+
+@media (hover: hover) {
+  .option:hover:not(.disabled) .label {
+    color: var(--text-primary);
+  }
 }
 
 /* hidden native input — keyboard accessible */
@@ -105,12 +112,14 @@
 }
 
 /* 호버 — 미선택 행만 은은한 전폭 배경(구분선은 그대로 둔다) */
-.groupList .option:hover:not(.disabled):not(.optionActive) {
-  background: var(--bg-tertiary);
-}
+@media (hover: hover) {
+  .groupList .option:hover:not(.disabled):not(.optionActive) {
+    background: var(--bg-tertiary);
+  }
 
-.groupList .option:hover:not(.disabled) .dot {
-  outline-style: none; /* 포커스가 아니라 위 hover 장식을 거둔다 */
+  .groupList .option:hover:not(.disabled) .dot {
+    outline-style: none; /* 포커스가 아니라 위 hover 장식을 거둔다 */
+  }
 }
 
 /* 선택됨 — accent 전폭 배경(구분선 유지, 캡슐 아님) + dot·label accent */

@@ -31,9 +31,14 @@
 
 /* hover·선택 배경은 안쪽 버튼이 아니라 행(ListItem) 전체에 — 버튼에 주면 item 의
    패딩 영역이 빠져 하이라이트가 행 일부만 덮는다. 표 행이라 radius 없이 풀블리드 */
-.deviceLegendItem[data-drillable]:hover,
 .deviceLegendItemActive {
   background: var(--bg-secondary);
+}
+
+@media (hover: hover) {
+  .deviceLegendItem[data-drillable]:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 .deviceLegendBtn {
@@ -64,8 +69,10 @@ button.deviceLegendBtn {
     color var(--duration-fast) var(--ease-standard);
 }
 
-.deviceLegendItem[data-drillable]:hover .deviceLegendChevron {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .deviceLegendItem[data-drillable]:hover .deviceLegendChevron {
+    color: var(--text-primary);
+  }
 }
 
 .deviceLegendChevronOpen {
@@ -119,8 +126,10 @@ button.deviceLegendBtn {
     color var(--duration-fast) var(--ease-standard);
 }
 
-.deviceTab:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .deviceTab:hover {
+    color: var(--text-primary);
+  }
 }
 
 .deviceTabActive {

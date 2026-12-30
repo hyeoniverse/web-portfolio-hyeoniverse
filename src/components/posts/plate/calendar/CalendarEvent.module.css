@@ -70,7 +70,9 @@
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.evItem:hover { background: var(--bg-secondary); }
+@media (hover: hover) {
+  .evItem:hover { background: var(--bg-secondary); }
+}
 
 .evItemDot { flex-shrink: 0; width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--_c); position: relative; }
 
@@ -192,7 +194,9 @@
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
-.evLinkToggle:hover { background: var(--bg-secondary); color: var(--text-secondary); }
+@media (hover: hover) {
+  .evLinkToggle:hover { background: var(--bg-secondary); color: var(--text-secondary); }
+}
 
 .evLinkToggleOn { color: var(--text-accent); }
 
@@ -319,7 +323,9 @@
   cursor: pointer;
 }
 
-.recurDay:hover { border-color: var(--border-color-strong); }
+@media (hover: hover) {
+  .recurDay:hover { border-color: var(--border-color-strong); }
+}
 
 .recurDayOn { background: var(--bg-accent-solid); border-color: var(--border-color-accent-strong); color: var(--text-on-accent); font-weight: 600; }
 
@@ -344,7 +350,9 @@
   cursor: pointer;
 }
 
-.recurMonth:hover { border-color: var(--border-color-strong); }
+@media (hover: hover) {
+  .recurMonth:hover { border-color: var(--border-color-strong); }
+}
 
 .recurMonthOn { background: var(--bg-accent-solid); border-color: var(--border-color-accent-strong); color: var(--text-on-accent); font-weight: 600; }
 
@@ -372,7 +380,9 @@
   transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
 
-.recurWd:hover { border-color: var(--border-color-strong); }
+@media (hover: hover) {
+  .recurWd:hover { border-color: var(--border-color-strong); }
+}
 
 .recurWdOn {
   background: var(--bg-accent-solid);

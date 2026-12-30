@@ -157,8 +157,10 @@
   padding-bottom: calc((var(--control-height-xs) - 14px) / 2);
 }
 
-.sidebarScrollBtn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .sidebarScrollBtn:hover {
+    color: var(--text-primary);
+  }
 }
 
 .sidebarFadeTop {

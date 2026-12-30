@@ -33,8 +33,10 @@
   text-decoration: none;
 }
 
-.live:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .live:hover {
+    text-decoration: underline;
+  }
 }
 
 /* 별하늘 판 — 판은 3:2 로 이 그릇 안에 가장 크게(TokenSky 가 cq 단위로 잰다) */
@@ -153,9 +155,14 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.chartBtn:hover,
 .chartBtn[data-on] {
   color: var(--text-primary);
+}
+
+@media (hover: hover) {
+  .chartBtn:hover {
+    color: var(--text-primary);
+  }
 }
 
 .chartBtn:focus-visible {

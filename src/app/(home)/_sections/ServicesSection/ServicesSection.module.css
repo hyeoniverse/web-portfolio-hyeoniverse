@@ -77,8 +77,10 @@
   letter-spacing: -0.02em;
 }
 
-.item:hover .itemTitle {
-  color: var(--text-accent-alt);
+@media (hover: hover) {
+  .item:hover .itemTitle {
+    color: var(--text-accent-alt);
+  }
 }
 
 .itemDescription {
@@ -98,8 +100,10 @@
   transition: border-color var(--duration-base) var(--ease-standard);
 }
 
-.item:hover .itemOval {
-  border-color: var(--border-color-strong);
+@media (hover: hover) {
+  .item:hover .itemOval {
+    border-color: var(--border-color-strong);
+  }
 }
 
 /* ---------------------------------------------------------------------------

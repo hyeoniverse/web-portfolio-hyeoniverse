@@ -163,8 +163,10 @@
   background: transparent;
 }
 
-.chip:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .chip:hover {
+    color: var(--text-primary);
+  }
 }
 
 .chip[data-on] {
@@ -315,8 +317,10 @@
   white-space: nowrap;
 }
 
-.browserOpen:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .browserOpen:hover {
+    color: var(--text-primary);
+  }
 }
 
 .browserBody {
@@ -714,11 +718,16 @@
   display: none;
 }
 
-.mascotAct:hover .mascotActTitle,
 .mascotAct[data-on] .mascotActTitle,
 .mascotAct[data-playing] .mascotActPlay,
 .mascotAct[data-on] .num {
   color: var(--text-accent);
+}
+
+@media (hover: hover) {
+  .mascotAct:hover .mascotActTitle {
+    color: var(--text-accent);
+  }
 }
 
 .mascotLink {
@@ -891,9 +900,14 @@
   }
 }
 
-.shotTab:hover,
 .shotTab[data-on] {
   color: var(--text-primary);
+}
+
+@media (hover: hover) {
+  .shotTab:hover {
+    color: var(--text-primary);
+  }
 }
 
 .shotTabBar {
@@ -1111,9 +1125,14 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.cmsNode:hover .cmsNodeName,
 .cmsNode:focus-visible .cmsNodeName {
   color: var(--text-accent);
+}
+
+@media (hover: hover) {
+  .cmsNode:hover .cmsNodeName {
+    color: var(--text-accent);
+  }
 }
 
 /* 한 줄 설명 — 좁은 화면에선 이름만 */
@@ -1214,10 +1233,16 @@
   fill: var(--text-primary);
 }
 
-.cmsStar:hover svg,
 .cmsStar:focus-visible svg {
   scale: 1.35;
   fill: var(--text-primary);
+}
+
+@media (hover: hover) {
+  .cmsStar:hover svg {
+    scale: 1.35;
+    fill: var(--text-primary);
+  }
 }
 
 /* 지금 자리의 작은 별은 빛나는 별 밑으로 숨는다 */

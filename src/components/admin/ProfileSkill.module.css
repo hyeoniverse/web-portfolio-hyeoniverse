@@ -124,8 +124,10 @@
   transition: transform var(--duration-fast) var(--ease-standard);
 }
 
-.skillExpandBtn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .skillExpandBtn:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* row 헤더 inline title editor — 공통 Input variant="underline" 사용.
@@ -141,8 +143,10 @@
   border-bottom: var(--border-default);
 }
 
-.skillFieldInline input:hover {
-  border-bottom-color: var(--border-color-default);
+@media (hover: hover) {
+  .skillFieldInline input:hover {
+    border-bottom-color: var(--border-color-default);
+  }
 }
 
 /* 헤더 우측 meta 표시 — 기술 스택 개수, 연도 등. 작고 깔끔한 mono caption. */
@@ -198,9 +202,11 @@
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.skillRemoveBtn:hover {
-  background: var(--bg-tertiary-alt);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .skillRemoveBtn:hover {
+    background: var(--bg-tertiary-alt);
+    color: var(--text-primary);
+  }
 }
 
 .skillRemoveLine {
@@ -213,12 +219,14 @@
   transform: rotate(0deg);
 }
 
-.skillRemoveBtn:hover .skillRemoveLine:first-child {
-  transform: rotate(45deg);
-}
+@media (hover: hover) {
+  .skillRemoveBtn:hover .skillRemoveLine:first-child {
+    transform: rotate(45deg);
+  }
 
-.skillRemoveBtn:hover .skillRemoveLine:last-child {
-  transform: rotate(-45deg);
+  .skillRemoveBtn:hover .skillRemoveLine:last-child {
+    transform: rotate(-45deg);
+  }
 }
 
 /* ko·en 을 나란히 두는 격자 — 규칙이 없어 두 칸이 사이 없이 붙어 있었다.

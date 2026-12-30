@@ -30,7 +30,9 @@
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
 
-.pickerNew:hover { color: var(--text-accent); border-color: var(--border-color-accent-strong); background: var(--bg-accent); }
+@media (hover: hover) {
+  .pickerNew:hover { color: var(--text-accent); border-color: var(--border-color-accent-strong); background: var(--bg-accent); }
+}
 
 .pickerManage {
   display: inline-flex;
@@ -47,7 +49,9 @@
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
 
-.pickerManage:hover { color: var(--text-primary); background: var(--bg-secondary); }
+@media (hover: hover) {
+  .pickerManage:hover { color: var(--text-primary); background: var(--bg-secondary); }
+}
 
 .pickerList {
   display: flex;
@@ -79,11 +83,15 @@
   transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
 
-.pickerItem:hover { background: var(--bg-secondary); }
+@media (hover: hover) {
+  .pickerItem:hover { background: var(--bg-secondary); }
+}
 
 .pickerItemOn { background: var(--bg-accent); border-color: var(--border-color-accent-strong); }
 
-.pickerItemOn:hover { background: var(--bg-accent); }
+@media (hover: hover) {
+  .pickerItemOn:hover { background: var(--bg-accent); }
+}
 
 .pickerItemConfirming { background: var(--bg-secondary); cursor: default; }
 
@@ -149,7 +157,9 @@
 /* hover 시 체크는 숨겨 삭제 버튼과 겹치지 않게 */
 .pickerItem:hover .pickerItemCheck { opacity: 0; }
 
-.pickerItemDel:hover { color: var(--text-accent); background: var(--bg-accent); }
+@media (hover: hover) {
+  .pickerItemDel:hover { color: var(--text-accent); background: var(--bg-accent); }
+}
 
 /* 인라인 삭제 확인 */
 .pickerConfirm { flex-shrink: 0; display: inline-flex; align-items: center; gap: var(--spacing-4); }
@@ -186,7 +196,9 @@
   cursor: pointer;
 }
 
-.pickerConfirmNo:hover { color: var(--text-primary); background: var(--bg-secondary); }
+@media (hover: hover) {
+  .pickerConfirmNo:hover { color: var(--text-primary); background: var(--bg-secondary); }
+}
 
 .pickerSpin { --_calspin-duration: 0.7s; /* 반복 · 긴 애니메이션 — 한 자리의 장식(3.9-1) */ animation: calspin var(--_calspin-duration) linear infinite; }
 /* Calendar.module.css 의 .spin 도 같은 이름을 쓴다. CSS 모듈은 애니메이션 이름도 스코프하므로
@@ -214,7 +226,9 @@
   cursor: pointer;
 }
 
-.pickerTrashHead:hover { background: var(--bg-secondary); color: var(--text-secondary); }
+@media (hover: hover) {
+  .pickerTrashHead:hover { background: var(--bg-secondary); color: var(--text-secondary); }
+}
 
 .pickerTrashCount {
   min-width: 18px;
@@ -246,7 +260,9 @@
   border-radius: var(--radius-surface);
 }
 
-.pickerTrashItem:hover { background: var(--bg-secondary); }
+@media (hover: hover) {
+  .pickerTrashItem:hover { background: var(--bg-secondary); }
+}
 
 /* 삭제된 항목이라 날짜 뱃지 살짝 흐리게 */
 .pickerTrashItem .pickerItemDate { opacity: 0.6; }
@@ -297,7 +313,9 @@
 
 .chainStepDone .chainStepNode { background: var(--_c); border-color: var(--_c); }
 
-.chainStep:hover .chainStepNode { transform: translate(-50%, -50%) scale(1.15); outline: var(--border-width-4) solid color-mix(in srgb, var(--_c) 18%, transparent); outline-offset: 0; }
+@media (hover: hover) {
+  .chainStep:hover .chainStepNode { transform: translate(-50%, -50%) scale(1.15); outline: var(--border-width-4) solid color-mix(in srgb, var(--_c) 18%, transparent); outline-offset: 0; }
+}
 
 /* 컨텐츠 — 배경 없이. 노드 간 간격은 body padding-bottom 으로 줘서 레일이 그 구간까지 덮어 선이 연속되게 */
 .chainStepBody { display: flex; flex-direction: column; gap: var(--spacing-2); min-width: 0; flex: 1; padding-top: var(--spacing-4); padding-bottom: var(--spacing-24); }
@@ -312,11 +330,15 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.chainStep:hover .chainStepTitle { color: var(--text-accent); }
+@media (hover: hover) {
+  .chainStep:hover .chainStepTitle { color: var(--text-accent); }
+}
 
 .chainStepDone .chainStepTitle { color: var(--text-tertiary); text-decoration: line-through; }
 
-.chainStep:hover.chainStepDone .chainStepTitle { color: var(--text-tertiary); }
+@media (hover: hover) {
+  .chainStep:hover.chainStepDone .chainStepTitle { color: var(--text-tertiary); }
+}
 
 .chainChip {
   flex-shrink: 0;

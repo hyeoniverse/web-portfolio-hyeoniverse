@@ -65,8 +65,10 @@
   display: inline-flex;
   flex-shrink: 0;
 }
-.blogCard:hover .blogTitle {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .blogCard:hover .blogTitle {
+    color: var(--text-accent);
+  }
 }
 
 .blogExcerpt {
@@ -122,6 +124,8 @@
   object-fit: cover;
   transition: transform var(--duration-slow) var(--ease-standard);
 }
-.blogCard:hover .blogThumbImg {
-  transform: scale(1.05);
+@media (hover: hover) {
+  .blogCard:hover .blogThumbImg {
+    transform: scale(1.05);
+  }
 }

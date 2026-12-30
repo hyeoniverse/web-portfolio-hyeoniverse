@@ -89,8 +89,10 @@
   cursor: pointer;
 }
 
-.donutLegendItem:hover {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .donutLegendItem:hover {
+    background: var(--bg-tertiary);
+  }
 }
 
 /* 선택된 (expanded) item 은 살짝 indent — 활성 상태 시각적 강조. */

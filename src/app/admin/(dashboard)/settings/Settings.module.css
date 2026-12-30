@@ -127,11 +127,13 @@
   color: var(--text-primary);
   font-weight: var(--font-weight-medium);
 }
-.section .dsLink:hover {
-  color: var(--text-accent);
-}
-.section .dsLink:hover::after {
-  background: var(--text-accent);
+@media (hover: hover) {
+  .section .dsLink:hover {
+    color: var(--text-accent);
+  }
+  .section .dsLink:hover::after {
+    background: var(--text-accent);
+  }
 }
 
 /* ── Fields List — 1열 고정 ── */
@@ -292,8 +294,10 @@
   overflow: hidden;
 }
 
-.section .presetCard:hover {
-  border-color: var(--text-primary);
+@media (hover: hover) {
+  .section .presetCard:hover {
+    border-color: var(--text-primary);
+  }
 }
 
 .presetCardActive {
@@ -353,8 +357,10 @@
   transition: border-color var(--duration-fast);
 }
 
-.section .logoColorPresetBtn:hover {
-  border-color: var(--text-primary);
+@media (hover: hover) {
+  .section .logoColorPresetBtn:hover {
+    border-color: var(--text-primary);
+  }
 }
 
 /* ── Favicon 정렬 폼 — 모든 컨트롤을 '라벨 │ 컨트롤' 행으로 통일.
@@ -676,12 +682,14 @@
   transition: opacity var(--duration-fast) 0.45s;
 }
 
-.newSeriesShell:not(.newSeriesShellOpen):hover {
-  border-color: var(--text-primary);
-}
+@media (hover: hover) {
+  .newSeriesShell:not(.newSeriesShellOpen):hover {
+    border-color: var(--text-primary);
+  }
 
-.newSeriesShell:not(.newSeriesShellOpen):hover .newSeriesShellTitle {
-  color: var(--text-primary);
+  .newSeriesShell:not(.newSeriesShellOpen):hover .newSeriesShellTitle {
+    color: var(--text-primary);
+  }
 }
 
 /* ── Font Picker — editor 의 FontPicker 패턴 (Select + dropdown 내부 search + 필터링 목록) ── */
@@ -932,8 +940,10 @@
   min-width: 0;
 }
 
-a.tagRelatedItem:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  a.tagRelatedItem:hover {
+    color: var(--text-accent);
+  }
 }
 
 .tagRelatedTitle {

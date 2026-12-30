@@ -101,6 +101,8 @@
   text-decoration: none;
 }
 
-.whereLink:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .whereLink:hover {
+    text-decoration: underline;
+  }
 }

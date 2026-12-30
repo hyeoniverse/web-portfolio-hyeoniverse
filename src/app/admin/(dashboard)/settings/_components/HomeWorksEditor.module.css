@@ -32,8 +32,10 @@
   transition: background-color var(--duration-fast), border-color var(--duration-fast);
 }
 
-.card:hover {
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .card:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 .card:has(.cardBody) {
@@ -52,8 +54,10 @@
   color: var(--text-tertiary);
 }
 
-.cardToggle:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .cardToggle:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* 화살표는 오른쪽 끝에 붙는다 — 이름 바로 뒤에 두면 제목 길이에 따라 자리가 춤춘다 */
@@ -226,8 +230,10 @@
   background: var(--bg-tertiary);
 }
 
-.coverBox:hover {
-  border-color: var(--border-color-accent-strong);
+@media (hover: hover) {
+  .coverBox:hover {
+    border-color: var(--border-color-accent-strong);
+  }
 }
 
 /* 위치 조정 중 — 누르는 상자가 아니라 끄는 상자다. touch-action 을 끄지 않으면

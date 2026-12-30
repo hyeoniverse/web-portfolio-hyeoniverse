@@ -44,9 +44,11 @@
   box-shadow: var(--shadow-raised);
 }
 
-.root .thumb:hover {
-  outline: var(--border-width-4) solid color-mix(in oklch, var(--text-contrast) 10%, transparent);
-  outline-offset: 0;
+@media (hover: hover) {
+  .root .thumb:hover {
+    outline: var(--border-width-4) solid color-mix(in oklch, var(--text-contrast) 10%, transparent);
+    outline-offset: 0;
+  }
 }
 
 }

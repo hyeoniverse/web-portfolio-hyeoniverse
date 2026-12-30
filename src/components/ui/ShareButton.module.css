@@ -30,10 +30,12 @@
     color var(--duration-base) var(--ease-standard);
 }
 
-.compact:hover {
-  background: var(--bg-inverse);
-  border-color: var(--bg-inverse);
-  color: var(--text-inverse);
+@media (hover: hover) {
+  .compact:hover {
+    background: var(--bg-inverse);
+    border-color: var(--bg-inverse);
+    color: var(--text-inverse);
+  }
 }
 
 .compactCopied {

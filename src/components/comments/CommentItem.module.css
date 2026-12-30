@@ -306,9 +306,11 @@
 }
 
 /* hover — 보더가 칩으로 옮겨왔으므로 strong 도 칩에 */
-.comment .reactionChip:hover {
-  border-color: var(--border-color-strong);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .comment .reactionChip:hover {
+    border-color: var(--border-color-strong);
+    color: var(--text-primary);
+  }
 }
 
 /* 반응 선택 — accent 는 링크 + textarea 포커스 전용이라 중립으로만 강조 */
@@ -362,9 +364,11 @@
   line-height: 1;
 }
 
-.comment .reactionAddBtn:hover {
-  border-color: var(--border-color-strong);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .comment .reactionAddBtn:hover {
+    border-color: var(--border-color-strong);
+    color: var(--text-primary);
+  }
 }
 
 .reactionPopover {
@@ -389,8 +393,10 @@
   line-height: 1;
 }
 
-.reactionPickerBtn:hover {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .reactionPickerBtn:hover {
+    background: var(--bg-tertiary);
+  }
 }
 
 /* picker 선택 — 중립 채움 (reactionChipActive 와 동일 규칙).

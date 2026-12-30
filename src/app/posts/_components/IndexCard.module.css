@@ -29,9 +29,11 @@
   transition: transform var(--duration-base) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard);
 }
 
-.card:hover .cover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-floating);
+@media (hover: hover) {
+  .card:hover .cover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-floating);
+  }
 }
 
 .coverImg {
@@ -39,8 +41,10 @@
   transition: transform var(--duration-slow) var(--ease-standard);
 }
 
-.card:hover .coverImg {
-  transform: scale(1.06);
+@media (hover: hover) {
+  .card:hover .coverImg {
+    transform: scale(1.06);
+  }
 }
 
 .coverPlaceholder {
@@ -85,6 +89,8 @@
   line-height: var(--line-height-125);
   transition: color var(--duration-fast) var(--ease-standard);
 }
-.card:hover .cardTitle {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .card:hover .cardTitle {
+    color: var(--text-accent);
+  }
 }

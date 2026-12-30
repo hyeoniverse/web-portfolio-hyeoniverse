@@ -59,12 +59,14 @@
 }
 
 /* hover 시 pill text/icon 톤 변경 — shell 의 backdrop hover 는 shell.shellHover 에서 처리 */
-.shell:not(.shellOpen):hover {
-  background: var(--bg-primary);
-  backdrop-filter: none;
-  color: var(--text-primary);
-  border-color: var(--text-primary);
-  box-shadow: var(--shadow-overlay);
+@media (hover: hover) {
+  .shell:not(.shellOpen):hover {
+    background: var(--bg-primary);
+    backdrop-filter: none;
+    color: var(--text-primary);
+    border-color: var(--text-primary);
+    box-shadow: var(--shadow-overlay);
+  }
 }
 
 .pillIcon {
@@ -233,8 +235,10 @@
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.panelItemActive:hover {
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .panelItemActive:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 .panelIcon {
@@ -353,10 +357,12 @@
     color var(--duration-fast) var(--ease-standard);
 }
 
-.panelPassedBtn:hover {
-  background: var(--bg-secondary);
-  border-color: var(--text-secondary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .panelPassedBtn:hover {
+    background: var(--bg-secondary);
+    border-color: var(--text-secondary);
+    color: var(--text-primary);
+  }
 }
 
 .panelPassedCheck {

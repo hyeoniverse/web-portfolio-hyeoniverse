@@ -131,8 +131,10 @@
   overflow: hidden;
 }
 
-.relatedSection .relatedCard:hover .relatedCardTitle {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .relatedSection .relatedCard:hover .relatedCardTitle {
+    color: var(--text-accent);
+  }
 }
 
 /* hover image scale — placeholder 도 동일하게. placeholder 는 translate 유지하면서 scale 추가 */
@@ -141,10 +143,12 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.relatedSection .relatedCard:hover .relatedCardImg {
-  transform: scale(1.08);
-}
+@media (hover: hover) {
+  .relatedSection .relatedCard:hover .relatedCardImg {
+    transform: scale(1.08);
+  }
 
-.relatedSection .relatedCard:hover .relatedCardPlaceholder {
-  transform: translate(-50%, -50%) scale(1.08);
+  .relatedSection .relatedCard:hover .relatedCardPlaceholder {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
 }

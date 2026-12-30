@@ -117,7 +117,9 @@
   cursor: pointer;
 }
 
-.action:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .action:hover {
+    color: var(--text-primary);
+  }
 }
 }

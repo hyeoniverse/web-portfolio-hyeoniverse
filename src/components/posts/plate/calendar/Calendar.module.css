@@ -34,7 +34,9 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
-.tbBtn:hover { color: var(--text-primary); border-color: var(--border-color-strong); }
+@media (hover: hover) {
+  .tbBtn:hover { color: var(--text-primary); border-color: var(--border-color-strong); }
+}
 .tbBtnOn { color: var(--text-accent); border-color: var(--border-color-accent-strong); }
 
 /* 정렬 pill — Select + 역순버튼을 하나의 capsule 로 결합, 높이는 다른 컨트롤과 동일(sm) */
@@ -103,7 +105,9 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.filterChip:hover { color: var(--text-secondary); }
+@media (hover: hover) {
+  .filterChip:hover { color: var(--text-secondary); }
+}
 .filterChipOn {
   color: var(--text-primary);
   border-color: var(--_lc);
@@ -146,7 +150,9 @@
   color: var(--text-tertiary);
   font-weight: 500;
 }
-.calNameInput:hover { background: var(--bg-secondary); }
+@media (hover: hover) {
+  .calNameInput:hover { background: var(--bg-secondary); }
+}
 .calNameInput:focus { background: var(--bg-secondary); }
 /* 글자수 카운터 — 포커스 시에만 표시 */
 .calNameCount {
@@ -199,7 +205,9 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
-.blockBarIconBtn:hover { color: var(--text-primary); border-color: var(--border-color-strong); }
+@media (hover: hover) {
+  .blockBarIconBtn:hover { color: var(--text-primary); border-color: var(--border-color-strong); }
+}
 
 /* 내보내기 형식 메뉴 */
 .exportMenu {
@@ -219,7 +227,9 @@
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
-.exportItem:hover { background: var(--bg-secondary); }
+@media (hover: hover) {
+  .exportItem:hover { background: var(--bg-secondary); }
+}
 
 /* ── 전체화면 ── */
 .calFullscreen {
@@ -324,7 +334,9 @@
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
-.title:hover { background: var(--bg-secondary); }
+@media (hover: hover) {
+  .title:hover { background: var(--bg-secondary); }
+}
 .navBtn {
   display: inline-flex;
   align-items: center;
@@ -338,9 +350,11 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.navBtn:hover {
-  color: var(--text-primary);
-  border-color: var(--border-color-strong);
+@media (hover: hover) {
+  .navBtn:hover {
+    color: var(--text-primary);
+    border-color: var(--border-color-strong);
+  }
 }
 
 /* ② 요일 구역 */
@@ -417,9 +431,11 @@
 }
 /* 반투명 틴트는 셀 아래 그리드 라인(회색)이 비쳐 탁해짐 → bg-primary 에 accent 를 섞은 불투명 틴트 */
 /* hover 시 셀 전체가 아니라 날짜 숫자에만 옅은 accent 원 */
-.editable:hover:not(.today) .dayNum {
-  background: color-mix(in srgb, var(--bg-accent-solid) 14%, var(--bg-primary));
-  color: var(--text-primary);
+@media (hover: hover) {
+  .editable:hover:not(.today) .dayNum {
+    background: color-mix(in srgb, var(--bg-accent-solid) 14%, var(--bg-primary));
+    color: var(--text-primary);
+  }
 }
 .outMonth { background: var(--bg-secondary); }
 .outMonth .dayNum { color: var(--text-tertiary); opacity: 0.6; }
@@ -471,7 +487,9 @@
   min-width: 0;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
-.chip:hover { background: color-mix(in srgb, var(--_chip) 28%, var(--bg-primary)); }
+@media (hover: hover) {
+  .chip:hover { background: color-mix(in srgb, var(--_chip) 28%, var(--bg-primary)); }
+}
 /* 기간 이벤트가 여러 줄로 나뉜 경우 한 세그먼트 hover 시 이어진 모든 세그먼트에 동일 효과 */
 .chipHover { background: color-mix(in srgb, var(--_chip) 28%, var(--bg-primary)); }
 /* hover 한 이벤트의 연결 체인 강조 (월/주/일 공통) — accent 링 + 부드러운 글로우 */
@@ -504,9 +522,11 @@
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
-.moreChip:hover {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .moreChip:hover {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+  }
 }
 
 /* +N 클릭 시 그 날 이벤트 전체 목록 팝오버 */
@@ -602,7 +622,9 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
-.agendaHeadAdd:hover { color: var(--text-accent); border-color: var(--border-color-accent-strong); }
+@media (hover: hover) {
+  .agendaHeadAdd:hover { color: var(--text-accent); border-color: var(--border-color-accent-strong); }
+}
 .agendaTitle {
   padding: 0 var(--spacing-8);
   font: var(--font-label-md);
@@ -670,13 +692,17 @@
 /* 이벤트 없는 날 — 높이만 예약, 배경 없음 */
 /* 선택된 날(accent 원) 위 — 흰 pill + accent 숫자 */
 .miniCalSel .miniCalCount { background: var(--bg-primary); color: var(--text-accent); }
-.miniCalCell:hover { background: var(--bg-secondary); }
+@media (hover: hover) {
+  .miniCalCell:hover { background: var(--bg-secondary); }
+}
 .miniCalOut { color: var(--text-tertiary); opacity: 0.55; }
 .miniCalOut .miniCalCount { opacity: 0.55; }
 .miniCalToday { color: var(--text-accent); font-weight: 700; }
 .miniCalToday .miniCalCount { color: var(--text-accent); }
 .miniCalSel { background: var(--bg-accent-solid); color: var(--text-on-accent); font-weight: 700; }
-.miniCalSel:hover { background: var(--bg-accent-solid); }
+@media (hover: hover) {
+  .miniCalSel:hover { background: var(--bg-accent-solid); }
+}
 
 /* ── 일 뷰 인라인 상세/편집 패널 ── */
 .dayPanel { position: relative; display: flex; flex-direction: column; gap: var(--spacing-8); padding: var(--spacing-8) var(--spacing-16) var(--spacing-16); }
@@ -790,7 +816,9 @@
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
-.agendaColHead:hover { background: color-mix(in srgb, var(--bg-accent-solid) 6%, transparent); }
+@media (hover: hover) {
+  .agendaColHead:hover { background: color-mix(in srgb, var(--bg-accent-solid) 6%, transparent); }
+}
 /* 요일 — 가운데, 크게 */
 .agendaDow {
   font: var(--font-body-md);
@@ -864,7 +892,9 @@
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
-.agendaItem:hover { background: color-mix(in srgb, var(--_c) 11%, var(--bg-primary)); }
+@media (hover: hover) {
+  .agendaItem:hover { background: color-mix(in srgb, var(--_c) 11%, var(--bg-primary)); }
+}
 .agendaItemDone { opacity: 0.5; }
 .agendaItemDone .agendaItemTitle { text-decoration: line-through; }
 .agendaDot { display: inline-block; flex-shrink: 0; width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--_c); }
@@ -885,7 +915,9 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.agendaAdd:hover { color: var(--text-primary); background: var(--bg-secondary); }
+@media (hover: hover) {
+  .agendaAdd:hover { color: var(--text-primary); background: var(--bg-secondary); }
+}
 
 /* ── 일 뷰 시간축 그리드 ── */
 /* 하루는 편안한 폭의 단일 컬럼으로 모으고 넓은 블록에선 양옆을 여백으로 (풀너비 슬래브 방지) */
@@ -915,7 +947,9 @@
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
-.dayAllDayItem:hover { background: color-mix(in srgb, var(--_c) 24%, var(--bg-primary)); }
+@media (hover: hover) {
+  .dayAllDayItem:hover { background: color-mix(in srgb, var(--_c) 24%, var(--bg-primary)); }
+}
 .dayAllDayItem .agendaItemTitle { font-size: var(--font-size-body-sm); }
 .dayAllDayAdd {
   display: inline-flex;
@@ -930,7 +964,9 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.dayAllDayAdd:hover { color: var(--text-primary); background: var(--bg-secondary); }
+@media (hover: hover) {
+  .dayAllDayAdd:hover { color: var(--text-primary); background: var(--bg-secondary); }
+}
 
 .dayGridScroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .dayGridBody { position: relative; isolation: isolate; /* 일정 블록 · 지금 선 · 끌기(0 … 3)가 격자 안에서만 겨룬다(3.10-3) */ width: 100%; max-width: var(--_col); margin-inline: auto; --_axis: 58px; }
@@ -972,7 +1008,9 @@
   text-align: left;
   transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
 }
-.dayEvent:hover { background: color-mix(in srgb, var(--_c) 26%, var(--bg-primary)); box-shadow: var(--shadow-raised); }
+@media (hover: hover) {
+  .dayEvent:hover { background: color-mix(in srgb, var(--_c) 26%, var(--bg-primary)); box-shadow: var(--shadow-raised); }
+}
 /* 제목 + 상태 아이콘(반복/연결) 한 줄 — 제목만 truncate, 아이콘은 항상 노출 */
 .dayEventHead { display: flex; align-items: center; gap: var(--spacing-4); min-width: 0; }
 .dayEventIcon { flex-shrink: 0; color: color-mix(in srgb, var(--_c) 55%, var(--text-tertiary)); }
@@ -1063,7 +1101,9 @@
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
-.dayRow:hover { background: var(--bg-secondary); }
+@media (hover: hover) {
+  .dayRow:hover { background: var(--bg-secondary); }
+}
 .dayRowDone { opacity: 0.5; }
 .dayRowDone .dayRowTitle { text-decoration: line-through; }
 .dayRowTime {
@@ -1141,7 +1181,9 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.navBtn:hover:not(:disabled) { color: var(--text-primary); background: var(--bg-secondary); }
+@media (hover: hover) {
+  .navBtn:hover:not(:disabled) { color: var(--text-primary); background: var(--bg-secondary); }
+}
 .navBtn:disabled { opacity: var(--opacity-disabled); cursor: default; }
 
 /* ── 연관 이벤트 (편집 필드) ── */
@@ -1158,12 +1200,14 @@
 .relChips { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: var(--spacing-2); min-width: 0; overflow: hidden; padding-block: var(--spacing-4); margin-block: -5px; }
 /* 클릭 시 해당 이벤트로 이동 — hover 로 명확히 표시(accent 틴트 + 살짝 올라옴) */
 .relNavChip { cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
-.relNavChip:hover {
-  background: color-mix(in srgb, var(--bg-accent-solid) 14%, var(--bg-secondary));
-  outline: var(--border-width-1) solid color-mix(in srgb, var(--border-color-accent-strong) 45%, transparent);
-  outline-offset: calc(-1 * var(--border-width-1));
-  color: var(--text-accent);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .relNavChip:hover {
+    background: color-mix(in srgb, var(--bg-accent-solid) 14%, var(--bg-secondary));
+    outline: var(--border-width-1) solid color-mix(in srgb, var(--border-color-accent-strong) 45%, transparent);
+    outline-offset: calc(-1 * var(--border-width-1));
+    color: var(--text-accent);
+    transform: translateY(-1px);
+  }
 }
 .modalCol {
   flex: 1 1 0;
@@ -1230,7 +1274,9 @@
   cursor: pointer;
   transition: border-color var(--duration-fast) var(--ease-standard);
 }
-.dateTrigger:hover { border-color: var(--border-color-strong); }
+@media (hover: hover) {
+  .dateTrigger:hover { border-color: var(--border-color-strong); }
+}
 .dateTrigger > svg { flex-shrink: 0; }
 /* 요약 텍스트 — 한 줄 유지, 넘치면 …. (종료일은 따로 표시해 길이 최소화) */
 .dateTriggerText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -1276,7 +1322,9 @@
   overflow: hidden;
   transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
-.labelChip:hover { border-color: var(--border-color-strong); color: var(--text-primary); }
+@media (hover: hover) {
+  .labelChip:hover { border-color: var(--border-color-strong); color: var(--text-primary); }
+}
 /* 선택 시 — 배경 유지, accent 외곽선 굵게(inset, 외부 glow 없음) */
 .labelChipOn {
   border-color: var(--border-color-accent-strong);
@@ -1306,7 +1354,9 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.labelChipEdit:hover { color: var(--text-primary); background: var(--bg-secondary); }
+@media (hover: hover) {
+  .labelChipEdit:hover { color: var(--text-primary); background: var(--bg-secondary); }
+}
 /* 색상 반구 — pill 좌측 캡을 채우는 반원(세로로 꽉 찬 half-capsule), 너비 넓게 */
 .labelDot {
   align-self: stretch;
@@ -1329,7 +1379,9 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
-.labelAdd:hover { color: var(--text-accent); border-color: var(--border-color-accent-strong); }
+@media (hover: hover) {
+  .labelAdd:hover { color: var(--text-accent); border-color: var(--border-color-accent-strong); }
+}
 .labelCreate {
   display: flex;
   flex-direction: column;
@@ -1364,11 +1416,13 @@
   color: var(--text-tertiary);
 }
 .suggestChip svg { color: var(--text-tertiary); transition: color var(--duration-fast) var(--ease-standard); }
-.suggestChip:hover {
-  border-color: var(--border-color-accent-strong);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .suggestChip:hover {
+    border-color: var(--border-color-accent-strong);
+    color: var(--text-accent);
+  }
+  .suggestChip:hover svg { color: var(--text-accent); }
 }
-.suggestChip:hover svg { color: var(--text-accent); }
 
 /* 내용 textarea — 하단 우측 리사이즈 핸들과 겹치는 우상단 지우개 버튼 숨김 (글자수 카운터는 별도 표시) */
 
@@ -1388,7 +1442,9 @@
   cursor: pointer;
   transition: transform var(--duration-fast) var(--ease-standard);
 }
-.swatch:hover { transform: scale(1.12); }
+@media (hover: hover) {
+  .swatch:hover { transform: scale(1.12); }
+}
 .swatchOn {
   border-color: var(--bg-primary);
   outline: var(--border-width-2) solid var(--_sw);
@@ -1409,9 +1465,11 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
-.swatchAdd:hover {
-  color: var(--text-accent);
-  border-color: var(--text-accent);
+@media (hover: hover) {
+  .swatchAdd:hover {
+    color: var(--text-accent);
+    border-color: var(--text-accent);
+  }
 }
 .timeToggle {
   display: inline-flex;
@@ -1428,7 +1486,9 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.timeToggle:hover { color: var(--text-primary); border-color: var(--border-color-strong); }
+@media (hover: hover) {
+  .timeToggle:hover { color: var(--text-primary); border-color: var(--border-color-strong); }
+}
 .timeToggleOn {
   background: var(--bg-accent);
   color: var(--text-accent);
@@ -1473,7 +1533,9 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
-.tlAdd:hover { color: var(--text-accent); border-color: var(--border-color-accent-strong); }
+@media (hover: hover) {
+  .tlAdd:hover { color: var(--text-accent); border-color: var(--border-color-accent-strong); }
+}
 /* ── 간트 타임라인 (연속 날짜축 + 이벤트 바 + 오늘 세로선) ── */
 /* 가로(날짜)만 스크롤 — 세로는 내부 스크롤 없이 콘텐츠 높이대로(페이지가 스크롤) */
 .tlGantt { overflow-x: auto; overflow-y: auto; }
@@ -1537,7 +1599,9 @@
   color: var(--text-secondary);
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
-.tlDay:hover .tlDayNum { background: color-mix(in srgb, var(--bg-accent-solid) 12%, var(--bg-primary)); color: var(--text-primary); }
+@media (hover: hover) {
+  .tlDay:hover .tlDayNum { background: color-mix(in srgb, var(--bg-accent-solid) 12%, var(--bg-primary)); color: var(--text-primary); }
+}
 .tlDay.sun .tlDayNum { color: var(--text-accent); }
 .tlDay.sat .tlDayNum { color: var(--text-info); }
 /* 오늘 — 주말(.sun/.sat) 색보다 우선하도록 특이도 확보(0,3,0), 배경 accent 위 흰 글자 */
@@ -1610,10 +1674,12 @@
   overflow: visible;
   transition: box-shadow var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.tlBar:hover {
-  background: var(--bg-secondary);
-  outline: var(--border-width-1) solid var(--border-color-strong);
-  outline-offset: calc(-1 * var(--border-width-1));
+@media (hover: hover) {
+  .tlBar:hover {
+    background: var(--bg-secondary);
+    outline: var(--border-width-1) solid var(--border-color-strong);
+    outline-offset: calc(-1 * var(--border-width-1));
+  }
 }
 /* 양끝 리사이즈 핸들 — 시작/종료일(기간) 조절 */
 .tlBarHandle {
@@ -1756,7 +1822,9 @@
 .tlBarPortL.tlBarPortConn { left: -13px; }
 .tlBarPortR.tlBarPortConn { right: -13px; }
 .tlBar:hover .tlBarPort { opacity: 1; }
-.tlBarPort:hover { background: var(--_c); }
+@media (hover: hover) {
+  .tlBarPort:hover { background: var(--_c); }
+}
 .tlBarPortConn { cursor: pointer; }
 /* 바(이벤트)와 포트를 잇는 stem 선 — 화살표 없는(미연결) 포트에만 표시 (연결된 포트는 화살표가 곧 연결선) */
 .tlBarPort:not(.tlBarPortConn)::before {
@@ -1789,7 +1857,9 @@
   transform: translate(-50%, -50%) scale(0.3) rotate(-135deg);
 }
 .tlBarPortConn .tlBarPortX { transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-base) var(--ease-spring); }
-.tlBarPortConn:hover { transform: translateY(-50%) scale(1.55); } /* 색은 .tlBarPort:hover 의 포트색(--_c) 사용 */
+@media (hover: hover) {
+  .tlBarPortConn:hover { transform: translateY(-50%) scale(1.55); }
+} /* 색은 .tlBarPort:hover 의 포트색(--_c) 사용 */
 .tlBarPortConn:hover .tlBarPortX { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
 /* 링크 드래그 중 놓을 수 있는 대상 바 강조 */
 .tlBarLinkTarget { border: var(--border-width-2) solid var(--border-color-accent-strong); }

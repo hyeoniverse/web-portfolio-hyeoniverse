@@ -79,9 +79,11 @@
   transition: background var(--duration-fast), color var(--duration-fast);
 }
 
-.actionBtn:hover {
-  background: var(--bg-tertiary-alt);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .actionBtn:hover {
+    background: var(--bg-tertiary-alt);
+    color: var(--text-primary);
+  }
 }
 
 .closeBtnAction {
@@ -209,18 +211,20 @@
   opacity: 1;
 }
 
-.navBtn:hover {
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
-  backdrop-filter: none;
-}
+@media (hover: hover) {
+  .navBtn:hover {
+    background: var(--bg-inverse);
+    color: var(--text-inverse);
+    backdrop-filter: none;
+  }
 
-.navBtnPrev:hover {
-  transform: translateX(-2px);
-}
+  .navBtnPrev:hover {
+    transform: translateX(-2px);
+  }
 
-.navBtnNext:hover {
-  transform: translateX(2px);
+  .navBtnNext:hover {
+    transform: translateX(2px);
+  }
 }
 
 .navBtn:active {
@@ -336,8 +340,10 @@
   transition: background var(--duration-fast);
 }
 
-.shortcutsItem:hover {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .shortcutsItem:hover {
+    background: var(--bg-tertiary);
+  }
 }
 
 .shortcutsItem kbd {
@@ -545,10 +551,14 @@
 
 /* Fullscreen: forced light-on-dark (escapes theme tokens) */
 .fullscreen .actionBtn { color: var(--text-white-muted); }
-.fullscreen .actionBtn:hover { background: var(--bg-glass); color: var(--text-white); }
+@media (hover: hover) {
+  .fullscreen .actionBtn:hover { background: var(--bg-glass); color: var(--text-white); }
+}
 .fullscreen .closeBtnAction { color: var(--text-white); }
 .fullscreen .zoomLevel { color: var(--text-white-muted); border-color: var(--border-ghost-light); background: var(--bg-glass-subtle); }
-.fullscreen .zoomLevel:hover { background: var(--bg-glass); color: var(--text-white); border-color: var(--text-white-muted); }
+@media (hover: hover) {
+  .fullscreen .zoomLevel:hover { background: var(--bg-glass); color: var(--text-white); border-color: var(--text-white-muted); }
+}
 .fullscreen .zoomInput { color: var(--text-white); border-color: var(--border-ghost); background: var(--bg-glass); }
 .fullscreen .zoomInput:focus { border-color: var(--text-white-muted); }
 .fullscreen .toolbarDivider { background: var(--bg-glass-strong); }
@@ -557,7 +567,9 @@
 .fullscreen .viewerTitleFile { color: var(--text-white-muted); }
 .fullscreen .counter { color: var(--text-white-muted); }
 .fullscreen .navBtn { color: var(--text-primary); }
-.fullscreen .navBtn:hover { color: var(--text-inverse); }
+@media (hover: hover) {
+  .fullscreen .navBtn:hover { color: var(--text-inverse); }
+}
 .fullscreen .loaderSpinner { border-color: var(--border-ghost-light); border-top-color: var(--text-white-muted); }
 
 /* ─── Loader ─── */
@@ -641,8 +653,10 @@
   background: none;
 }
 
-.thumbItem:hover {
-  opacity: 0.8;
+@media (hover: hover) {
+  .thumbItem:hover {
+    opacity: 0.8;
+  }
 }
 
 .thumbItemActive {
@@ -704,9 +718,11 @@
   background: none;
 }
 
-.thumbListItem:hover {
-  opacity: 0.8;
-  transform: scale(1.05);
+@media (hover: hover) {
+  .thumbListItem:hover {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
 }
 
 .thumbListItemActive {
@@ -775,8 +791,10 @@
   transition: opacity var(--duration-fast), outline-color var(--duration-fast);
 }
 
-.galleryItem:hover {
-  opacity: 1;
+@media (hover: hover) {
+  .galleryItem:hover {
+    opacity: 1;
+  }
 }
 
 .galleryItemActive {
@@ -848,9 +866,11 @@
   transition: background var(--duration-fast);
 }
 
-.moreMenuItem:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .moreMenuItem:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
 }
 
 .moreMenuItem svg {
@@ -1004,16 +1024,25 @@
   background: transparent;
 }
 
-.ctrlBtn:hover:not(:disabled) {
-  background: var(--bg-tertiary-alt);
-  color: var(--text-primary);
-  border-color: var(--text-primary);
+@media (hover: hover) {
+  .ctrlBtn:hover:not(:disabled) {
+    background: var(--bg-tertiary-alt);
+    color: var(--text-primary);
+    border-color: var(--text-primary);
+  }
 }
 
-.ctrlBtn[aria-expanded="true"],
-.ctrlBtn[aria-expanded="true"]:hover:not(:disabled) {
+.ctrlBtn[aria-expanded="true"] {
   background: var(--bg-inverse);
   color: var(--text-inverse);
   border-color: var(--bg-inverse);
+}
+
+@media (hover: hover) {
+  .ctrlBtn[aria-expanded="true"]:hover:not(:disabled) {
+    background: var(--bg-inverse);
+    color: var(--text-inverse);
+    border-color: var(--bg-inverse);
+  }
 }
 }

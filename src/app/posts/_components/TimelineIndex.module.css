@@ -127,12 +127,14 @@
   opacity: 0.55;
 }
 
-.timelineIndexItem:hover {
-  color: var(--text-primary);
-}
-.timelineIndexItem:hover .timelineIndexTick::before {
-  background: var(--text-primary);
-  transform: translate(-50%, -50%) scale(1.3);
+@media (hover: hover) {
+  .timelineIndexItem:hover {
+    color: var(--text-primary);
+  }
+  .timelineIndexItem:hover .timelineIndexTick::before {
+    background: var(--text-primary);
+    transform: translate(-50%, -50%) scale(1.3);
+  }
 }
 
 .timelineIndexItemActive {

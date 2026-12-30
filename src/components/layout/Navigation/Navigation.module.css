@@ -78,7 +78,9 @@
 /* glitch 의 전역 .glith-on-hover:hover { z-index: 1 } 이 로고를 nav 아래로 떨어뜨려
    hover 시 클릭이 막히던 것 방지 — 로고는 hover 에도 nav 위(z-nav+1) 유지.
    (모듈에서 전역 클래스는 :global 로 매칭해야 해시 안 됨) */
-.logoNavBar:global(.glith-on-hover):hover { z-index: calc(var(--z-index-nav) + 1); }
+@media (hover: hover) {
+  .logoNavBar:global(.glith-on-hover):hover { z-index: calc(var(--z-index-nav) + 1); }
+}
 .logoNavBar:global(.glith-on-hover):hover .logo {
   animation: glitch var(--duration-slower) infinite alternate;
   z-index: 1;
@@ -433,12 +435,14 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.navCenter:hover .navIndicator::before {
-  transform: translateY(-50%) translateX(0);
-}
+@media (hover: hover) {
+  .navCenter:hover .navIndicator::before {
+    transform: translateY(-50%) translateX(0);
+  }
 
-.navCenter:hover .navIndicator::after {
-  transform: translateY(-50%) translateX(0);
+  .navCenter:hover .navIndicator::after {
+    transform: translateY(-50%) translateX(0);
+  }
 }
 
 .navIndicatorHidden {
@@ -489,9 +493,11 @@
     transform var(--duration-base) var(--ease-spring);
 }
 
-.subNavDropdownItem:hover {
-  opacity: 1;
-  transform: translateX(5px);
+@media (hover: hover) {
+  .subNavDropdownItem:hover {
+    opacity: 1;
+    transform: translateX(5px);
+  }
 }
 
 /* 선택된 항목 — hover 아닐 때도 들여쓰기(margin). ▶ 마커는 부모→여기로 타고 내려오는 .travelInk. */
@@ -501,8 +507,10 @@
   margin-left: var(--spacing-4);
 }
 /* 이미 들여쓰인 선택 항목은 hover 로 추가 이동하지 않음 */
-.subNavDropdownItemActive:hover {
-  transform: none;
+@media (hover: hover) {
+  .subNavDropdownItemActive:hover {
+    transform: none;
+  }
 }
 
 /* travel 인디케이터 — 부모 항목 ▶ 자리 → 선택된 서브 항목으로 타고 내려오는 ▶.
@@ -562,10 +570,12 @@
   }
 }
 
-.actionBtn:hover .langText,
-.actionBtn:hover .themeIconWrapper,
-.actionBtn:hover .soundIconWrapper {
-  color: var(--text-accent-alt);
+@media (hover: hover) {
+  .actionBtn:hover .langText,
+  .actionBtn:hover .themeIconWrapper,
+  .actionBtn:hover .soundIconWrapper {
+    color: var(--text-accent-alt);
+  }
 }
 
 
@@ -608,8 +618,10 @@
   }
 }
 
-.siteLangBtn:hover {
-  color: var(--text-accent-alt);
+@media (hover: hover) {
+  .siteLangBtn:hover {
+    color: var(--text-accent-alt);
+  }
 }
 
 .siteLangActive {
@@ -781,8 +793,10 @@
   mix-blend-mode: exclusion;
 }
 
-.themeIconWrapper:hover {
-  color: var(--text-accent-alt);
+@media (hover: hover) {
+  .themeIconWrapper:hover {
+    color: var(--text-accent-alt);
+  }
 }
 
 .themeIconWrapper.animating {
@@ -1279,8 +1293,10 @@
   width: fit-content;
 }
 
-.menuSubLink:hover {
-  opacity: 1;
+@media (hover: hover) {
+  .menuSubLink:hover {
+    opacity: 1;
+  }
 }
 
 .menuSubLinkActive {
@@ -1467,16 +1483,20 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.notifDropdownViewAll:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .notifDropdownViewAll:hover {
+    color: var(--text-accent);
+  }
 }
 
 .notifDropdownViewAllArrow {
   transition: transform var(--duration-fast) var(--ease-standard);
 }
 
-.notifDropdownViewAll:hover .notifDropdownViewAllArrow {
-  transform: translateX(3px);
+@media (hover: hover) {
+  .notifDropdownViewAll:hover .notifDropdownViewAllArrow {
+    transform: translateX(3px);
+  }
 }
 
 .notifDropdownTitle {
@@ -1537,9 +1557,11 @@
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
-.notifDropdownMore:hover {
-  background: var(--bg-secondary);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .notifDropdownMore:hover {
+    background: var(--bg-secondary);
+    color: var(--text-accent);
+  }
 }
 
 .notifDropdownItem {
@@ -1561,8 +1583,10 @@
   position: relative;
 }
 
-.notifDropdownItemLink:hover {
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .notifDropdownItemLink:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 /* unread 표시 — 타입 라벨 우측 중앙에 작은 accent dot */
@@ -1721,10 +1745,12 @@
   color: var(--text-white);
 }
 
-.navActions .contactBtn:hover {
-  background-color: var(--text-white);
-  border-color: var(--text-white);
-  color: var(--text-black);
+@media (hover: hover) {
+  .navActions .contactBtn:hover {
+    background-color: var(--text-white);
+    border-color: var(--text-white);
+    color: var(--text-black);
+  }
 }
 
 /* Logout 버튼 — contactBtn과 동일하게 mix-blend-mode: difference 환경.
@@ -1735,9 +1761,11 @@
   color: var(--text-white);
 }
 
-.navActions .logoutBtn:hover {
-  background-color: var(--text-white);
-  border-color: var(--text-white);
-  color: var(--text-black);
+@media (hover: hover) {
+  .navActions .logoutBtn:hover {
+    background-color: var(--text-white);
+    border-color: var(--text-white);
+    color: var(--text-black);
+  }
 }
 }

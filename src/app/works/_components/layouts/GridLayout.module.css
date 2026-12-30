@@ -219,8 +219,10 @@
   transition: font-size var(--duration-base) var(--ease-standard);
 }
 
-.projectCell:hover .projectTitle {
-  font-size: clamp(1.4rem, 1.118rem + 1.16vw, 2.5rem);
+@media (hover: hover) {
+  .projectCell:hover .projectTitle {
+    font-size: clamp(1.4rem, 1.118rem + 1.16vw, 2.5rem);
+  }
 }
 
 .projectSub {
@@ -230,8 +232,10 @@
   transition: font-size var(--duration-base) var(--ease-standard);
 }
 
-.projectCell:hover .projectSub {
-  font-size: clamp(0.95rem, 0.868rem + 0.34vw, 1.3rem);
+@media (hover: hover) {
+  .projectCell:hover .projectSub {
+    font-size: clamp(0.95rem, 0.868rem + 0.34vw, 1.3rem);
+  }
 }
 
 .projectDesc {

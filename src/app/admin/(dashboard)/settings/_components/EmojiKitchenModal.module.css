@@ -38,8 +38,10 @@
   cursor: pointer;
 }
 
-.slot:not([data-result]):hover {
-  border-color: var(--text-primary);
+@media (hover: hover) {
+  .slot:not([data-result]):hover {
+    border-color: var(--text-primary);
+  }
 }
 
 .slot[data-active],
@@ -157,10 +159,16 @@
   cursor: pointer;
 }
 
-.cell:hover,
 .cell[data-on] {
   outline: 1px solid var(--text-primary);
   outline-offset: -1px;
+}
+
+@media (hover: hover) {
+  .cell:hover {
+    outline: 1px solid var(--text-primary);
+    outline-offset: -1px;
+  }
 }
 
 .char {

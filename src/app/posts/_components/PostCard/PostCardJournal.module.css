@@ -17,8 +17,10 @@
   object-fit: cover;
   transition: transform var(--duration-slow) var(--ease-standard);
 }
-.journalCard:hover .coverImg {
-  transform: scale(1.04);
+@media (hover: hover) {
+  .journalCard:hover .coverImg {
+    transform: scale(1.04);
+  }
 }
 .coverFallback {
   position: absolute;
@@ -98,8 +100,10 @@
   overflow: hidden;
   transition: color var(--duration-fast) var(--ease-standard);
 }
-.journalCard:hover .title {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .journalCard:hover .title {
+    color: var(--text-accent);
+  }
 }
 .icon {
   display: inline-flex;

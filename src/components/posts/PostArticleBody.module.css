@@ -264,8 +264,10 @@
   cursor: pointer;
 }
 
-.prose sup[data-footnote-ref]:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .prose sup[data-footnote-ref]:hover {
+    text-decoration: underline;
+  }
 }
 
 /* 번호를 감싼 링크(components/posts/footnotes) — 색 · 밑줄은 위 sup 규칙을 따른다 */
@@ -385,8 +387,10 @@
   text-decoration: none;
 }
 
-.prose :global([data-footnote-ref]):hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .prose :global([data-footnote-ref]):hover {
+    text-decoration: underline;
+  }
 }
 
 /* ── Alert blocks ── */
@@ -525,13 +529,15 @@
   display: none;
 }
 
-.prose :global(.reader-toc) a:hover {
-  color: var(--text-accent);
-}
+@media (hover: hover) {
+  .prose :global(.reader-toc) a:hover {
+    color: var(--text-accent);
+  }
 
-.prose :global(.reader-toc) a:hover::before {
-  background: var(--text-accent-alt);
-  transform: rotate(45deg) scale(1.2);
+  .prose :global(.reader-toc) a:hover::before {
+    background: var(--text-accent-alt);
+    transform: rotate(45deg) scale(1.2);
+  }
 }
 
 /* 하위 단계 — 글자만 들여쓰고 별은 작게, 같은 줄기에 앉힌다 */

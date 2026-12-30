@@ -115,8 +115,10 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.tab:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* 고른 탭 — 머리 아래 선 바로 위 3px 둥근 막대. 2px 선은 글자에서 멀고 얇아 잘 안 보였다 */
@@ -151,9 +153,11 @@
   transition: border-color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard);
 }
 
-.historyTab:hover {
-  border-color: var(--border-color-control);
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .historyTab:hover {
+    border-color: var(--border-color-control);
+    background: var(--bg-secondary);
+  }
 }
 
 .historyTabActive,
@@ -185,9 +189,11 @@
   --close-size: 14px;
 }
 
-.header .closeBtn:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .header .closeBtn:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
 }
 
 /* ── Body ── */
@@ -266,10 +272,12 @@
   display: block;
 }
 
-.picker .presetItem:hover {
-  outline: 1px solid var(--text-primary);
-  outline-offset: -1px;
-  z-index: 1;
+@media (hover: hover) {
+  .picker .presetItem:hover {
+    outline: 1px solid var(--text-primary);
+    outline-offset: -1px;
+    z-index: 1;
+  }
 }
 
 .presetName {
@@ -428,10 +436,12 @@
   border-right: none;
 }
 
-.picker .unsplashItem:hover {
-  outline: 1px solid var(--text-primary);
-  outline-offset: -1px;
-  z-index: 1;
+@media (hover: hover) {
+  .picker .unsplashItem:hover {
+    outline: 1px solid var(--text-primary);
+    outline-offset: -1px;
+    z-index: 1;
+  }
 }
 
 .unsplashItem img,
@@ -468,8 +478,10 @@
     color var(--duration-fast) var(--ease-standard);
 }
 
-.pexelsTypeBtn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .pexelsTypeBtn:hover {
+    color: var(--text-primary);
+  }
 }
 
 .pexelsTypeBtnActive,
@@ -516,8 +528,10 @@
   opacity: 1;
 }
 
-.unsplashItem .historyOverlayBtn:hover {
-  transform: scale(1.1);
+@media (hover: hover) {
+  .unsplashItem .historyOverlayBtn:hover {
+    transform: scale(1.1);
+  }
 }
 
 /* loadMore 는 공통 Button(ghost, fullWidth)으로 대체 — 전용 CSS 불필요 */
@@ -562,9 +576,11 @@
   color: var(--text-tertiary);
 }
 
-.body .styleChip:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .body .styleChip:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 .styleChipActive {
@@ -573,9 +589,11 @@
   border-color: var(--text-primary);
 }
 
-.body .styleChipActive:hover {
-  background: var(--text-primary);
-  color: var(--bg-primary);
+@media (hover: hover) {
+  .body .styleChipActive:hover {
+    background: var(--text-primary);
+    color: var(--bg-primary);
+  }
 }
 
 /* 공통 Button(primary) 사용 — 시각은 컴포넌트가 담당, 여기선 레이아웃(폭 유지)만.
@@ -758,8 +776,10 @@
   opacity: 1;
 }
 
-.historyGridItem .historyOverlayBtn:hover {
-  transform: scale(1.1);
+@media (hover: hover) {
+  .historyGridItem .historyOverlayBtn:hover {
+    transform: scale(1.1);
+  }
 }
 
 /* 좌상단 — tool button cluster (제거 + 키워드 복사 + 색상표 복사 + 다운로드) */
@@ -805,9 +825,11 @@
   text-align: left;
 }
 
-.body .suggestionChip:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .body .suggestionChip:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 /* ── Shared ── */
@@ -915,9 +937,11 @@
     color var(--duration-fast) var(--ease-standard);
 }
 
-.projectDir:hover {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .projectDir:hover {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+  }
 }
 
 /* --bg-accent 는 alpha-20 짙기의 옅은 틴트라 그 위 글자는 accent 색이 맞다. */

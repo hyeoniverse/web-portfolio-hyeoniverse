@@ -650,10 +650,12 @@
   opacity: 0.75;
 }
 
-.nextLink:hover .nextArrow {
-  background-color: var(--text-accent);
-  color: var(--bg-primary);
-  transform: translateY(6px);
+@media (hover: hover) {
+  .nextLink:hover .nextArrow {
+    background-color: var(--text-accent);
+    color: var(--bg-primary);
+    transform: translateY(6px);
+  }
 }
 
 /* ── 넓은 화면 ── */

@@ -65,8 +65,10 @@
   color: var(--text-muted);
 }
 
-.chip:hover .grip {
-  color: var(--text-tertiary);
+@media (hover: hover) {
+  .chip:hover .grip {
+    color: var(--text-tertiary);
+  }
 }
 
 /* leftIcon 슬롯 */
@@ -113,8 +115,10 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.labelBtn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .labelBtn:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* label-as-link (href) */
@@ -127,8 +131,10 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.labelLink:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .labelLink:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* static label (둘 다 없음) */

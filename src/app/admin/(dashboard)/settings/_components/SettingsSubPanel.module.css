@@ -60,8 +60,10 @@
   text-overflow: ellipsis;
 }
 
-.head:hover .title {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .head:hover .title {
+    color: var(--text-accent);
+  }
 }
 
 /* 펼치고 접는 틀 — 높이를 움직이는 동안 안쪽을 자른다 */

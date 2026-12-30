@@ -109,9 +109,11 @@
 
 /* hover 는 중립(bg-tertiary), 선택은 옅은 accent 캡슐 + accent 텍스트 — Select 드롭다운과 톤 통일.
    (기존 solid accent 바 + 흰 텍스트는 목록에서 혼자 너무 강했음) */
-.item:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .item:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
 }
 
 .itemActive {
@@ -119,8 +121,10 @@
   color: var(--text-accent);
 }
 
-.itemActive:hover {
-  background: var(--bg-accent-light);
+@media (hover: hover) {
+  .itemActive:hover {
+    background: var(--bg-accent-light);
+  }
 }
 
 .hint {
@@ -142,8 +146,10 @@
   text-decoration: none;
 }
 
-.footerLink:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .footerLink:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* 목록에 없는 폰트 안내 — 검색창 바로 아래 (검색창과 살짝 띄움) */

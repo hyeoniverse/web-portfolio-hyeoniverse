@@ -192,8 +192,10 @@
   border-bottom: none;
 }
 
-.addPostItem:hover {
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .addPostItem:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 .addPostItemSelected {
@@ -217,8 +219,10 @@
   text-decoration: none;
 }
 
-.addPostTitle:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .addPostTitle:hover {
+    text-decoration: underline;
+  }
 }
 
 .seriesPostOrderInput {
@@ -265,9 +269,11 @@
   color: var(--text-tertiary);
 }
 
-.seriesPostsPageBtn:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .seriesPostsPageBtn:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 .seriesPostsPageBtnActive {
@@ -306,8 +312,10 @@
   position: relative;
 }
 
-.seriesPostItem:hover {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .seriesPostItem:hover {
+    background: var(--bg-tertiary);
+  }
 }
 
 .seriesPostDragging {
@@ -348,8 +356,10 @@
   user-select: none;
 }
 
-.seriesPostHandle:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .seriesPostHandle:hover {
+    color: var(--text-primary);
+  }
 }
 
 @media (width > 768px) {
@@ -393,9 +403,11 @@
   border-left: var(--border-default);
 }
 
-.seriesPostOrderBtn:hover:not(:disabled) {
-  color: var(--text-primary);
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .seriesPostOrderBtn:hover:not(:disabled) {
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+  }
 }
 
 .seriesPostOrderBtn:disabled {
@@ -403,10 +415,12 @@
 }
 
 /* 같은 버튼의 .seriesPostOrderBtn:hover:not(:disabled) 와 특이도가 같아 파일 순서로 이긴다 — 그 규칙보다 아래에 둔다 */
-.seriesPostOrderBtn.seriesPostRemoveBtn:hover,
-.seriesPostOrderBtn.seriesPostDeleteBtn:hover {
-  color: var(--text-accent);
-  background: var(--bg-accent-light);
+@media (hover: hover) {
+  .seriesPostOrderBtn.seriesPostRemoveBtn:hover,
+  .seriesPostOrderBtn.seriesPostDeleteBtn:hover {
+    color: var(--text-accent);
+    background: var(--bg-accent-light);
+  }
 }
 
 .seriesPostOrderNum {
@@ -426,8 +440,10 @@
   text-decoration: none;
 }
 
-.seriesPostItem .seriesPostTitle:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .seriesPostItem .seriesPostTitle:hover {
+    text-decoration: underline;
+  }
 }
 
 .seriesPostViewBtn {
@@ -439,7 +455,9 @@
   text-decoration: none;
 }
 
-.seriesPostItem .seriesPostViewBtn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .seriesPostItem .seriesPostViewBtn:hover {
+    color: var(--text-primary);
+  }
 }
 /* 발행 상태 배지는 공통 <StatusBadge> 컴포넌트로 이관됨 */

@@ -71,8 +71,10 @@
   pointer-events: auto;
 }
 
-.headerActions .saveBtn:hover:not(:disabled) {
-  opacity: 0.85;
+@media (hover: hover) {
+  .headerActions .saveBtn:hover:not(:disabled) {
+    opacity: 0.85;
+  }
 }
 
 .saveBtn:disabled {
@@ -135,8 +137,10 @@
   color: var(--text-tertiary);
 }
 
-.filterBar .filterReset:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .filterBar .filterReset:hover {
+    color: var(--text-primary);
+  }
 }
 
 .filterSearch {

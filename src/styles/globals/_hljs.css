@@ -175,9 +175,11 @@
   text-underline-offset: 2px;
   transition: background-color var(--duration-fast) var(--ease-standard), text-decoration-color var(--duration-fast) var(--ease-standard);
 }
-.post-link:hover {
-  background: var(--bg-accent);
-  text-decoration-color: var(--text-accent);
+@media (hover: hover) {
+  .post-link:hover {
+    background: var(--bg-accent);
+    text-decoration-color: var(--text-accent);
+  }
 }
 /* 게시물 개별 아이콘 (이모지/이미지) — 다른 링크와 구분 */
 .post-link-icon {
@@ -449,15 +451,17 @@ code .token.italic {
 }
 /* hover: translateY 대신 바깥 그림자(--btn-lift)로 띄운다 — 아래로 pill 흰 배경이 비치지 않고 진짜 떠오르는 느낌.
    z-index 로 lift 그림자를 이웃 버튼 위에 얹는다. 배경색(paler)은 .code-copy-btn:hover 등이 담당. */
-.code-block-controls > *:hover {
-  /* 다크는 퍼짐이 커서 모양이 다르다 — 두 벌을 겹치고 테마마다 한 벌을 투명하게 둔다 */
-  --btn-lift:
-    0 7px 14px -4px light-dark(oklch(0% 0 0 / 0.34), transparent),
-    0 3px 6px -2px light-dark(oklch(0% 0 0 / 0.22), transparent),
-    0 9px 18px -4px light-dark(transparent, oklch(0% 0 0 / 0.65)),
-    0 3px 7px -2px light-dark(transparent, oklch(0% 0 0 / 0.55));
-  transform: translateY(-2px);
-  z-index: 1;
+@media (hover: hover) {
+  .code-block-controls > *:hover {
+    /* 다크는 퍼짐이 커서 모양이 다르다 — 두 벌을 겹치고 테마마다 한 벌을 투명하게 둔다 */
+    --btn-lift:
+      0 7px 14px -4px light-dark(oklch(0% 0 0 / 0.34), transparent),
+      0 3px 6px -2px light-dark(oklch(0% 0 0 / 0.22), transparent),
+      0 9px 18px -4px light-dark(transparent, oklch(0% 0 0 / 0.65)),
+      0 3px 7px -2px light-dark(transparent, oklch(0% 0 0 / 0.55));
+    transform: translateY(-2px);
+    z-index: 1;
+  }
 }
 /* 현재 언어 라벨 (비상호작용 태그) — 바 좌측 */
 /* 언어 라벨 — 터미널 헤더의 제목처럼 조용한 텍스트. 캡슐 배지(bg-inverse)는 헤더 안에서
@@ -512,9 +516,11 @@ code .token.italic {
 }
 .code-copy-done { opacity: 0; }  /* 기본 = copy 만 보임 */
 
-.code-block-wrap .code-copy-btn:hover {
-  background: var(--bg-tertiary-alt);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .code-block-wrap .code-copy-btn:hover {
+    background: var(--bg-tertiary-alt);
+    color: var(--text-primary);
+  }
 }
 
 /* 복사됨 — copy 숨기고 copied 표시 + accent */
@@ -546,9 +552,11 @@ code .token.italic {
 .code-wrap-icon { flex-shrink: 0; }
 .code-block-wrap .code-wrap-toggle[data-on] .code-wrap-icon { color: var(--text-accent); }
 
-.code-block-wrap .code-wrap-toggle:hover {
-  background: var(--bg-tertiary-alt);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .code-block-wrap .code-wrap-toggle:hover {
+    background: var(--bg-tertiary-alt);
+    color: var(--text-primary);
+  }
 }
 
 /* ── Desktop: hover slide ── */
@@ -852,8 +860,10 @@ span.math-element-wrap .math-katex-content {
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard);
 }
-.reader-playground-tab:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .reader-playground-tab:hover {
+    color: var(--text-primary);
+  }
 }
 .reader-playground-tab-on {
   background: var(--bg-inverse);

@@ -23,9 +23,11 @@
   color: var(--text-secondary);
   transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
-.controls :global(.react-flow__controls-button):hover {
-  background: var(--bg-tertiary);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .controls :global(.react-flow__controls-button):hover {
+    background: var(--bg-tertiary);
+    color: var(--text-accent);
+  }
 }
 .controls :global(.react-flow__controls-button svg) {
   width: 11px;

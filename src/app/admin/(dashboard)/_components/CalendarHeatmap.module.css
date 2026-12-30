@@ -78,8 +78,10 @@
   appearance: none;
 }
 
-.calendarCell:hover:not(:disabled) {
-  filter: brightness(0.92);
+@media (hover: hover) {
+  .calendarCell:hover:not(:disabled) {
+    filter: brightness(0.92);
+  }
 }
 
 .calendarCell.calendarCellEmpty {

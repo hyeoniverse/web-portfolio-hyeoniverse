@@ -39,8 +39,10 @@
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
 
-.tabs-tab:hover {
-  color: var(--text-secondary);
+@media (hover: hover) {
+  .tabs-tab:hover {
+    color: var(--text-secondary);
+  }
 }
 
 .tabs-tab-active {
@@ -82,8 +84,10 @@
   vertical-align: middle;
 }
 
-.tabs-add:hover {
-  color: var(--text-secondary);
+@media (hover: hover) {
+  .tabs-add:hover {
+    color: var(--text-secondary);
+  }
 }
 
 /* ── 도구 popover (이름변경 · 아이콘 · 삭제) ── */
@@ -125,9 +129,11 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard);
 }
-.tabs-tools-delete:hover {
-  color: var(--text-accent);
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .tabs-tools-delete:hover {
+    color: var(--text-accent);
+    background: var(--bg-tertiary);
+  }
 }
 
 /* 패널 내용 */

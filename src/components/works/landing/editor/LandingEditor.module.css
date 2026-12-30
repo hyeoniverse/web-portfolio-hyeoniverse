@@ -35,13 +35,15 @@
   color: var(--text-tertiary);
 }
 
-.iconBtn:hover:not(:disabled) {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-}
+@media (hover: hover) {
+  .iconBtn:hover:not(:disabled) {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+  }
 
-.iconBtnDanger:hover:not(:disabled) {
-  color: var(--text-accent);
+  .iconBtnDanger:hover:not(:disabled) {
+    color: var(--text-accent);
+  }
 }
 
 .iconBtn:disabled {
@@ -294,8 +296,10 @@
   background: var(--bg-secondary);
 }
 
-.tile:hover {
-  border-color: var(--border-color-control);
+@media (hover: hover) {
+  .tile:hover {
+    border-color: var(--border-color-control);
+  }
 }
 
 .tile[data-active] {
@@ -352,9 +356,11 @@
   color: var(--text-tertiary);
 }
 
-.tileAdd:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .tileAdd:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 /* 고른 장면의 폼 — 위 가는 선 하나로 장면 줄과 나눈다 */
@@ -472,9 +478,11 @@
   color: var(--text-tertiary);
 }
 
-.mediaAdd:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .mediaAdd:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 .mediaAdd[data-busy] {

@@ -118,14 +118,16 @@
   will-change: transform;
 }
 
-.card:hover .image {
-  transform: scale(1.06);
-}
+@media (hover: hover) {
+  .card:hover .image {
+    transform: scale(1.06);
+  }
 
-/* gradient 는 연속적이라 작은 scale 로는 motion 이 안 보임 — scale + translate + rotate 로
-   gradient stops 가 명확히 drift. transform-origin 중앙 기본 */
-.card:hover .placeholderBg {
-  transform: scale(1.15) translate(-3%, 3%) rotate(1deg);
+  /* gradient 는 연속적이라 작은 scale 로는 motion 이 안 보임 — scale + translate + rotate 로
+     gradient stops 가 명확히 drift. transform-origin 중앙 기본 */
+  .card:hover .placeholderBg {
+    transform: scale(1.15) translate(-3%, 3%) rotate(1deg);
+  }
 }
 
 .placeholder {
@@ -279,8 +281,10 @@
   text-overflow: ellipsis;
 }
 
-.card:hover .title {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .card:hover .title {
+    color: var(--text-accent);
+  }
 }
 
 /* ── Excerpt ── */
@@ -558,9 +562,11 @@
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
-.tagPill:hover {
-  background: var(--bg-accent-light);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .tagPill:hover {
+    background: var(--bg-accent-light);
+    color: var(--text-accent);
+  }
 }
 
 .tagsToggle {
@@ -580,9 +586,11 @@
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
-.tagsToggle:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .tagsToggle:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
 }
 
 /* ═══════════════════════════════════════════
@@ -736,8 +744,10 @@
   pointer-events: none;
 }
 /* 카드에 올리면 커버 가장자리에서 몽이가 빼꼼 나온다 */
-:global([data-blog-skin="log"]) .card:hover .imageWrap::after {
-  transform: translateY(45%) rotate(var(--peek-tilt, -4deg));
+@media (hover: hover) {
+  :global([data-blog-skin="log"]) .card:hover .imageWrap::after {
+    transform: translateY(45%) rotate(var(--peek-tilt, -4deg));
+  }
 }
 :global([data-blog-skin="log"]) .dateLine,
 :global([data-blog-skin="log"]) .dateLineDate,
@@ -773,6 +783,8 @@
   font: var(--font-code-xs);
   color: var(--text-tertiary);
 }
-:global([data-blog-skin="log"]) .tagPill:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  :global([data-blog-skin="log"]) .tagPill:hover {
+    color: var(--text-accent);
+  }
 }

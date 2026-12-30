@@ -68,8 +68,10 @@
   width: 100%;
 }
 
-.root .trigger:hover {
-  border-color: var(--text-tertiary);
+@media (hover: hover) {
+  .root .trigger:hover {
+    border-color: var(--text-tertiary);
+  }
 }
 
 /* editable input mode 의 focus — accent border, 공통 링은 감춘다(고대비 모드에서는 보인다) */
@@ -199,9 +201,11 @@
   color: var(--text-tertiary);
   cursor: pointer;
 }
-.comboClear:hover {
-  color: var(--text-primary);
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .comboClear:hover {
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+  }
 }
 
 .dropdown {
@@ -315,8 +319,10 @@
   text-overflow: ellipsis;
 }
 
-.dropdown .option:hover:not(:disabled) {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .dropdown .option:hover:not(:disabled) {
+    background: var(--bg-tertiary);
+  }
 }
 
 /* 고를 수 없는 항목(이미 추가함 등) — 자리는 지키고 옅게 */
@@ -330,8 +336,10 @@
   background: var(--bg-accent-subtle);
 }
 
-.dropdown .optionActive:hover {
-  background: var(--bg-accent-light);
+@media (hover: hover) {
+  .dropdown .optionActive:hover {
+    background: var(--bg-accent-light);
+  }
 }
 
 /* option 안 아이콘 + 라벨 + trailing 묶음 (option.icon / .trailing prop 있을 때) */
@@ -386,8 +394,10 @@
   background: var(--bg-accent-subtle);
 }
 
-.dropdown .optionSelected:hover {
-  background: var(--bg-accent-light);
+@media (hover: hover) {
+  .dropdown .optionSelected:hover {
+    background: var(--bg-accent-light);
+  }
 }
 
 /* combobox 필터 결과 0개일 때 안내 */
@@ -456,8 +466,10 @@
   transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
-.split:hover {
-  border-color: var(--text-tertiary);
+@media (hover: hover) {
+  .split:hover {
+    border-color: var(--text-tertiary);
+  }
 }
 
 .split:focus-within,
@@ -491,8 +503,10 @@
   cursor: pointer;
 }
 
-.splitSelect:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .splitSelect:hover {
+    color: var(--text-primary);
+  }
 }
 
 .splitArrow {
@@ -542,8 +556,10 @@
   cursor: pointer;
 }
 
-.splitClear:hover {
-  color: var(--text-primary);
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .splitClear:hover {
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+  }
 }
 }

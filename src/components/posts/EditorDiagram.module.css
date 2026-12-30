@@ -91,9 +91,11 @@
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
 
-.mermaidPadBtn:hover {
-  background: var(--bg-tertiary-alt);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .mermaidPadBtn:hover {
+    background: var(--bg-tertiary-alt);
+    color: var(--text-primary);
+  }
 }
 
 .mermaidFullscreenBtn {
@@ -303,9 +305,11 @@
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
 
-.mermaidHelpCopy:hover {
-  color: var(--text-primary);
-  border-color: var(--border-color-strong);
+@media (hover: hover) {
+  .mermaidHelpCopy:hover {
+    color: var(--text-primary);
+    border-color: var(--border-color-strong);
+  }
 }
 
 /* 기본 문법 설명 */
@@ -521,9 +525,11 @@
   transition: color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard);
 }
 
-.mermaidHelpIconBtn:hover {
-  color: var(--text-primary);
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .mermaidHelpIconBtn:hover {
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+  }
 }
 
 .mermaidHelpZoomVal {
@@ -618,8 +624,10 @@
   text-decoration: none;
 }
 
-.mermaidHelpLink:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .mermaidHelpLink:hover {
+    text-decoration: underline;
+  }
 }
 
 /* 모바일 — 1열 */

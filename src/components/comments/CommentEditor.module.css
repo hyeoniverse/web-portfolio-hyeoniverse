@@ -280,9 +280,14 @@
   cursor: pointer;
 }
 
-.postPickerRow:hover,
 .postPickerRow:focus-visible {
   background: var(--bg-tertiary);
+}
+
+@media (hover: hover) {
+  .postPickerRow:hover {
+    background: var(--bg-tertiary);
+  }
 }
 
 /* 썸네일 — 이모지/기본 아이콘 담는 정사각 */

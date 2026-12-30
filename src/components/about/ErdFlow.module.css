@@ -38,8 +38,10 @@
   cursor: pointer;
   transition: box-shadow var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard);
 }
-.node:hover {
-  box-shadow: var(--shadow-floating);
+@media (hover: hover) {
+  .node:hover {
+    box-shadow: var(--shadow-floating);
+  }
 }
 .nodeOn {
   border-color: var(--border-color-accent-strong);
@@ -131,8 +133,10 @@
 /* hover 배경은 **조작할 수 있을 때만**. 읽기 전용에서는 눌리는 것처럼 보이기만 하고
    실제로는 노드 클릭(=테이블 포커스)으로 올라가 화면이 튄다.
    admin(연결 가능)에서는 이 행의 handle 이 함께 드러나므로 신호가 정직하다. */
-.wrapConnectable .row:hover {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .wrapConnectable .row:hover {
+    background: var(--bg-tertiary);
+  }
 }
 
 .key {

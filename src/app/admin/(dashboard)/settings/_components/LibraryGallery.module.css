@@ -36,11 +36,18 @@
   object-fit: cover;
 }
 
-.item:hover,
 .item:focus-within {
   outline: 1px solid var(--text-primary);
   outline-offset: -1px;
   z-index: 1;
+}
+
+@media (hover: hover) {
+  .item:hover {
+    outline: 1px solid var(--text-primary);
+    outline-offset: -1px;
+    z-index: 1;
+  }
 }
 
 /* 아래 띠 — 이름·정보. 커버 고르기 창의 이름 띠와 같은 결(겹침 바탕 + 반전 글자) */
@@ -159,8 +166,10 @@
   cursor: pointer;
 }
 
-.action:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .action:hover {
+    color: var(--text-primary);
+  }
 }
 
 .fileIcon {
@@ -193,6 +202,8 @@
   text-decoration: none;
 }
 
-.usedLink:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .usedLink:hover {
+    text-decoration: underline;
+  }
 }

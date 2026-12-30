@@ -20,8 +20,10 @@
     translate var(--duration-slow) var(--ease-standard),
     scale var(--duration-fast) var(--ease-standard);
 }
-.mong:hover {
-  scale: 1.04;
+@media (hover: hover) {
+  .mong:hover {
+    scale: 1.04;
+  }
 }
 /* 표정 컷을 겹쳐 두는 틀 — 크기는 가장 넓은 별 컷(1544 × 1085) 기준으로 고정 */
 .stack {

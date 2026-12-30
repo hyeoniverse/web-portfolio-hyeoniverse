@@ -98,8 +98,10 @@
   overflow: hidden;
 }
 
-.recommendedSection .recommendedItem:hover .recommendedItemTitle {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .recommendedSection .recommendedItem:hover .recommendedItemTitle {
+    color: var(--text-accent);
+  }
 }
 
 /* hover image scale — placeholder 도 같이 */
@@ -108,9 +110,11 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.recommendedSection .recommendedItem:hover .recommendedItemImg,
-.recommendedSection .recommendedItem:hover .recommendedItemPlaceholder {
-  transform: scale(1.08);
+@media (hover: hover) {
+  .recommendedSection .recommendedItem:hover .recommendedItemImg,
+  .recommendedSection .recommendedItem:hover .recommendedItemPlaceholder {
+    transform: scale(1.08);
+  }
 }
 
 .recommendedItemCategory {
@@ -140,8 +144,10 @@
   white-space: nowrap;
 }
 
-.recommendedSection .recommendedMoreBtn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .recommendedSection .recommendedMoreBtn:hover {
+    color: var(--text-primary);
+  }
 }
 
 .recommendedMoreChevron {

@@ -45,9 +45,11 @@
   cursor: pointer;
   transition: box-shadow var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
-.entityClickable:hover {
-  border-color: var(--border-color-accent-strong);
-  box-shadow: var(--shadow-floating);
+@media (hover: hover) {
+  .entityClickable:hover {
+    border-color: var(--border-color-accent-strong);
+    box-shadow: var(--shadow-floating);
+  }
 }
 
 /* 속성 */

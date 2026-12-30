@@ -70,10 +70,16 @@
   height: var(--spacing-12);
 }
 
-.autoReplay:hover,
 .autoReplay:focus-visible {
   color: var(--text-accent);
   background: color-mix(in oklab, var(--text-accent) 10%, transparent);
+}
+
+@media (hover: hover) {
+  .autoReplay:hover {
+    color: var(--text-accent);
+    background: color-mix(in oklab, var(--text-accent) 10%, transparent);
+  }
 }
 
 @keyframes autoBlink {
@@ -317,9 +323,14 @@
 }
 
 .focusArea[data-on],
-.focusArea:hover,
 .focusArea:focus-within {
   opacity: 1;
+}
+
+@media (hover: hover) {
+  .focusArea:hover {
+    opacity: 1;
+  }
 }
 
 /* 저장 충돌 — 판 없이 점선 한 줄 위로 나눈 구역 */
@@ -500,8 +511,10 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.comment header button:is(:hover, :focus-visible):not(:disabled) .shuffleIcon {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .comment header button:is(:hover, :focus-visible):not(:disabled) .shuffleIcon {
+    color: var(--text-primary);
+  }
 }
 
 .comment header small {
@@ -606,8 +619,10 @@
   transition: background-color var(--duration-base) var(--ease-standard);
 }
 
-.person:hover {
-  background: color-mix(in oklab, var(--text-primary) 6%, transparent);
+@media (hover: hover) {
+  .person:hover {
+    background: color-mix(in oklab, var(--text-primary) 6%, transparent);
+  }
 }
 
 .person[aria-pressed="true"] {
@@ -783,8 +798,10 @@
   word-break: keep-all;
 }
 
-.rowAction:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .rowAction:hover {
+    color: var(--text-accent);
+  }
 }
 
 .dot {
@@ -847,8 +864,10 @@
     border-color var(--duration-base) var(--ease-standard);
 }
 
-.kitchenPick:hover {
-  background: color-mix(in oklab, var(--text-primary) 8%, transparent);
+@media (hover: hover) {
+  .kitchenPick:hover {
+    background: color-mix(in oklab, var(--text-primary) 8%, transparent);
+  }
 }
 
 .kitchenPick[aria-pressed="true"] {

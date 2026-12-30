@@ -44,11 +44,13 @@
 
 /* hover — 어둡게 덮지 않고 accent 링으로 짚는다 (brightness 는 빈 칸에서 회색 얼룩처럼 보였다).
    링이 이웃 칸에 안 가리게 z 올림. 범례 칸(격자 밖)엔 적용 안 됨 */
-.heatmap .heatmapCell:hover {
-  outline: var(--border-width-2) solid color-mix(in srgb, var(--border-color-accent-strong) 55%, transparent);
-  outline-offset: 0;
-  position: relative;
-  z-index: 1;
+@media (hover: hover) {
+  .heatmap .heatmapCell:hover {
+    outline: var(--border-width-2) solid color-mix(in srgb, var(--border-color-accent-strong) 55%, transparent);
+    outline-offset: 0;
+    position: relative;
+    z-index: 1;
+  }
 }
 
 /* 12/24시간제 토글 — 잔디 블록 왼쪽 위(제목 · 잔디와 같은 시작선) */

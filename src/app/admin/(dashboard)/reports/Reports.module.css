@@ -168,6 +168,8 @@
   transition: opacity var(--duration-fast);
 }
 
-.itemMainClickable:hover {
-  opacity: 0.75;
+@media (hover: hover) {
+  .itemMainClickable:hover {
+    opacity: 0.75;
+  }
 }

@@ -86,8 +86,10 @@
   cursor: pointer;
 }
 
-.row:hover {
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .row:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 /* 펼친 줄 — 칙칙한 회색 대신 강조색을 옅게, 왼쪽에 강조색 막대. 아래 상세도 같은 면이라 한 덩어리로 읽힌다 */
@@ -108,8 +110,10 @@
   background: var(--bg-primary);
 }
 
-.row:hover .pin {
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .row:hover .pin {
+    background: var(--bg-secondary);
+  }
 }
 
 /* 고정 열은 아래 내용을 가려야 해서 불투명 — 페이지 배경 위에 같은 강조색 옅은 면을 겹친다 */
@@ -279,8 +283,10 @@
   transition: background var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
 }
 
-.railTotal:hover {
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .railTotal:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 .railTotalLabel {
@@ -349,9 +355,11 @@
   transition: background var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
 }
 
-.railItem:hover {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .railItem:hover {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+  }
 }
 
 /* 고른 줄 — 바탕 없이 이름만 강조색. 숫자·알약은 그대로(강조색이 실패 표시와 섞이지 않게) */
@@ -641,8 +649,10 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.railHealth:hover .railHealthLabel {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .railHealth:hover .railHealthLabel {
+    color: var(--text-accent);
+  }
 }
 
 .railHealthLabel {

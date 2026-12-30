@@ -567,6 +567,9 @@
   },
   "responsive-legacy-syntax": {},
   "responsive-off-scale": {},
+  "responsive-hover-unguarded": {
+    "src/components/posts/EditorMedia.module.css": 1
+  },
   "responsive-100vh": {},
   "cascade-vendor-js-import": {},
   "cascade-important": {

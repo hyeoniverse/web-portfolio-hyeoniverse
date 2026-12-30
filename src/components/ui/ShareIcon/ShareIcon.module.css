@@ -44,12 +44,14 @@
 /* ── hover — 도착 노드가 바깥으로 벌어지고 선이 또렷해진다 ("보낸다" 는 신호) ──
    버튼 전체가 hover 대상이라 :global(button):hover 로 조상을 본다.
    (아이콘만 hover 로 잡으면 버튼의 다른 곳에 마우스가 있을 때 반응이 없어 죽은 느낌이 난다) */
-:global(button):hover .icon[data-state="idle"] .nodeUp {
-  transform: translate(1.5px, -1.5px);
-}
+@media (hover: hover) {
+  :global(button):hover .icon[data-state="idle"] .nodeUp {
+    transform: translate(1.5px, -1.5px);
+  }
 
-:global(button):hover .icon[data-state="idle"] .nodeDown {
-  transform: translate(1.5px, 1.5px);
+  :global(button):hover .icon[data-state="idle"] .nodeDown {
+    transform: translate(1.5px, 1.5px);
+  }
 }
 
 :global(button):hover .icon[data-state="idle"] .link {

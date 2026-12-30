@@ -15,9 +15,11 @@
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
 
-.codeLangTrigger:hover {
-  color: var(--text-primary);
-  border-color: var(--border-color-strong);
+@media (hover: hover) {
+  .codeLangTrigger:hover {
+    color: var(--text-primary);
+    border-color: var(--border-color-strong);
+  }
 }
 
 .codeLangCaret {
@@ -60,9 +62,14 @@
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.codeMenuItem:hover,
 .codeMenuItem[data-active] {
   background: var(--bg-secondary);
+}
+
+@media (hover: hover) {
+  .codeMenuItem:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 .codeMenuTrailing {
@@ -179,8 +186,10 @@
   transition: color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
 
-.codeAzLetter:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .codeAzLetter:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* 현재 위치 indicator — circle 채움 */
@@ -395,17 +404,19 @@
 }
 
 /* hover: 바깥 아래 그림자(--btn-lift) 강하게 + 실제로 위로 들어올린다(translateY). 리더와 동일. */
-.codeBarCtrl:hover {
-  background: var(--bg-tertiary-alt);
-  color: var(--text-primary);
-  /* 다크는 퍼짐이 커서 모양이 다르다 — 두 벌을 겹치고 테마마다 한 벌을 투명하게 둔다 */
-  --btn-lift:
-    0 7px 14px -4px light-dark(oklch(0% 0 0 / 0.34), transparent),
-    0 3px 6px -2px light-dark(oklch(0% 0 0 / 0.22), transparent),
-    0 9px 18px -4px light-dark(transparent, oklch(0% 0 0 / 0.65)),
-    0 3px 7px -2px light-dark(transparent, oklch(0% 0 0 / 0.55));
-  transform: translateY(-2px);
-  z-index: 1;
+@media (hover: hover) {
+  .codeBarCtrl:hover {
+    background: var(--bg-tertiary-alt);
+    color: var(--text-primary);
+    /* 다크는 퍼짐이 커서 모양이 다르다 — 두 벌을 겹치고 테마마다 한 벌을 투명하게 둔다 */
+    --btn-lift:
+      0 7px 14px -4px light-dark(oklch(0% 0 0 / 0.34), transparent),
+      0 3px 6px -2px light-dark(oklch(0% 0 0 / 0.22), transparent),
+      0 9px 18px -4px light-dark(transparent, oklch(0% 0 0 / 0.65)),
+      0 3px 7px -2px light-dark(transparent, oklch(0% 0 0 / 0.55));
+    transform: translateY(-2px);
+    z-index: 1;
+  }
 }
 
 .codeBarCtrl[data-on] {
@@ -425,8 +436,10 @@
   font: var(--font-code-sm);
 }
 
-.codeBarLang .codeLangTrigger:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .codeBarLang .codeLangTrigger:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* 헤더 폭 — 모바일 우선. 좁은 화면에서는 정중앙 언어 피커가 우측 컨트롤과 겹치므로 기본은 피커를 flow 로 신호등 옆에,

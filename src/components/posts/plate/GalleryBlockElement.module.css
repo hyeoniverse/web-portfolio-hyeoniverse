@@ -51,9 +51,11 @@
   cursor: pointer;
 }
 
-.empty:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .empty:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 /* 썸네일 줄 — 가로로 넘기고, 누르면 편집 창이 열린다 */

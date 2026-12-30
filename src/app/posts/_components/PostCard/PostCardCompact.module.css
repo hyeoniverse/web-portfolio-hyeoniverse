@@ -17,8 +17,10 @@
   overflow: hidden;
 }
 /* hover 배경 하이라이트 — radius 는 그대로 두고(변하지 않게) 배경 tint 만. 행(리스트)이라 플랫 유지. */
-.compactCard:hover {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .compactCard:hover {
+    background: var(--bg-tertiary);
+  }
 }
 .compactLead {
   display: flex;

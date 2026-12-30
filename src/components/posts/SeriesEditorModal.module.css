@@ -43,8 +43,10 @@
   padding: 0;
 }
 
-.closeBtn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .closeBtn:hover {
+    color: var(--text-primary);
+  }
 }
 
 .body {
@@ -149,8 +151,10 @@
   color: var(--text-accent);
 }
 
-.coverRemove:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .coverRemove:hover {
+    text-decoration: underline;
+  }
 }
 
 .uploadBtn {
@@ -166,9 +170,11 @@
   align-self: flex-start;
 }
 
-.uploadBtn:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .uploadBtn:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 .uploadBtn:disabled {
@@ -202,9 +208,11 @@
   color: var(--text-tertiary);
 }
 
-.cancelBtn:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .cancelBtn:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 .saveBtn {
@@ -219,9 +227,11 @@
   color: var(--bg-primary);
 }
 
-.saveBtn:hover {
-  background: transparent;
-  color: var(--text-primary);
+@media (hover: hover) {
+  .saveBtn:hover {
+    background: transparent;
+    color: var(--text-primary);
+  }
 }
 
 .saveBtn:disabled {
@@ -258,8 +268,10 @@
   border-radius: var(--radius-control);
 }
 
-.postItem:hover {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .postItem:hover {
+    background: var(--bg-tertiary);
+  }
 }
 
 .postOrder {
@@ -282,8 +294,10 @@
   padding: 0;
 }
 
-.orderBtn:hover:not(:disabled) {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .orderBtn:hover:not(:disabled) {
+    color: var(--text-primary);
+  }
 }
 
 .orderBtn:disabled {
@@ -343,9 +357,11 @@
   border-radius: var(--radius-full);
 }
 
-.postRemoveBtn:hover {
-  background: var(--bg-accent-light);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .postRemoveBtn:hover {
+    background: var(--bg-accent-light);
+    color: var(--text-accent);
+  }
 }
 
 @media (width > 768px) {

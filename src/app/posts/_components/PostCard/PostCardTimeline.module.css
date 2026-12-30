@@ -89,8 +89,10 @@
   overflow: hidden;
   transition: color var(--duration-base) var(--ease-standard);
 }
-.timelineCard:hover .timelineTitle {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .timelineCard:hover .timelineTitle {
+    color: var(--text-accent);
+  }
 }
 
 /* 프리뷰 — 좁은 화면은 반대편 공간이 없으니 제목 아래 인라인 상시 표시.

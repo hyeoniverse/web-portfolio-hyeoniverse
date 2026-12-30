@@ -83,10 +83,12 @@
 }
 
 /* hover — difference blend: bg-primary(=backdrop) 소스 → border·텍스트가 검정으로 보임 */
-.tagRow .tagBtn.tagBtn:hover {
-  background: transparent;
-  color: var(--bg-primary);
-  border-color: var(--bg-primary);
+@media (hover: hover) {
+  .tagRow .tagBtn.tagBtn:hover {
+    background: transparent;
+    color: var(--bg-primary);
+    border-color: var(--bg-primary);
+  }
 }
 
 .tagBtn.tagBtnActive {
@@ -95,10 +97,12 @@
   color: var(--bg-inverse);
 }
 
-.tagRow .tagBtn.tagBtnActive:hover {
-  background: var(--bg-primary);
-  border-color: var(--bg-primary);
-  color: var(--bg-inverse);
+@media (hover: hover) {
+  .tagRow .tagBtn.tagBtnActive:hover {
+    background: var(--bg-primary);
+    border-color: var(--bg-primary);
+    color: var(--bg-inverse);
+  }
 }
 
 /* 태그 dropdown 상단 헤더 — 철자 필터 chip row + 전체 태그 링크 */
@@ -143,9 +147,11 @@
   transition: color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
 
-.tagAllLink:hover {
-  color: var(--text-primary);
-  transform: translateX(2px);
+@media (hover: hover) {
+  .tagAllLink:hover {
+    color: var(--text-primary);
+    transform: translateX(2px);
+  }
 }
 
 /* 모든 태그 로드 완료 메시지 — tagRow 의 마지막 줄 단독 (flex-basis 100%) */

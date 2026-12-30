@@ -163,9 +163,11 @@
   pointer-events: none;
 }
 
-.clearBtn:hover {
-  opacity: 1;
-  color: var(--text-primary);
+@media (hover: hover) {
+  .clearBtn:hover {
+    opacity: 1;
+    color: var(--text-primary);
+  }
 }
 
 .editableWrapWithBadge {
@@ -262,8 +264,10 @@
   transition: opacity var(--duration-base) var(--ease-standard);
 }
 
-.resizeOverlay:hover::after {
-  opacity: 1;
+@media (hover: hover) {
+  .resizeOverlay:hover::after {
+    opacity: 1;
+  }
 }
 
 /* placeholder — contenteditable 은 native placeholder 없음 → empty 일 때 ::before 로 표시 */

@@ -24,8 +24,10 @@
     background-size var(--duration-base) var(--ease-standard);
 }
 
-.seriesList .seriesCardHead:hover {
-  border-color: var(--border-color-light);
+@media (hover: hover) {
+  .seriesList .seriesCardHead:hover {
+    border-color: var(--border-color-light);
+  }
 }
 
 .seriesCard {
@@ -84,8 +86,10 @@
   min-height: 56px;
 }
 
-.seriesCardHandle:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .seriesCardHandle:hover {
+    color: var(--text-primary);
+  }
 }
 
 @media (width > 768px) {
@@ -142,8 +146,10 @@
     border-color var(--duration-fast) var(--ease-standard);
 }
 
-.seriesCardHeadCover:hover {
-  background-size: 108%;
+@media (hover: hover) {
+  .seriesCardHeadCover:hover {
+    background-size: 108%;
+  }
 }
 
 .seriesCardHeadCover .seriesCardInfo,

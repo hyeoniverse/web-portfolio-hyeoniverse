@@ -14,8 +14,10 @@
   touch-action: none;
 }
 
-.handle:hover {
-  color: var(--text-secondary);
+@media (hover: hover) {
+  .handle:hover {
+    color: var(--text-secondary);
+  }
 }
 
 .handle:active {

@@ -18,9 +18,14 @@
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.tile:hover,
 .tile:focus-within {
   background: var(--bg-secondary);
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 .img {

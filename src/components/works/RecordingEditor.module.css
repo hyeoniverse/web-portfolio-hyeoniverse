@@ -54,8 +54,10 @@
   border-left: none;
 }
 
-.clip:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .clip:hover {
+    color: var(--text-primary);
+  }
 }
 
 .clip[data-on] {

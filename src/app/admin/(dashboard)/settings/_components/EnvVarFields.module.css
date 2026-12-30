@@ -90,9 +90,11 @@
     background var(--duration-base) var(--ease-standard);
 }
 
-.envRowSaveBtn:hover {
-  border-color: var(--bg-success-solid);
-  background: color-mix(in oklch, var(--bg-success-solid) 12%, transparent);
+@media (hover: hover) {
+  .envRowSaveBtn:hover {
+    border-color: var(--bg-success-solid);
+    background: color-mix(in oklch, var(--bg-success-solid) 12%, transparent);
+  }
 }
 
 .envRowSaveBtn:disabled {
@@ -188,8 +190,10 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.envMetaIcon:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .envMetaIcon:hover {
+    color: var(--text-primary);
+  }
 }
 
 .envMetaWarn {
@@ -292,23 +296,27 @@
   flex-shrink: 0;
 }
 
-.envRevealBtn:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
-}
+@media (hover: hover) {
+  .envRevealBtn:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 
-.envDeleteBtn:hover {
-  border-color: var(--text-accent);
-  color: var(--text-accent);
+  .envDeleteBtn:hover {
+    border-color: var(--text-accent);
+    color: var(--text-accent);
+  }
 }
 
 .envDeleteBtnDisabled {
   opacity: 0.35;
 }
 
-.envDeleteBtnDisabled:hover {
-  border-color: var(--border-color-light);
-  color: var(--text-tertiary);
+@media (hover: hover) {
+  .envDeleteBtnDisabled:hover {
+    border-color: var(--border-color-light);
+    color: var(--text-tertiary);
+  }
 }
 
 .envHintMobile {

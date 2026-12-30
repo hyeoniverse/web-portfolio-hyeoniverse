@@ -18,8 +18,13 @@
     transition: background var(--duration-fast) var(--ease-standard);
   }
 
-  .handle:hover .grip,
   .handle:focus-visible .grip {
     background: var(--text-primary);
+  }
+
+  @media (hover: hover) {
+    .handle:hover .grip {
+      background: var(--text-primary);
+    }
   }
 }

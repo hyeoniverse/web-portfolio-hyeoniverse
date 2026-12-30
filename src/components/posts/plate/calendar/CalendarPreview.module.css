@@ -48,7 +48,9 @@
   cursor: pointer;
 }
 
-.peekClose:hover { color: var(--text-primary); background: var(--bg-secondary); }
+@media (hover: hover) {
+  .peekClose:hover { color: var(--text-primary); background: var(--bg-secondary); }
+}
 
 .peekBody { flex: 1; min-height: 0; overflow-y: auto; }
 
@@ -196,7 +198,9 @@
   transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
 }
 
-.previewThumb:hover { transform: scale(1.05); box-shadow: var(--shadow-floating); }
+@media (hover: hover) {
+  .previewThumb:hover { transform: scale(1.05); box-shadow: var(--shadow-floating); }
+}
 
 .previewZoom {
   position: fixed;

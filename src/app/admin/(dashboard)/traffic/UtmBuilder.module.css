@@ -142,9 +142,11 @@
     color var(--duration-base) var(--ease-standard);
 }
 
-.helpBtn:hover {
-  opacity: 1;
-  color: var(--text-primary);
+@media (hover: hover) {
+  .helpBtn:hover {
+    opacity: 1;
+    color: var(--text-primary);
+  }
 }
 
 .helpPopover {

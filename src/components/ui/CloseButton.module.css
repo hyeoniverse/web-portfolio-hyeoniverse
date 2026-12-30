@@ -17,9 +17,11 @@
     background-color var(--duration-fast) var(--ease-standard);
 }
 
-.btn:hover {
-  color: var(--text-primary);
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .btn:hover {
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+  }
 }
 
 .xs {

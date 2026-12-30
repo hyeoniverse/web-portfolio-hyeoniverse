@@ -1,9 +1,14 @@
 /* TrafficChannels 전용 스타일 — 유입 채널 행 + 호스트 드릴다운(#1161) */
 
 /* 드릴 가능한 채널 행 — 기기 분석과 같은 규칙: 풀블리드 하이라이트, radius 없음 */
-.channelItem[data-drillable]:hover,
 .channelItemActive {
   background: var(--bg-secondary);
+}
+
+@media (hover: hover) {
+  .channelItem[data-drillable]:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 /* 행 내용 — referrerRow 와 같은 3열 정렬(첫 칸 고정 폭으로 바 정렬 유지). 버튼이 li 폭을 꽉 채운다 */

@@ -49,8 +49,10 @@
 .diagramCanvas :global(.react-flow__controls-button:last-child) {
   border-bottom: none;
 }
-.diagramCanvas :global(.react-flow__controls-button:hover) {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .diagramCanvas :global(.react-flow__controls-button:hover) {
+    background: var(--bg-tertiary);
+  }
 }
 .diagramCanvas :global(.react-flow__controls-button svg) {
   fill: var(--text-secondary);
@@ -92,9 +94,11 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard);
 }
-.diagramShapeBtn:hover {
-  color: var(--text-primary);
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .diagramShapeBtn:hover {
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+  }
 }
 .diagramShapeBtn[data-on] {
   color: var(--text-inverse);
@@ -123,8 +127,10 @@
   padding: 0;
   transition: transform var(--duration-instant) var(--ease-standard);
 }
-.diagramColorBtn:hover {
-  transform: scale(1.15);
+@media (hover: hover) {
+  .diagramColorBtn:hover {
+    transform: scale(1.15);
+  }
 }
 .diagramColorBtn[data-none] {
   background:
@@ -345,9 +351,11 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
-.diagramFormAdd:hover {
-  color: var(--text-primary);
-  border-color: var(--border-color-strong);
+@media (hover: hover) {
+  .diagramFormAdd:hover {
+    color: var(--text-primary);
+    border-color: var(--border-color-strong);
+  }
 }
 .diagramFormRow {
   display: flex;
@@ -397,9 +405,11 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard);
 }
-.diagramFormDel:hover {
-  color: var(--text-accent);
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .diagramFormDel:hover {
+    color: var(--text-accent);
+    background: var(--bg-tertiary);
+  }
 }
 .diagramFormEmpty {
   padding: var(--spacing-20);
@@ -436,9 +446,14 @@
   stroke-width: 2;
 }
 .diagramCanvas :global(.react-flow__edge.selected .react-flow__edge-path),
-.diagramCanvas :global(.react-flow__edge:focus .react-flow__edge-path),
-.diagramCanvas :global(.react-flow__edge:hover .react-flow__edge-path) {
+.diagramCanvas :global(.react-flow__edge:focus .react-flow__edge-path) {
   stroke: var(--text-accent);
+}
+
+@media (hover: hover) {
+  .diagramCanvas :global(.react-flow__edge:hover .react-flow__edge-path) {
+    stroke: var(--text-accent);
+  }
 }
 .diagramCanvas :global(.react-flow__arrowhead) {
   fill: var(--text-secondary);

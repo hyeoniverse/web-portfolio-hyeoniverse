@@ -61,9 +61,11 @@
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
-.rnChip:hover {
-  color: var(--text-primary);
-  background: var(--bg-tertiary-alt);
+@media (hover: hover) {
+  .rnChip:hover {
+    color: var(--text-primary);
+    background: var(--bg-tertiary-alt);
+  }
 }
 .rnChip[data-on] {
   color: var(--text-primary);
@@ -220,9 +222,11 @@
   cursor: pointer;
   transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
 }
-.pgPickerBtn:hover {
-  border-color: var(--text-accent);
-  box-shadow: var(--shadow-raised);
+@media (hover: hover) {
+  .pgPickerBtn:hover {
+    border-color: var(--text-accent);
+    box-shadow: var(--shadow-raised);
+  }
 }
 .pgPickerLabel {
   color: var(--text-primary);
@@ -272,8 +276,10 @@
   background: var(--border-color-default);
   transition: background var(--duration-fast) var(--ease-standard);
 }
-.pgResize:hover::before {
-  background: var(--text-accent);
+@media (hover: hover) {
+  .pgResize:hover::before {
+    background: var(--text-accent);
+  }
 }
 .pgLoading {
   display: flex;
@@ -402,8 +408,10 @@
   background: var(--bg-primary);
   border-bottom: var(--border-width-2) solid var(--text-accent);
 }
-.spTab:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .spTab:hover {
+    color: var(--text-primary);
+  }
 }
 /* 드래그 중인 탭 고스트 */
 .spTab[data-dragging] {
@@ -440,9 +448,11 @@
 .spTab[data-active] .spTabClose {
   opacity: 1;
 }
-.spTabClose:hover {
-  color: var(--text-primary);
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .spTabClose:hover {
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+  }
 }
 /* 파일 트리 */
 .spTree {
@@ -467,9 +477,11 @@
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
-.spTreeRow:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .spTreeRow:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
 }
 .spTreeRow[data-active] {
   background: var(--bg-accent-subtle);
@@ -509,9 +521,11 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard);
 }
-.spTreeAction:hover {
-  color: var(--text-primary);
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .spTreeAction:hover {
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+  }
 }
 /* 콘솔(디버그) 패널 — 코드뷰 아래, 높이 인라인 지정 */
 .spConsole {
@@ -591,9 +605,11 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard);
 }
-.spIconBtn:hover {
-  color: var(--text-primary);
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .spIconBtn:hover {
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+  }
 }
 .spIconBtn[data-on] {
   color: var(--text-accent);
@@ -616,9 +632,11 @@
   background: var(--border-color-light);
   transition: background var(--duration-fast) var(--ease-standard), width var(--duration-fast) var(--ease-standard);
 }
-.spSplit:hover::before {
-  width: 2px;
-  background: var(--text-accent);
+@media (hover: hover) {
+  .spSplit:hover::before {
+    width: 2px;
+    background: var(--text-accent);
+  }
 }
 /* 콘솔 높이 조절(가로) 핸들 */
 .spSplitV {
@@ -637,9 +655,11 @@
   background: var(--border-color-light);
   transition: background var(--duration-fast) var(--ease-standard), height var(--duration-fast) var(--ease-standard);
 }
-.spSplitV:hover::before {
-  height: 2px;
-  background: var(--text-accent);
+@media (hover: hover) {
+  .spSplitV:hover::before {
+    height: 2px;
+    background: var(--text-accent);
+  }
 }
 .spPreviewCol {
   position: relative;

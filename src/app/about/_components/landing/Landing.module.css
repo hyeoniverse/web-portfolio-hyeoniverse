@@ -196,8 +196,10 @@
     translate var(--duration-slow) var(--ease-enter);
 }
 
-.faqQ:hover {
-  color: var(--text-secondary);
+@media (hover: hover) {
+  .faqQ:hover {
+    color: var(--text-secondary);
+  }
 }
 
 .faqList li[data-on] .faqQ {

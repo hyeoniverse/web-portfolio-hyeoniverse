@@ -114,15 +114,17 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.page .backBtn:hover {
-  background-color: var(--bg-black);
-  mix-blend-mode: difference;
-  color: var(--text-white);
-  border-color: var(--text-white);
-}
+@media (hover: hover) {
+  .page .backBtn:hover {
+    background-color: var(--bg-black);
+    mix-blend-mode: difference;
+    color: var(--text-white);
+    border-color: var(--text-white);
+  }
 
-.page .backBtn:hover svg {
-  transform: translateX(-3px);
+  .page .backBtn:hover svg {
+    transform: translateX(-3px);
+  }
 }
 
 /* ── Header — full width ── */
@@ -197,8 +199,10 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.likeWrapper button:hover:not(:disabled) svg {
-  transform: scale(1.1);
+@media (hover: hover) {
+  .likeWrapper button:hover:not(:disabled) svg {
+    transform: scale(1.1);
+  }
 }
 
 .likeWrapper button:active:not(:disabled) svg {
@@ -256,10 +260,12 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.footerNav .footerLink:hover {
-  color: var(--text-accent);
-}
+@media (hover: hover) {
+  .footerNav .footerLink:hover {
+    color: var(--text-accent);
+  }
 
-.footerNav .footerLink:hover .footerArrow {
-  transform: translateX(-4px);
+  .footerNav .footerLink:hover .footerArrow {
+    transform: translateX(-4px);
+  }
 }

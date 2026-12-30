@@ -52,7 +52,9 @@
   transition: width var(--duration-base) var(--ease-standard), border-radius var(--duration-base) var(--ease-standard), border-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
 }
 .collapsible.capsuleSm { width: var(--control-height-sm); }
-.collapsible:hover { color: var(--text-primary); border-color: var(--text-primary); }
+@media (hover: hover) {
+  .collapsible:hover { color: var(--text-primary); border-color: var(--text-primary); }
+}
 .collapsibleOpen { cursor: text; color: var(--text-primary); }
 /* 접힘 상태 — 아이콘 정중앙, 나머지(select/input/clear) 숨김 */
 .collapsible:not(.collapsibleOpen) .icon {
@@ -147,9 +149,11 @@
     color var(--duration-base) var(--ease-standard);
 }
 
-.clearBtn:hover {
-  opacity: 1;
-  color: var(--text-primary);
+@media (hover: hover) {
+  .clearBtn:hover {
+    opacity: 1;
+    color: var(--text-primary);
+  }
 }
 
 /* search 비어있을 때 — layout 자리 유지하면서 안 보이게 */
@@ -219,8 +223,10 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.historyClearAll:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .historyClearAll:hover {
+    color: var(--text-primary);
+  }
 }
 
 .historyList {
@@ -245,8 +251,10 @@
   transition: background var(--duration-base) var(--ease-standard);
 }
 
-.historyItem:hover {
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .historyItem:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 .historyText {
@@ -279,8 +287,10 @@
   opacity: 0.7;
 }
 
-.historyRemoveWrap:hover {
-  opacity: 1;
+@media (hover: hover) {
+  .historyRemoveWrap:hover {
+    opacity: 1;
+  }
 }
 
 .historyRemove {
@@ -308,9 +318,11 @@
     color var(--duration-base) var(--ease-standard);
 }
 
-.helpBtn:hover {
-  opacity: 1;
-  color: var(--text-primary);
+@media (hover: hover) {
+  .helpBtn:hover {
+    opacity: 1;
+    color: var(--text-primary);
+  }
 }
 
 /* standalone help 버튼 — Button shape="circle" size="sm" + border light override + 좌측 간격 */
@@ -446,8 +458,10 @@
     color var(--duration-base) var(--ease-standard);
 }
 
-.helpModeBtn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .helpModeBtn:hover {
+    color: var(--text-primary);
+  }
 }
 
 .helpModeBtnActive,

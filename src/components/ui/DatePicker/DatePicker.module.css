@@ -155,8 +155,10 @@
   cursor: text;
   font-variant-numeric: tabular-nums;
 }
-.pickerText:hover {
-  background: var(--bg-tertiary-alt);
+@media (hover: hover) {
+  .pickerText:hover {
+    background: var(--bg-tertiary-alt);
+  }
 }
 
 /* 날짜 · 시간 트리거(DateTimePicker) — 두 칸을 한 줄에: 날짜는 남은 폭, 시간은 제 폭 */
@@ -190,9 +192,14 @@
   transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
-.dtTrigger:hover:not(:disabled),
 .dtTrigger[aria-expanded="true"] {
   border-color: var(--text-primary);
+}
+
+@media (hover: hover) {
+  .dtTrigger:hover:not(:disabled) {
+    border-color: var(--text-primary);
+  }
 }
 
 .dtTrigger:disabled {
@@ -350,8 +357,10 @@
   border-color: var(--text-primary);
 }
 
-.dropdownTrigger:hover {
-  border-color: var(--text-primary);
+@media (hover: hover) {
+  .dropdownTrigger:hover {
+    border-color: var(--text-primary);
+  }
 }
 
 .dropdownTrigger:disabled {
@@ -398,9 +407,11 @@
   white-space: nowrap;
 }
 
-.dropdownItem:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .dropdownItem:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
 }
 
 /* ── End row (inline: date + ongoing checkbox) ── */
@@ -444,9 +455,11 @@
   color: var(--text-tertiary);
 }
 
-.pickerBtn:hover {
-  color: var(--text-primary);
-  border-color: var(--text-primary);
+@media (hover: hover) {
+  .pickerBtn:hover {
+    color: var(--text-primary);
+    border-color: var(--text-primary);
+  }
 }
 
 .pickerBtn:disabled {
@@ -620,8 +633,10 @@
   opacity: 0.22;
 }
 
-.spinnerItem:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .spinnerItem:hover {
+    color: var(--text-primary);
+  }
 }
 
 .spinnerItemActive {
@@ -780,9 +795,11 @@
   cursor: pointer;
 }
 
-.calNav button:hover {
-  color: var(--text-primary);
-  border-color: var(--text-primary);
+@media (hover: hover) {
+  .calNav button:hover {
+    color: var(--text-primary);
+    border-color: var(--text-primary);
+  }
 }
 
 .calNav span {
@@ -803,8 +820,10 @@
   color: var(--text-primary);
 }
 
-.calNav .calNavLabel.calNavLabel:hover {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .calNav .calNavLabel.calNavLabel:hover {
+    background: var(--bg-tertiary);
+  }
 }
 
 /* 올해 — 연도 격자에서 지금 해를 옅게 표시 */
@@ -831,8 +850,10 @@
   cursor: pointer;
 }
 
-.calTodayBtn:hover {
-  background: var(--bg-accent-light);
+@media (hover: hover) {
+  .calTodayBtn:hover {
+    background: var(--bg-accent-light);
+  }
 }
 
 .calTodayBtn:disabled {
@@ -865,11 +886,13 @@
   text-align: center;
 }
 
-.calCell:hover {
-  background: transparent;
-  outline: var(--border-width-1) solid var(--text-tertiary);
-  outline-offset: calc(-1 * var(--border-width-1));
-  color: var(--text-primary);
+@media (hover: hover) {
+  .calCell:hover {
+    background: transparent;
+    outline: var(--border-width-1) solid var(--text-tertiary);
+    outline-offset: calc(-1 * var(--border-width-1));
+    color: var(--text-primary);
+  }
 }
 
 .calCellActive {
@@ -877,10 +900,12 @@
   color: var(--bg-primary);
 }
 
-.calCellActive:hover {
-  background: var(--text-primary);
-  color: var(--bg-primary);
-  box-shadow: none;
+@media (hover: hover) {
+  .calCellActive:hover {
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    box-shadow: none;
+  }
 }
 
 /* Day calendar (7-col) */
@@ -916,11 +941,13 @@
   color: var(--bg-primary);
 }
 
-.calDayCell:hover {
-  background: transparent;
-  outline: var(--border-width-1) solid var(--text-tertiary);
-  outline-offset: calc(-1 * var(--border-width-1));
-  color: var(--text-primary);
+@media (hover: hover) {
+  .calDayCell:hover {
+    background: transparent;
+    outline: var(--border-width-1) solid var(--text-tertiary);
+    outline-offset: calc(-1 * var(--border-width-1));
+    color: var(--text-primary);
+  }
 }
 
 .calDayCell.calCellDisabled,
@@ -932,10 +959,12 @@
   opacity: 0.4;
 }
 
-.calDayCell.calCellActive:hover {
-  background: var(--text-primary);
-  color: var(--bg-primary);
-  box-shadow: none;
+@media (hover: hover) {
+  .calDayCell.calCellActive:hover {
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    box-shadow: none;
+  }
 }
 
 /* 표시가 있는 칸(marks — 글 쓴 날 · 달 · 해) — 강조색 옅은 면 + 강조색 글자 */

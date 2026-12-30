@@ -138,24 +138,28 @@
   transition: color var(--duration-fast) var(--ease-standard), translate var(--duration-fast) var(--ease-standard);
 }
 
-.codePageBtn:hover:not(:disabled) {
-  color: var(--text-accent);
-}
+@media (hover: hover) {
+  .codePageBtn:hover:not(:disabled) {
+    color: var(--text-accent);
+  }
 
-.codePageBtn:first-child:hover:not(:disabled) {
-  translate: 0 -2px;
-}
+  .codePageBtn:first-child:hover:not(:disabled) {
+    translate: 0 -2px;
+  }
 
-.codePageBtn:last-child:hover:not(:disabled) {
-  translate: 0 2px;
+  .codePageBtn:last-child:hover:not(:disabled) {
+    translate: 0 2px;
+  }
 }
 
 .codePageBtn:disabled {
   opacity: var(--opacity-disabled);
 }
 
-.codePageBtn:disabled:hover {
-  color: inherit;
+@media (hover: hover) {
+  .codePageBtn:disabled:hover {
+    color: inherit;
+  }
 }
 
 /* Shared classes used by both desktop IDE and mobile accordion */
@@ -521,8 +525,10 @@
     transition: color var(--duration-base) var(--ease-standard), padding var(--duration-base) var(--ease-standard);
   }
 
-  .codeIndexItem:hover {
-    color: var(--text-primary);
+  @media (hover: hover) {
+    .codeIndexItem:hover {
+      color: var(--text-primary);
+    }
   }
 
   .codeIndexItemActive,

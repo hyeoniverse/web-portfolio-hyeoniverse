@@ -87,8 +87,10 @@
   flex-shrink: 0;
 }
 
-.grip:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .grip:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* chip 자체 스타일(.tag / .tagActive / hover line-through) 은 공통 Chip 컴포넌트가 담당 — 본 파일에서 제거. */
@@ -225,8 +227,10 @@
   flex-shrink: 0;
 }
 
-.pairGrip:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .pairGrip:hover {
+    color: var(--text-primary);
+  }
 }
 
 .itemRowDragging {
@@ -287,9 +291,11 @@
   box-sizing: border-box;
 }
 
-.itemAddBtn:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .itemAddBtn:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 /* readonly 표시 — ul. header 의 .tag 시작점과 정확히 정렬 (padding-left 는 caller 가 inline style 로 지정). */
@@ -392,9 +398,11 @@
   box-sizing: border-box;
 }
 
-.standaloneAddBtn:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .standaloneAddBtn:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 /* 자식 버튼 — 개별 border 제거, 인접 셀 사이만 left border.
@@ -422,8 +430,10 @@
   box-sizing: border-box;
 }
 
-.capsuleAddBtn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .capsuleAddBtn:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* 공통 input 라인 (capsule + border-light, height 28) — KO/EN 배지 + bare input */

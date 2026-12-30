@@ -43,9 +43,11 @@
     border-color var(--duration-base) var(--ease-standard);
 }
 
-.btn:hover {
-  background-color: var(--bg-inverse);
-  color: var(--text-inverse);
-  border-color: var(--bg-inverse);
+@media (hover: hover) {
+  .btn:hover {
+    background-color: var(--bg-inverse);
+    color: var(--text-inverse);
+    border-color: var(--bg-inverse);
+  }
 }
 }
