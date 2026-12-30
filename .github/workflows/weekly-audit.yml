@@ -59,28 +59,25 @@ jobs:
             const body = fs.readFileSync('report.md', 'utf8');
             const title = `Weekly Audit — ${new Date().toISOString().slice(0, 10)}`;
 
-            // 같은 주의 issue 가 이미 있으면 update, 없으면 create
-            const { data: existing } = await github.rest.issues.listForRepo({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              labels: 'audit',
-              per_page: 5,
-            });
-            const sameWeek = existing.find(i => i.title === title);
-            if (sameWeek) {
-              await github.rest.issues.update({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: sameWeek.number,
-                body,
-              });
+            const repo = { owner: context.repo.owner, repo: context.repo.repo };
+
+            // 사람이 audit 라벨을 붙인 issue 는 건드리지 않게, 이 워크플로가 만든 것만 본다
+            const open = (await github.paginate(github.rest.issues.listForRepo, {
+              ...repo, state: 'open', labels: 'audit', per_page: 100,
+            })).filter(i => !i.pull_request && i.user?.login === 'github-actions[bot]' && i.title.startsWith('Weekly Audit — '));
+
+            // 같은 날의 issue 가 이미 있으면 update, 없으면 create
+            const today = open.find(i => i.title === title);
+            let current = today?.number;
+            if (current) {
+              await github.rest.issues.update({ ...repo, issue_number: current, body });
             } else {
-              await github.rest.issues.create({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                title,
-                body,
-                labels: ['audit'],
-              });
+              const { data } = await github.rest.issues.create({ ...repo, title, body, labels: ['audit'] });
+              current = data.number;
+            }
+
+            // 보고서는 매번 전체를 다시 적으므로 지난 것은 닫고 최신 하나만 열어 둔다
+            for (const old of open.filter(i => i.number !== current)) {
+              await github.rest.issues.createComment({ ...repo, issue_number: old.number, body: `#${current} 로 대체합니다. 남아 있는 항목은 최신 보고서에 다시 나옵니다.` });
+              await github.rest.issues.update({ ...repo, issue_number: old.number, state: 'closed', state_reason: 'not_planned' });
             }
