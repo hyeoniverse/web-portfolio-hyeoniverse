@@ -697,10 +697,11 @@
     display: flex;
   }
 
+  /* 줄 높이는 썸네일이 정한다 — 세로 여백을 두면 썸네일이 선에서 떨어진다 */
   .row {
     display: flex;
-    gap: var(--spacing-12);
-    padding: var(--spacing-12) 0;
+    gap: var(--spacing-8);
+    padding: 0;
   }
 
   /* 머리줄은 전체 선택과 "제목"만 남긴다 */
@@ -723,11 +724,12 @@
     content: none;
   }
 
-  /* 넓은 표처럼 썸네일은 줄의 위아래 선까지 채우고, 여백은 글자에만 둔다 */
+  /* 넓은 표처럼 64px 정사각형으로 줄의 위아래 선에 붙인다. 제목이 두 줄이면 비율이 깨져 한 줄로 자른다(⋯ 메뉴에 전체 제목) */
   .row .colThumbWrap {
     flex: none;
-    width: var(--size-56);
-    margin-block: calc(-1 * var(--spacing-12));
+    width: var(--size-64);
+    height: var(--size-64);
+    margin: 0;
   }
 
   .row .colMain {
@@ -737,16 +739,14 @@
     align-items: center;
     gap: var(--spacing-4) var(--spacing-8);
     min-width: 0;
+    /* 제목과 정보 한 줄까지만 — 자리가 모자라 다음 줄로 밀린 조회수는 가린다 */
+    max-height: var(--size-48);
+    overflow: hidden;
   }
 
   .row .colTitle {
     order: -2;
     flex: 0 0 100%;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    white-space: normal;
-    overflow-wrap: anywhere;
   }
 
   .colMain [data-label]::before {
@@ -786,7 +786,7 @@
   }
 }
 
-/* 더 좁은 폰(화면 약 380px 아래)은 상태 · 날짜만 — 조회수까지 두면 정보 줄이 두 줄로 꺾인다 */
+/* 더 좁은 폰(화면 약 380px 아래)은 상태 · 날짜만 — 글마다 조회수가 보였다 안 보였다 하지 않게 함께 뺀다 */
 @container admin-table (width < 350px) {
   .colMain [data-label] {
     display: none;
