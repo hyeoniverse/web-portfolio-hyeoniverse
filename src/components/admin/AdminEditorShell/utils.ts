@@ -35,7 +35,7 @@ export function isImageUrl(s: string): boolean {
   if (/\.(jpe?g|png|gif|webp|avif|svg)(\?|#|$)/i.test(t)) return true;
   // 2. 이미지 전용 호스트/서브도메인 (images.*, *.unsplash.com)
   if (/^https?:\/\/images?\./i.test(t)) return true;
-  if (/unsplash\.com/i.test(t)) return true;
+  if (/^https?:\/\/([\w-]+\.)*unsplash\.com\//i.test(t)) return true;
   // 3. CDN image transform 쿼리 (w=, h=, fit=, format=)
   if (/[?&](w|h|fit|format|q)=/i.test(t)) return true;
   return false;

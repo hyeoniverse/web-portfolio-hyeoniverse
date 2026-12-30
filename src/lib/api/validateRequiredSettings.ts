@@ -5,6 +5,8 @@
  * checkAboutErd 와 같은 방식으로 여기서 한 번 더 막는다.
  * DB CHECK(2026_08_02_settings_required.sql) 까지 합쳐 UI·API·DB 3중 검증 (저장소 관례). */
 
+import { validateEmail } from "@/utils/commentValidation";
+
 // config 는 { delta, savedDefaults } wrapper 구조 — 실제 값은 delta 안에 있음.
 // 읽기 경로(src/lib/getSiteConfig.ts)가 `config.delta ?? config` 로 푸는 것과 같게 맞춘다.
 function unwrapDelta(cfg: unknown): Record<string, unknown> {
@@ -53,8 +55,6 @@ const GISCUS_REQUIRED: Array<{ path: string; label: string }> = [
   { path: "comments.giscus.categoryId", label: "giscus categoryId" },
 ];
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 /**
  * 사이트 설정 필수값 검사 — 통과면 null, 위반이면 사유 문자열 반환.
  *
@@ -72,7 +72,7 @@ export function checkRequiredSettings(cfg: unknown): string | null {
   }
 
   const email = pick(delta, "contact.email");
-  if (typeof email === "string" && email.trim() && !EMAIL_RE.test(email.trim())) {
+  if (typeof email === "string" && !validateEmail(email.trim()).valid) {
     return "이메일 형식이 올바르지 않습니다.";
   }
 

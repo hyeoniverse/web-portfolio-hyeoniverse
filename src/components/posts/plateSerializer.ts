@@ -8,6 +8,7 @@ import { blogHref } from "@/lib/siteHosts";
 import { formatDateValue } from "./plate/dateUtils";
 import { officeViewerUrl } from "@/lib/officeViewer";
 import { ALIGN_TO_JUSTIFY } from "./plate/constants";
+import { parseEmbed, toWebUrl } from "./plate/elements/parseEmbed";
 
 let _wrapLabel = "↩ Wrap";
 let _scrollLabel = "↔ Scroll";
@@ -561,21 +562,27 @@ function serializeNode(node: SlateNode): string {
         const vJustify = vidAlign === "left" ? "flex-start" : vidAlign === "right" ? "flex-end" : "center";
         return `<figure style="display:flex;flex-direction:column;align-items:${vJustify};margin:16px 0"><video src="${vsrc}" ${vAttrs} style="${vidStyle}"></video>${capHtml}</figure>`;
       }
-      let embedSrc = rawUrl;
-      const ytMatch = rawUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]+)/);
-      if (ytMatch) {
-        embedSrc = `https://www.youtube.com/embed/${ytMatch[1]}`;
+      /* http(s) 가 아닌 주소(javascript: 등)는 iframe 에 넣지 않고 글자로 남긴다 */
+      const isSitePath = rawUrl === "" || rawUrl.startsWith("/");
+      const webUrl = isSitePath ? null : toWebUrl(rawUrl);
+      if (!isSitePath && !webUrl) return `<p>${esc(rawUrl)}</p>`;
+      let embedSrc = webUrl?.href ?? rawUrl;
+      /* 에디터 미리보기와 같은 규칙으로 ID 를 뽑는다. /embed/ 주소는 뒤에 붙은 옵션까지 그대로 둔다 */
+      const embed = webUrl && parseEmbed(rawUrl);
+      const playerSrc = embed?.type === "iframe" ? embed.src : "";
+      const ytId = playerSrc.match(/^https:\/\/www\.youtube\.com\/embed\/([\w-]+)$/)?.[1];
+      if (ytId && !webUrl?.pathname.startsWith("/embed/")) {
+        embedSrc = playerSrc;
         const params = new URLSearchParams();
         if (el.ytStart && (el.ytStart as number) > 0) params.set("start", String(el.ytStart));
         if (el.ytAutoplay) params.set("autoplay", "1");
-        if (el.ytLoop) { params.set("loop", "1"); params.set("playlist", ytMatch[1]); }
+        if (el.ytLoop) { params.set("loop", "1"); params.set("playlist", ytId); }
         if (el.ytMute) params.set("mute", "1");
         if (el.ytControls === false) params.set("controls", "0");
         const qs = params.toString();
         if (qs) embedSrc += `?${qs}`;
-      } else {
-        const vimeoMatch = rawUrl.match(/vimeo\.com\/(\d+)/);
-        if (vimeoMatch) embedSrc = `https://player.vimeo.com/video/${vimeoMatch[1]}`;
+      } else if (playerSrc.startsWith("https://player.vimeo.com/") && webUrl?.hostname !== "player.vimeo.com") {
+        embedSrc = playerSrc;
       }
       const w = el.width ? `${el.width}px` : "100%";
       const align = (el.align as string) || "center";
@@ -587,6 +594,8 @@ function serializeNode(node: SlateNode): string {
     case "file_embed": {
       const fileUrl = esc(String(el.url ?? ""));
       const fName = esc(String(el.fileName ?? ""));
+      /* 미리보기 iframe 과 내려받기 링크에 들어가는 주소라 스크립트 주소면 이름만 남긴다. 브라우저처럼 공백 · 제어문자는 빼고 본다 */
+      if (/^(javascript|vbscript):/i.test(String(el.url ?? "").replace(/[\x00-\x20]/g, ""))) return `<p>${fName || fileUrl}</p>`;
       const fSize = el.fileSize as number | undefined;
       const isAudio = /\.(mp3|wav|ogg|m4a|flac|aac|wma)(\?|$)/i.test(fileUrl);
       const isPdf = /\.pdf(\?|$)/i.test(fileUrl);

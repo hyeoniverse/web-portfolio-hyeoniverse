@@ -380,13 +380,13 @@ export async function translateWithFallback(
       const failedSet = new Set(failed);
       remaining = remaining.filter((it) => failedSet.has(it.id));
       if (failed.length > 0) {
-        console.warn(logPrefix, provider, `partial: ${results.size}/${results.size + failed.length} succeeded, ${failed.length} retrying`);
+        console.warn("%s %s partial: %d/%d succeeded, %d retrying", logPrefix, provider, results.size, results.size + failed.length, failed.length);
       }
     } catch (e) {
       const err = toProviderError(id, e);
       lastError = err.message;
       failures.push(await recordFailure(err));
-      console.error(logPrefix, provider, err.kind, lastError);
+      console.error("%s %s %s %s", logPrefix, provider, err.kind, lastError);
     }
   }
 

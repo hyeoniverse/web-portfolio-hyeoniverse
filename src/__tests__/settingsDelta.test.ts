@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { filterOrphanedKeys, buildDeltaPayload, computeDelta } from "@/lib/settingsDelta";
+import { filterOrphanedKeys, buildDeltaPayload, computeDelta, deepMerge } from "@/lib/settingsDelta";
 
 /**
  * `filterOrphanedKeys` 는 "기본값에 있는 키만 남긴다" 로 동작한다. 그래서 키를 사용자가
@@ -56,5 +56,13 @@ describe("buildDeltaPayload", () => {
 
   it("computeDelta 는 기본값과 같은 키를 빼고 다른 키만 남긴다", () => {
     expect(computeDelta({ about: { a: 1, b: 5 } }, defaults)).toEqual({ about: { b: 5 } });
+  });
+});
+
+describe("deepMerge", () => {
+  it("저장된 값의 __proto__ 키로 객체의 원형을 바꾸지 않는다", () => {
+    const merged = deepMerge({ a: 1 } as Record<string, unknown>, JSON.parse('{"a":2,"__proto__":{"hacked":true}}'));
+    expect(merged).toEqual({ a: 2 });
+    expect(merged.hacked).toBeUndefined();
   });
 });

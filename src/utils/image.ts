@@ -7,17 +7,10 @@ export function getLqipUrl(src: string): string | null {
   if (!src) return null;
 
   // Unsplash
-  if (src.includes("images.unsplash.com")) {
-    try {
-      const url = new URL(src);
-      url.searchParams.set("w", "20");
-      url.searchParams.set("q", "1");
-      url.searchParams.delete("h");
-      return url.toString();
-    } catch {
-      return null;
-    }
-  }
-
-  return null;
+  if (!/^https?:\/\/images\.unsplash\.com\//i.test(src)) return null;
+  const url = new URL(src);
+  url.searchParams.set("w", "20");
+  url.searchParams.set("q", "1");
+  url.searchParams.delete("h");
+  return url.toString();
 }

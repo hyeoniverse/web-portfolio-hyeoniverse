@@ -1,3 +1,5 @@
+import { stripTags } from "@/utils/stripTags";
+
 /** iframe src에서 YouTube/Vimeo watch URL → embed URL로 변환 */
 export function fixEmbedUrls(html: string): string {
   return html.replace(
@@ -15,9 +17,7 @@ export function fixEmbedUrls(html: string): string {
 
 /** Strip HTML tags, replacing block-level elements with newlines. */
 export function stripHtml(html: string): string {
-  return html
-    .replace(/<\/?(p|div|br|li|tr|h[1-6]|blockquote)[^>]*>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
+  return stripTags(html.replace(/<\/?(p|div|br|li|tr|h[1-6]|blockquote)[^>]*>/gi, "\n"), true)
     .replace(/&nbsp;/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();

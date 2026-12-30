@@ -295,7 +295,7 @@ export function summaryHash(...parts: (string | null | undefined)[]): string {
 /* ── 본문 뼈대 ── */
 
 const decodeEntities = (s: string) =>
-  s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 
 type Block = { kind: "h" | "p" | "li"; text: string };
 

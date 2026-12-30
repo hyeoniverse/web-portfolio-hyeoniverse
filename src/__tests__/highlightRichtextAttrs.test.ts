@@ -34,4 +34,10 @@ describe("highlightRichtextCode — pre 속성", () => {
     expect(out).toContain('class="shiki');
     expect(out).toContain('data-lang="css"');
   });
+
+  it("코드에 적힌 엔티티 글자(&lt;)를 태그 기호로 바꾸지 않는다", async () => {
+    const out = await highlightRichtextCode(`<pre><code class="language-text">&amp;lt;b&amp;gt;</code></pre>`);
+    const text = out.replace(/<[^>]*>/g, "");
+    expect(text).toMatch(/^(&amp;|&#x26;)lt;b(&amp;|&#x26;)gt;$/);
+  });
 });
