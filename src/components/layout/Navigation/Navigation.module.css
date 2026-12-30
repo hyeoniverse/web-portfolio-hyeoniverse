@@ -1619,7 +1619,7 @@
   max-width: 0;
   font: var(--font-body-sm);
   font-family: var(--font-family-nav);
-  color: var(--text-accent);
+  color: var(--text-white); /* 내비는 반전 합성이라 옆 단추처럼 흰색을 넣는다 */
   opacity: 0;
   letter-spacing: 0.02em;
   white-space: nowrap;

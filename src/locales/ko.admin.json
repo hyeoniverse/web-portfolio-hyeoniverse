@@ -2420,6 +2420,8 @@
         "tipBrowser": "브라우저 (Chrome / Safari / Firefox ...)"
       },
       "dailyViewsChart": {
+        "viewLine": "그래프로 보기",
+        "viewCalendar": "달력으로 보기",
         "ok": "확인",
         "dateRangeNotice": "날짜 범위 안내",
         "monthTotal": "이 달 합계",

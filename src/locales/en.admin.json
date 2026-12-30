@@ -2420,6 +2420,8 @@
         "tipBrowser": "Browser breakdown"
       },
       "dailyViewsChart": {
+        "viewLine": "Line chart",
+        "viewCalendar": "Calendar",
         "ok": "OK",
         "dateRangeNotice": "Date range notice",
         "monthTotal": "Month total",

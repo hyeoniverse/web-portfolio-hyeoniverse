@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { TrendingDown, TrendingUp } from "@/components/icons";
 import { useLanguage } from "@/providers/LanguageProvider";
 import T from "@/components/ui/T";
-import { SkeletonLine } from "@/components/ui/Skeleton";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import type { TrafficData } from "@/types";
 import type { DeviceKind } from "@/lib/api/dashboardAggregates";
@@ -21,6 +20,7 @@ import { countryName, flagEmoji } from "../_components/countryDisplay";
 import UtmBuilder, { UtmHelpButton } from "./UtmBuilder";
 import IpVisitors from "./IpVisitors";
 import JourneyList from "./JourneyList";
+import TrafficSkeleton from "./TrafficSkeleton";
 import { errorFromResponse, errorText } from "@/lib/apiError";
 import Link from "next/link";
 import { formatDwell } from "@/utils/format";
@@ -109,12 +109,7 @@ export default function AdminTrafficPage() {
       {error ? (
         <p className={styles.muted}>{error}</p>
       ) : !data ? (
-        <div className={styles.trafficSkeleton} aria-hidden>
-          <SkeletonLine width="40%" />
-          <SkeletonLine width="100%" />
-          <SkeletonLine width="100%" />
-          <SkeletonLine width="70%" />
-        </div>
+        <TrafficSkeleton />
       ) : (
         <>
           {/* ── 방문 요약 ── */}

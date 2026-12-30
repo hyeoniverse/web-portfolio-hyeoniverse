@@ -193,24 +193,34 @@
   }
 }
 
+/* 눌리는 자리는 24px, 보이는 막대는 4px — 위아래로 늘어난 만큼은 음수 여백으로 돌려 묶음 높이를 지킨다 */
 .viewportWrap .dot {
-  position: relative;
+  display: flex;
+  align-items: center;
   width: var(--control-height-xs);
+  height: var(--control-height-xs);
+  margin-block: calc((4px - var(--control-height-xs)) / 2);
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.dotBar {
+  position: relative;
+  flex: 1;
   height: 4px;
   border-radius: var(--radius-full);
   background: var(--bg-glass-strong);
-  border: none;
-  padding: 0;
   overflow: hidden;
 }
 
-.viewportWrap .dot:hover {
+.dot:hover .dotBar,
+.dotActive .dotBar {
   background: var(--bg-white);
 }
 
 .viewportWrap .dot.dotActive {
   width: 56px;
-  background: var(--bg-white);
 }
 
 .dotFill {

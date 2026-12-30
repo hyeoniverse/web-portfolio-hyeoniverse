@@ -42,14 +42,24 @@
   color: var(--text-accent);
 }
 
-/* 라벨 — Share ↔ Copied 전환 시 폭이 흔들려 버튼이 움찔거리지 않게 */
-.label {
-  display: inline-block;
+/* 라벨 자리 — 긴 쪽(Copied) 폭을 늘 잡아 둔다. Share ↔ Copied 로 바뀔 때 버튼 폭이 8px 씩 늘었다 줄었다 */
+.labelSlot {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.label,
+.labelSizer {
+  grid-area: 1 / 1;
   white-space: nowrap;
 }
 
+.labelSizer {
+  visibility: hidden;
+}
+
 /* compact 는 좁으니 아이콘↔라벨도 좁게. action 은 껍데기의 gap(--spacing-12)을 그대로 쓴다. */
-.compact .label {
+.compact .labelSlot {
   margin-left: var(--spacing-8);
 }
 }

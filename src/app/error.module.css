@@ -83,6 +83,7 @@
 .primaryButton {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   width: 100%;
   height: var(--control-height-xl);
   padding: 0 var(--control-padding-inline-xl);
@@ -107,6 +108,7 @@
 .secondaryButton {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   width: 100%;
   height: var(--control-height-xl);
   padding: 0 var(--control-padding-inline-xl);

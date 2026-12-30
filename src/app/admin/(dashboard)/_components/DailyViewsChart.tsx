@@ -386,10 +386,10 @@ function DailyViewsChart({
         })()}
         <SegmentedControl<"line" | "calendar">
           items={[
-            { value: "line", label: <LineChart size={13} strokeWidth={2} /> },
+            { value: "line", label: <LineChart size={13} strokeWidth={2} aria-label={t("admin.inline.dailyViewsChart.viewLine")} /> },
             {
               value: "calendar",
-              label: <CalendarDays size={13} strokeWidth={2} />,
+              label: <CalendarDays size={13} strokeWidth={2} aria-label={t("admin.inline.dailyViewsChart.viewCalendar")} />,
             },
           ]}
           value={viewMode}

@@ -116,10 +116,20 @@
   font: var(--font-code-xs);
   white-space: nowrap;
 }
+/* 좁은 화면은 길과 글 사이가 좁아 해까지 적으면 글을 가린다 */
+.walkerSignFull {
+  display: none;
+}
 @media (width >= 768px) {
   .walkerSign {
     left: 50%;
     transform: translateX(-50%);
+  }
+  .walkerSignFull {
+    display: inline;
+  }
+  .walkerSignShort {
+    display: none;
   }
 }
 .trailList {

@@ -41,7 +41,7 @@ export default function ShareButton({ className, variant = "compact" }: ShareBut
       showToast(t("editor.linkCopied"), "success");
       setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
     } catch {
-      /* clipboard not available */
+      showToast(t("editor.linkCopyFailed"), "error");
     }
   }, [t]);
 
@@ -49,6 +49,8 @@ export default function ShareButton({ className, variant = "compact" }: ShareBut
     <>
       <ShareIcon size={isAction ? 18 : 12} copied={copied} />
       {/* 라벨만 교체 — 아이콘은 위에서 계속 살아있다 */}
+      <span className={styles.labelSlot}>
+      <span className={styles.labelSizer} aria-hidden>Copied</span>
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={copied ? "copied" : "share"}
@@ -61,6 +63,7 @@ export default function ShareButton({ className, variant = "compact" }: ShareBut
           {copied ? "Copied" : "Share"}
         </motion.span>
       </AnimatePresence>
+      </span>
     </>
   );
 

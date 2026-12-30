@@ -171,6 +171,20 @@ export default function TilClient({ tag, entries }: { tag: string; entries: TilE
     setRandomId(pool[Math.floor(Math.random() * pool.length)].id);
   };
 
+  // 잔디는 Tab 한 번으로 들어와 방향키로 옮긴다 — 칸마다 Tab 에 서면 한 해를 지나는 데 365번을 눌러야 한다
+  const [cursorDay, setCursorDay] = useState<string | null>(null);
+  const tabDay = [cursorDay, selected, today].find((k) => k?.startsWith(`${year}-`)) ?? `${year}-12-31`;
+  const moveInGrass = (e: React.KeyboardEvent<HTMLElement>) => {
+    const from = (e.target as HTMLElement).dataset.day;
+    const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[e.key];
+    const to = e.key === "Home" ? `${year}-01-01` : e.key === "End" ? `${year}-12-31` : from && step ? shiftDay(from, step) : null;
+    if (!from || !to) return;
+    e.preventDefault();
+    if (!to.startsWith(`${year}-`)) return;
+    setCursorDay(to);
+    e.currentTarget.querySelector<HTMLElement>(`[data-day="${to}"]`)?.focus();
+  };
+
   // 숫자 — 올해 기록 수 · 지금 이어지는 날 수 · 가장 길게 이어진 날 수
   const yearCount = [...byDay.entries()].filter(([k]) => k.startsWith(`${year}-`)).reduce((n, [, v]) => n + v.length, 0);
   const { current, longest } = useMemo(() => {
@@ -274,7 +288,13 @@ export default function TilClient({ tag, entries }: { tag: string; entries: TilE
 
       {/* 잔디 — 좁은 화면에선 가로로 스크롤된다 */}
       <div ref={grassRef} className={styles.grassScroll}>
-        <div className={styles.grass} style={{ ["--til-weeks" as string]: weeks.length }}>
+        <div
+          className={styles.grass}
+          style={{ ["--til-weeks" as string]: weeks.length }}
+          role="group"
+          aria-label={t("tilPage.grass")}
+          onKeyDown={moveInGrass}
+        >
           {/* 하늘 — 달마다 별자리. 그달 TIL 로 별이 켜진다 */}
           <TilSky year={year} weeks={weeks} byDay={byDay} monthName={monthName} />
           <span />
@@ -302,7 +322,9 @@ export default function TilClient({ tag, entries }: { tag: string; entries: TilE
                     title={label}
                     aria-label={label}
                     aria-pressed={key === selected}
-                    onClick={() => pick(key === selected ? null : key)}
+                    data-day={key}
+                    tabIndex={key === tabDay ? 0 : -1}
+                    onClick={() => { setCursorDay(key); pick(key === selected ? null : key); }}
                   />
                 );
               })}

@@ -15,12 +15,15 @@ export default function HistoryTrail({
   tilTag,
   titleOf,
   monthLabel,
+  shortMonthLabel,
   countLabel,
 }: {
   posts: HistoryEntry[];
   tilTag: string;
   titleOf: (p: HistoryEntry) => string;
   monthLabel: (year: number, month: number) => string;
+  /** 좁은 화면의 몽이 표지 — 해를 뺀 짧은 달 이름 */
+  shortMonthLabel: (month: number) => string;
   countLabel: (n: number) => string;
 }) {
   const months = groupByMonth(posts, "desc");
@@ -71,7 +74,10 @@ export default function HistoryTrail({
     <div className={styles.trail}>
       {/* 몽이 — 화면 같은 높이에 붙어 길을 따라 걷는다 */}
       <div className={styles.walker} aria-hidden>
-        <span className={styles.walkerSign}>{cur ? monthLabel(cur.year, cur.month) : ""}</span>
+        <span className={styles.walkerSign}>
+          <span className={styles.walkerSignFull}>{cur ? monthLabel(cur.year, cur.month) : ""}</span>
+          <span className={styles.walkerSignShort}>{cur ? shortMonthLabel(cur.month) : ""}</span>
+        </span>
         <span key={step % 2} className={styles.walkerBody}>
           <MongSticker pose={pose} flat />
         </span>
