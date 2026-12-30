@@ -28,6 +28,7 @@ import { flashSeoField } from "@/components/admin/seoFlash";
 import { workFormToProject, type Work, type WorkFormData } from "@/types/work";
 import { useRevisions } from "@/hooks/useRevisions";
 import { useEditorAutoSave } from "@/hooks/useEditorAutoSave";
+import { useNewDraftId } from "@/hooks/useNewDraftId";
 import { useEditorLeaveGuard } from "@/hooks/useEditorLeaveGuard";
 import { useEditorDraft } from "@/hooks/useEditorDraft";
 import { useServiceStatus } from "@/hooks/useServiceStatus";
@@ -68,6 +69,7 @@ export default function WorkEditor({ work }: WorkEditorProps) {
   const { t, tLang } = useLanguage();
   const { openModal } = useModalStore();
   const isEdit = !!work;
+  const { id: newDraftId, ready: newDraftReady, release: releaseNewDraft } = useNewDraftId("work", !isEdit, (id) => router.replace(`/admin/works/${id}/edit`));
   const serviceStatus = useServiceStatus();
   // 콘텐츠 작성 기본 언어 — nature/categories 필수 항목 + 초기 편집 언어의 기준 (방문자 언어와 무관)
   const primaryLang = authoringLangOf(useSiteConfig().metadata.defaultLanguage);
@@ -97,27 +99,29 @@ export default function WorkEditor({ work }: WorkEditorProps) {
   const [initialJson, setInitialJson] = useState(() => JSON.stringify(form));
   const isDirty = useMemo(() => JSON.stringify(form) !== initialJson, [form, initialJson]);
 
+  // 새 작업물도 저장 전부터 id 가 있어 자동저장된다. 어떤 id 를 쓸지 정해지기 전에는 비워 둔다
+  const entityId = work?.id ?? (newDraftReady ? newDraftId : undefined);
   const { revisions: dbRevisions, loaded: revisionsLoaded, latestSnapshot, saveRevision, loadRevisionSnapshot, deleteRevision } = useRevisions<WorkFormData>({
     entityType: "work",
-    entityId: work?.id,
+    entityId,
   });
   // 새 작업물이면 초안 확인이 끝난 뒤 제목 칸에 한 번 포커스를 준다(#897)
-  useFocusOnceWhenReady(titleInputRef, !isEdit && revisionsLoaded);
+  useFocusOnceWhenReady(titleInputRef, !isEdit && newDraftReady && revisionsLoaded);
 
   // 교차 기기 최신 로딩 — 서버 최신 리비전이 마지막 저장본(updated_at)보다 실제로 더 나중일 때만 복원.
   // updated_at 은 저장 시 명시 갱신되고 저장 시 옛 revision 은 dismiss 되므로, 저장본보다 오래된
   // stale 리비전이 내용을 되돌리는 사고를 이 가드가 막는다. (편집 중이면 useEditorDraft 가 추가로 차단.)
   const serverDraft = useMemo(() => {
-    if (!latestSnapshot) return null;
-    const savedContentAt = work?.updated_at ? new Date(work.updated_at).getTime() : 0;
+    if (!latestSnapshot || !work) return null; // 새 작업물의 초안은 localStorage 에서만 잇는다
+    const savedContentAt = work.updated_at ? new Date(work.updated_at).getTime() : 0;
     if (latestSnapshot.savedAt <= savedContentAt) return null;
     return latestSnapshot;
-  }, [latestSnapshot, work?.updated_at]);
+  }, [latestSnapshot, work]);
 
   // draft 복원 모달 제거 — autosave background 동작.
   // 복원은 revision history 패널에서 명시적으로 (markBaseline 으로 baseline 정합화).
-  // 처음 값은 받은 work 에서 바로 만들므로 따로 불러올 것이 없다 — 늘 준비됨.
-  const initialLoadsReady = true;
+  // 처음 값은 받은 work 에서 바로 만들므로 따로 불러올 것이 없다. 새 작업물은 쓸 id 가 정해지면 준비된 것이다.
+  const initialLoadsReady = isEdit || newDraftReady;
 
   /* 다른 작업물 — 미리보기 번호(새 작업물은 맨 뒤 자리)를 매길 때만 쓴다. 순서는 작업물 목록에서 끌어서 바꾼다 */
   const [otherWorks, setOtherWorks] = useState<Array<{ id: string; title: string; sort_order: number }>>([]);
@@ -187,16 +191,21 @@ export default function WorkEditor({ work }: WorkEditorProps) {
     setStatus(tw("autoSaved"));
     setStatusType("success");
   }, [tw]);
+  const onAutoSaveFailed = useCallback(() => {
+    setStatus(tw("autoSaveFailed"));
+    setStatusType("info");
+  }, [tw]);
 
   const { markBaseline } = useEditorAutoSave<WorkFormData>({
     entityType: "work",
-    entityId: work?.id,
+    entityId,
     snapshot: form,
     getTitle: () => form.title || "(untitled)",
     saveRevision,
     ignoredKeys: ["scheduled_at"],
     block: saving || translating,
     onSaved: onAutoSaved,
+    onSaveFailed: onAutoSaveFailed,
     // 편집 멈춘 뒤 3초에 저장 — 60초 기본값은 사실상 자동저장 체감이 안 남(post 와 동일 기준).
     debounceMs: 3000,
   });
@@ -204,7 +213,7 @@ export default function WorkEditor({ work }: WorkEditorProps) {
   // 글자 단위 continuous draft (localStorage) — mount 시 silent restore
   const { clearDraft } = useEditorDraft<WorkFormData>({
     entityType: "work",
-    entityId: work?.id,
+    entityId,
     baseSavedAt: work?.updated_at ? new Date(work.updated_at).getTime() : undefined,
     snapshot: form,
     // 로컬 로드 완료 → localStorage 복원 + baseline. 서버 로드 완료 → 서버(cross-device) 복원(단 미편집 시).
@@ -430,7 +439,8 @@ export default function WorkEditor({ work }: WorkEditorProps) {
 
       /* 순서(sort_order)는 보내지 않는다 — 작업물 목록에서 끌어서 바꾸고, 새 작업물은 서버가 맨 뒤에 둔다 */
       const { sort_order: _sortOrder, ...workBody } = form;
-      const body = { ...workBody, published: willPublish };
+      // 새 작업물은 저장 전부터 쓰던 id 로 만든다 — 그동안의 리비전이 이 작업물의 것이 된다
+      const body = { ...workBody, published: willPublish, ...(savedId.current ? {} : { id: newDraftId }) };
 
       try {
         const url = savedId.current
@@ -459,13 +469,15 @@ export default function WorkEditor({ work }: WorkEditorProps) {
         }
         // 실제 save 성공 — localStorage draft 정리 + 이 저장으로 대체된 autosave revision dismiss
         // (다음 진입 시 저장본이 옛 autosave 로 되돌아가지 않게)
-        if (isEdit && savedId.current) {
-          fetch(`/api/revisions`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ entity_type: "work", entity_id: savedId.current, dismissed: true }),
-          }).catch(() => {});
-        }
+        fetch(`/api/revisions`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ entity_type: "work", entity_id: savedId.current, dismissed: true }),
+        }).catch(() => {});
+        // 저장한 내용이 기준이다 — 목록으로 나갈 때 저장 전 상태를 리비전으로 또 남기지 않게
+        markBaseline();
+        // 다음 새 작업물은 새 id 로 시작한다
+        if (!isEdit) releaseNewDraft();
         clearDraft();
         if (stay) {
           /* 저장한 값이 새 기준이다 — 그대로 두면 저장했는데도 "고친 내용이 있다" 로 남아 나갈 때 다시 묻는다 */
@@ -485,7 +497,7 @@ export default function WorkEditor({ work }: WorkEditorProps) {
         setSaving(false);
       }
     },
-    [form, router, t, tw, savedId, primaryLang, clearDraft, isEdit, markBaseline],
+    [form, router, t, tw, savedId, primaryLang, clearDraft, isEdit, markBaseline, newDraftId, releaseNewDraft],
   );
 
   const handleDelete = useCallback(async () => {

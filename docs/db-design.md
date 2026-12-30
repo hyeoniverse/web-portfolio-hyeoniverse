@@ -155,11 +155,11 @@ Posts/Works 에디터의 자동저장 시 폼 전체를 JSONB snapshot으로 영
 
 **선택 근거:** 포트폴리오 관리자(1인)가 사용하므로 DB 쓰기 비용은 무시 가능합니다. 기기·탭·세션 간 리비전 공유와 diff 기반 상세 비교가 더 중요합니다. `entity_type` CHECK 컬럼으로 posts/works를 단일 테이블에서 구분하고, 목록 조회 시 snapshot을 제외하여 경량 로딩합니다. JSON.stringify 해시 비교로 동일 snapshot 중복 저장을 방지하며, 상세 뷰에서 카테고리·태그·시리즈 등 메타 항목도 diff로 표시합니다.
 
-`entity_id` 는 uuid 가 아니라 **text** 입니다. 저장 전 새 글은 아직 `posts.id` 가 없어 draft sentinel 문자열(예: `"draft-new-post"`)을 `entity_id` 로 쓰기 때문입니다 — uuid 였을 때 새 글 autosave 가 전부 500 나던 것을, 컬럼을 text 로 바꿔 해결했습니다.
+`entity_id` 는 uuid 가 아니라 **text** 입니다. 예전에는 저장 전의 새 글이 모두 `"draft-new-post"` 라는 문자열을 함께 썼기 때문입니다. 지금은 편집기가 새 글마다 uuid 를 먼저 정하고 그 id 로 글을 만들기 때문에(`useNewDraftId`), 저장 전에 남긴 리비전도 저장한 뒤 그 글의 것이 됩니다. 컬럼 타입은 그대로 두었습니다.
 
-**자동저장 주기 결정:** 초기에는 5초 debounce로 구현했으나, Google Docs(OT/diff 방식)·Notion(즉시 저장이지만 서버엔 patch)·WordPress(60초)와 비교했을 때 **전체 스냅샷 방식에서 5초는 너무 잦아** 리비전이 무의미하게 누적되는 문제가 있었습니다. diff 방식은 단일 사용자 환경과 스냅샷 50개 제한(~2.5MB) 규모에서 복잡도 대비 이득이 없어 채택하지 않았습니다. 현재는 **3초 debounce + 페이지 이탈 시 강제 저장**을 씁니다. 서버 리비전은 **append-only** 로 쌓이고 **dismissed 플래그**로 복원 후보에서만 제외되므로, 잦은 저장이 무의미한 누적으로 남지 않습니다. 이탈 저장은 두 경로로 처리합니다: 브라우저 닫기·새로고침은 `navigator.sendBeacon`(비동기 보장), Next.js SPA 라우팅은 컴포넌트 언마운트 cleanup에서 `fetch({ keepalive: true })`를 사용합니다.
+**자동저장 주기 결정:** 초기에는 5초 debounce로 구현했으나, Google Docs(OT/diff 방식)·Notion(즉시 저장이지만 서버엔 patch)·WordPress(60초)와 비교했을 때 **전체 스냅샷 방식에서 5초는 너무 잦아** 리비전이 무의미하게 누적되는 문제가 있었습니다. diff 방식은 단일 사용자 환경과 스냅샷 50개 제한(~2.5MB) 규모에서 복잡도 대비 이득이 없어 채택하지 않았습니다. 현재는 **3초 debounce + 페이지 이탈 시 강제 저장**을 씁니다. 서버 리비전은 **append-only** 로 쌓이고 **dismissed 플래그**로 복원 후보에서만 제외되므로, 잦은 저장이 무의미한 누적으로 남지 않습니다. 떠날 때는 `navigator.sendBeacon` 으로 보냅니다. 브라우저는 sendBeacon 과 keepalive 요청의 본문을 합쳐 64KB 까지만 받으므로, 더 크면 보통 `fetch` 로 보냅니다. 보통 요청은 탭을 닫으면 끊길 수 있지만 그 내용은 localStorage 초안에 남습니다.
 
-서버(cross-device) 자동복원은 **현재 비활성**이고 localStorage(같은 기기) 복원만 씁니다 — 기존 글의 과거 저장이 `updated_at` 을 올리지 않아, 로드 시 stale revision 이 최신 내용을 옛 버전으로 롤백하는 사고가 있었기 때문입니다.
+서버(다른 기기) 자동복원은 리비전이 글의 `updated_at` 보다 나중에 만들어졌고 아직 편집하지 않았을 때만 적용합니다. 한동안은 꺼 두었습니다. 글을 저장해도 `updated_at` 이 바뀌지 않아 오래된 리비전이 최신 내용을 덮었기 때문입니다. 새 글의 초안은 서버에서 가져오지 않고 같은 브라우저에서만 잇습니다.
 
 ### 익명 댓글 이중 인증
 

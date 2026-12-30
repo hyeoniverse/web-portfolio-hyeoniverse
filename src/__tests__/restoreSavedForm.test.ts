@@ -24,6 +24,11 @@ describe("편집기 폼 복원", () => {
     expect(restoreSavedForm(current, { title: "초안", is_pinned: false }).is_pinned).toBe(false);
   });
 
+  it("발행 상태는 되돌리지 않는다 — 초안을 쓴 뒤 목록에서 발행한 글이 미발행으로 돌아가지 않게", () => {
+    expect(restoreSavedForm({ title: "저장본", published: true }, { title: "초안", published: false }))
+      .toEqual({ title: "초안", published: true });
+  });
+
   it("지금 폼을 건드리지 않는다", () => {
     restoreSavedForm(current, { tags: ["b"] });
     expect(current.tags).toEqual(["a"]);

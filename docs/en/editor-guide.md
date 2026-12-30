@@ -126,9 +126,11 @@ Clicking the status chip (published/scheduled/draft) in the editor top bar flips
 
 ## Autosave & Draft Restore
 
-- Autosaves on a 3-second debounce after you stop editing (localStorage draft + server revision).
-- Restore is based on the same device's localStorage. Server (cross-device) auto-restore is currently disabled — this prevents a stale revision from an earlier save reverting the content to an old version on load. `posts.content` is the source of truth.
-- A new post left without publishing (navigating away · closing the tab · refreshing) is saved as a draft (unpublished) as long as it has content, and reopening it in the same tab continues editing that draft (no duplicate drafts). It doesn't fire after you finish publishing/saving, so a published post never reverts to a draft.
+- Three seconds after you stop editing, the content is saved to the server as a revision. The same content is also kept in this browser's localStorage on every change.
+- If the server save fails, the top bar shows "Autosave failed" and it retries after 5 seconds, 15 seconds, then every minute. Edits made while a save is running are saved right after it.
+- Opening the editor restores a draft only if it is newer than the last saved post. This browser's draft comes first; work from another device comes from the server revision.
+- A new post with content is saved as an unpublished post when you leave it (hiding or closing the tab, refreshing, navigating away). Leaving several times still creates one post. Refreshing continues in that post's edit page, and opening a new post again starts blank. This does not run after you save or publish yourself.
+- A new work is not created automatically when you leave. Its draft stays in this browser and comes back when you open a new work again.
 - The history (revision) popup can restore (Undo2 icon) or delete a past snapshot.
 
 ---

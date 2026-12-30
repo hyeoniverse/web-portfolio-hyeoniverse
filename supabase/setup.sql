@@ -1152,8 +1152,8 @@ ALTER TABLE comment_reports ENABLE ROW LEVEL SECURITY;
 -- ────────────────────────────────────────────────────────────
 -- 11. revisions — 에디터 리비전 히스토리 (posts + works 공용)
 --     entity_type: 'post' | 'work'
---     entity_id: 대상 posts.id 또는 works.id (uuid), 또는 저장 전 새 글의 draft sentinel
---                ("draft-new-post" / "draft-new-work") → 그래서 uuid 가 아니라 text.
+--     entity_id: 대상 posts.id 또는 works.id. 새 글은 저장 전부터 편집기가 정한 uuid 를 쓴다.
+--                예전에는 "draft-new-post" 같은 문자열을 함께 써서 uuid 가 아니라 text 다.
 --     snapshot: 전체 form 데이터 (JSONB)
 -- ────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS revisions (

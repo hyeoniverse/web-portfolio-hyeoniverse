@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { titleTooLong, POST_TITLE_MAX } from "@/lib/postConstants";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ensurePostCategory } from "@/lib/api/validateCategory";
+import { replaceRelatedWorks } from "@/lib/api/relatedWorks";
 import { requirePostAccess, policyBlocked } from "@/lib/api/requirePostAccess";
 import { getPopularPostIds } from "@/lib/popularity";
 import { fetchAutoCoverImage, extractKeywordsFromPost, shouldAutoAssignCover } from "@/lib/autoCoverImage";
@@ -63,6 +64,14 @@ export async function PATCH(request: Request, context: RouteContext) {
   // 낙관적 동시성 제어 — 에디터가 로드 시점 version 을 baseVersion 으로 보냄. 컬럼이 아니므로 분리.
   const baseVersion = typeof body.baseVersion === "number" ? body.baseVersion : null;
   delete body.baseVersion;
+  // 연관 작업물은 posts 의 칸이 아니라 관계 테이블에 있다 — 글을 고친 뒤 따로 바꾼다
+  const relatedWorkIds = body.related_work_ids;
+  delete body.related_work_ids;
+  const saveRelatedWorks = async () => {
+    if (!Array.isArray(relatedWorkIds)) return;
+    const { error } = await replaceRelatedWorks(supabase, id, relatedWorkIds);
+    if (error) console.error("[api] PATCH /api/posts/[id] related works:", error.message); // 글은 저장됐다
+  };
 
   // 카테고리 직접 입력 시 자동 등록 (기존 목록에 없으면)
   // 저장값으로 정규화 — 같은 이름이 다른 대분류에도 있으면 "대분류/소분류" 경로가 된다
@@ -129,6 +138,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       }
       return jsonServerError(error, "PATCH /api/posts/[id]");
     }
+    await saveRelatedWorks();
     revalidatePublicPosts(data?.slug);
     return NextResponse.json(data);
   }
@@ -146,6 +156,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     return jsonServerError(error, "PATCH /api/posts/[id]");
   }
 
+  await saveRelatedWorks();
   revalidatePublicPosts(data?.slug);
   return NextResponse.json(data);
 }

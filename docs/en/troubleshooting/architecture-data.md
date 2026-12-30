@@ -38,7 +38,7 @@ The root fix removed the cause of the tree change. The current `RecaptchaProvide
 **Fix**: Saving is split into two layers, and restoring into two stages.
 
 - `useEditorDraft` writes a draft to `localStorage` on every input change. It is a same-device backup against unexpected tab closes and reloads. It is cleared after a successful save.
-- `useEditorAutoSave` writes a DB revision with `POST /api/revisions` once 3 seconds pass after the last edit. When the page is left (tab hidden, `beforeunload`, SPA navigation), it sends the last state with `navigator.sendBeacon`. sendBeacon is best effort, so delivery is not guaranteed.
+- `useEditorAutoSave` writes a DB revision with `POST /api/revisions` once 3 seconds pass after the last edit. When the page is left (tab hidden, `beforeunload`, SPA navigation), it sends the last state with `navigator.sendBeacon`. sendBeacon is best effort, so delivery is not guaranteed. The browser refuses bodies over 64KB, so those go through a normal `fetch`.
 
 The conditions for not saving are as follows. The baseline is the snapshot hash taken when a valid id first becomes available. Changes made before the user does anything (key input, pointer, paste, drop, IME composition) are treated as automatic changes from loading and are absorbed into the baseline. If the changed span, excluding the common prefix and suffix, is shorter than 10 characters, nothing is saved. A mutex blocks duplicate requests while a save is in flight.
 

@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { NextResponse } from "next/server";
 import { jsonError, jsonServerError } from "@/lib/api/response";
 import { QUERY_PARAM } from "@/constants";
@@ -86,11 +87,9 @@ export async function POST(request: Request) {
     .limit(1)
     .maybeSingle();
 
-  if (latest) {
-    const sortedStringify = (obj: unknown) => JSON.stringify(obj, Object.keys(obj as Record<string, unknown>).sort());
-    if (sortedStringify(latest.snapshot) === sortedStringify(snapshot)) {
-      return NextResponse.json({ id: latest.id, created_at: latest.created_at, skipped: true });
-    }
+  // 안쪽 값까지 비교하고 키 순서는 보지 않는다(jsonb 는 키 순서를 바꿔 돌려준다)
+  if (latest && isDeepStrictEqual(latest.snapshot, snapshot)) {
+    return NextResponse.json({ id: latest.id, created_at: latest.created_at, skipped: true });
   }
 
   const { data, error } = await supabase

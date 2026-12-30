@@ -37,7 +37,6 @@ export function useRevisions<T>({ entityType, entityId }: UseRevisionsOptions) {
   // 가장 최근 non-dismissed 서버 스냅샷 — 다른 기기/브라우저에서 진입 시 복원용(cross-device draft).
   const [latestSnapshot, setLatestSnapshot] = useState<{ snapshot: T; savedAt: number } | null>(null);
   const entityIdRef = useRef(entityId);
-  const lastSnapshotHash = useRef<string>("");
 
   useEffect(() => {
     entityIdRef.current = entityId;
@@ -71,16 +70,11 @@ export function useRevisions<T>({ entityType, entityId }: UseRevisionsOptions) {
       .catch(() => setLoaded(true));
   }, [entityType, entityId]);
 
-  // 리비전 저장 (변경 사항 있을 때만)
+  /** 리비전 저장. 이 내용이 서버에 있으면 true — 같은 내용이라 새로 만들지 않은 때도 그렇다. 저장하지 못했으면 false. */
   const saveRevision = useCallback(
     async (snapshot: T, title: string): Promise<boolean> => {
       const id = entityIdRef.current;
       if (!id) return false;
-
-      // 이전 snapshot과 동일하면 저장 안 함
-      const hash = JSON.stringify(snapshot);
-      if (hash === lastSnapshotHash.current) return false;
-      lastSnapshotHash.current = hash;
 
       try {
         const res = await fetch("/api/revisions", {
@@ -95,7 +89,7 @@ export function useRevisions<T>({ entityType, entityId }: UseRevisionsOptions) {
         });
         if (!res.ok) return false;
         const data = (await res.json()) as RevisionSaveResponse;
-        if (data.skipped) return false; // 직전 리비전과 동일 — 새로 추가하지 않음
+        if (data.skipped) return true; // 직전 리비전과 동일 — 목록에 새로 추가하지 않음
         setRevisions((prev) =>
           [
             {

@@ -9,6 +9,7 @@
  *   3. 변경이 너무 작으면 (minCharDiff 미만) skip — "유의미한 단위" 만 revision
  *   4. 동시 fire 방지 (mutex) — race 로 인한 중복 revision 차단
  *   5. baseline 명시적 갱신 (markBaseline) — restore / async-load 직후 사용
+ *   6. 못 저장한 내용은 다시 저장한다 — 실패, 저장 중에 더 쓴 내용, block 이 걸린 동안 바뀐 내용
  *
  * 호출 패턴:
  *   const { markBaseline, flush, lastSavedAt } = useEditorAutoSave({
@@ -21,18 +22,21 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSyncRef } from "@/hooks/useSyncRef";
+import { keepaliveFetch } from "@/lib/keepaliveFetch";
+
+/** 저장에 실패했을 때 다시 해 보는 간격 — 이어서 실패하면 늘리고 마지막 값으로 되풀이한다 */
+const RETRY_DELAYS_MS = [5_000, 15_000, 60_000];
 
 interface UseAutosaveOptions<T> {
   entityType: "post" | "work";
-  /** Real entity ID. undefined 면 draftEntityId 로 fallback (새 글 임시 저장용). */
+  /** 저장할 대상의 id. 새 글은 useNewDraftId 가 준 id. undefined 면 저장하지 않는다. */
   entityId: string | undefined;
-  /** New 글 일 때 사용할 임시 ID (e.g. "draft-new-post"). */
-  draftEntityId?: string;
   /** 현재 form 상태 (매 render 마다 새 값). dep tracking 자동. */
   snapshot: T;
   getTitle: () => string;
   /** In-app save callback (useRevisions.saveRevision). debounce save 가 호출 — list state 동기화 위해.
-   *  Leave save (beforeunload/cleanup) 는 sendBeacon 으로 직접 (list 동기화 불필요 — 어차피 떠남). */
+   *  Leave save (beforeunload/cleanup) 는 sendBeacon 으로 직접 (list 동기화 불필요 — 어차피 떠남).
+   *  이 내용이 서버에 있으면 true, 저장하지 못했으면 false. */
   saveRevision: (snapshot: T, title: string) => Promise<boolean>;
   /** baseline 비교에서 제외할 키 (저장은 됨, dirty 판정만 제외). */
   ignoredKeys?: (keyof T)[];
@@ -43,6 +47,8 @@ interface UseAutosaveOptions<T> {
   /** true 면 save 차단 (실제 publish / translate 진행 중 등). */
   block?: boolean;
   onSaved?: (savedAt: Date) => void;
+  /** 저장하지 못했을 때. 이어서 스스로 다시 시도한다. */
+  onSaveFailed?: () => void;
 }
 
 function computeHash<T>(snapshot: T, ignoredKeys?: readonly (keyof T)[]): string {
@@ -56,7 +62,6 @@ function computeHash<T>(snapshot: T, ignoredKeys?: readonly (keyof T)[]): string
 export function useEditorAutoSave<T>({
   entityType,
   entityId,
-  draftEntityId,
   snapshot,
   getTitle,
   saveRevision,
@@ -65,6 +70,7 @@ export function useEditorAutoSave<T>({
   minCharDiff = 10,
   block = false,
   onSaved,
+  onSaveFailed,
 }: UseAutosaveOptions<T>) {
   // baseline = 마지막으로 "저장된 상태" 의 hash. null 이면 아직 초기화 안 됨.
   const baselineRef = useRef<string | null>(null);
@@ -72,6 +78,11 @@ export function useEditorAutoSave<T>({
   const blockRef = useRef(block);
   const snapshotRef = useRef(snapshot);
   const onSavedRef = useRef(onSaved);
+  const onSaveFailedRef = useRef(onSaveFailed);
+  const unmountedRef = useRef(false);
+  const savingHashRef = useRef<string | null>(null); // 지금 서버로 보내는 중인 내용
+  const failuresRef = useRef(0); // 이어서 실패한 횟수
+  const flushRef = useRef<() => Promise<boolean>>(async () => false);
   const getTitleRef = useRef(getTitle);
   const saveRevisionRef = useRef(saveRevision);
   const ignoredKeysRef = useRef(ignoredKeys);
@@ -95,40 +106,15 @@ export function useEditorAutoSave<T>({
   useSyncRef(blockRef, block);
   useSyncRef(snapshotRef, snapshot);
   useSyncRef(onSavedRef, onSaved);
+  useSyncRef(onSaveFailedRef, onSaveFailed);
   useSyncRef(getTitleRef, getTitle);
   useSyncRef(saveRevisionRef, saveRevision);
   useSyncRef(ignoredKeysRef, ignoredKeys);
-
-  const effectiveId = entityId ?? draftEntityId;
 
   /** baseline 을 현재 snapshot 으로 정합화. restore / async-load 직후 호출. */
   const markBaseline = useCallback(() => {
     baselineRef.current = computeHash(snapshotRef.current, ignoredKeysRef.current);
   }, []);
-
-  /** 명시적 즉시 저장. minor change 도 저장 (사용자 의도). */
-  const flush = useCallback(async (): Promise<boolean> => {
-    if (savingRef.current || blockRef.current || !effectiveId) return false;
-    const current = computeHash(snapshotRef.current, ignoredKeysRef.current);
-    if (baselineRef.current !== null && current === baselineRef.current) return false;
-    savingRef.current = true;
-    try {
-      const ok = await saveRevisionRef.current(
-        snapshotRef.current,
-        getTitleRef.current() || "(untitled)",
-      );
-      if (!ok) return false;
-      baselineRef.current = current;
-      const now = new Date();
-      setLastSavedAt(now);
-      onSavedRef.current?.(now);
-      return true;
-    } catch {
-      return false;
-    } finally {
-      savingRef.current = false;
-    }
-  }, [effectiveId]);
 
   /** baseline 대비 변경이 충분한가? 총 "길이" 차이만 보면 같은 길이 편집(코드 내용 교체·탭 라벨 변경 등)을
    *  0 으로 오판해 자동저장을 건너뛴다 → 공통 접두/접미를 제외한 "실제 바뀐 구간" 크기로 판정한다.
@@ -147,56 +133,115 @@ export function useEditorAutoSave<T>({
     return changed >= minCharDiff;
   }, [minCharDiff]);
 
+  /** ms 뒤에 저장한다. 앞서 잡아 둔 저장은 이것으로 갈음한다. */
+  const schedule = useCallback((ms: number) => {
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    debounceTimer.current = setTimeout(() => { void flushRef.current(); }, ms);
+  }, []);
+
+  /** 실패를 알리고 다시 시도할 시각을 잡는다. */
+  const retryLater = useCallback(() => {
+    const delay = RETRY_DELAYS_MS[Math.min(failuresRef.current, RETRY_DELAYS_MS.length - 1)];
+    failuresRef.current += 1;
+    onSaveFailedRef.current?.();
+    schedule(delay);
+  }, [schedule]);
+
+  /** 명시적 즉시 저장. minor change 도 저장 (사용자 의도). */
+  const flush = useCallback(async (): Promise<boolean> => {
+    // 저장 중이면 그 저장이 끝난 뒤, block 이면 풀린 뒤(아래 debounce 효과) 다시 잡힌다
+    if (savingRef.current || blockRef.current || !entityId) return false;
+    const current = computeHash(snapshotRef.current, ignoredKeysRef.current);
+    if (baselineRef.current !== null && current === baselineRef.current) return false;
+    savingRef.current = true;
+    savingHashRef.current = current;
+    let ok = false;
+    try {
+      ok = await saveRevisionRef.current(
+        snapshotRef.current,
+        getTitleRef.current() || "(untitled)",
+      );
+    } catch {
+      ok = false;
+    }
+    savingRef.current = false;
+    savingHashRef.current = null;
+    if (unmountedRef.current) return ok;
+    if (!ok) {
+      retryLater();
+      return false;
+    }
+    failuresRef.current = 0;
+    baselineRef.current = current;
+    const now = new Date();
+    setLastSavedAt(now);
+    onSavedRef.current?.(now);
+    // 저장하는 동안 더 쓴 내용이 있으면 이어서 저장한다
+    if (isMeaningfulDiff(computeHash(snapshotRef.current, ignoredKeysRef.current))) schedule(debounceMs);
+    return true;
+  }, [entityId, debounceMs, isMeaningfulDiff, retryLater, schedule]);
+  useSyncRef(flushRef, flush);
+
   // Initial baseline — entityId 가 처음 valid 해질 때 한 번
   useEffect(() => {
-    if (effectiveId && baselineRef.current === null) {
+    if (entityId && baselineRef.current === null) {
       baselineRef.current = computeHash(snapshotRef.current, ignoredKeysRef.current);
     }
-  }, [effectiveId]);
+  }, [entityId]);
 
   // Debounced save — snapshot 변경 시 N ms 후 save (유의미한 diff 일 때만)
   useEffect(() => {
-    if (!effectiveId || baselineRef.current === null) return;
+    if (!entityId || baselineRef.current === null) return;
     const current = computeHash(snapshot, ignoredKeysRef.current);
     if (current === baselineRef.current) return;
     // 사용자가 아직 아무것도 하지 않았다 — 불러오기 끝의 자동 변경이므로 기준으로 삼는다
     if (!userActedRef.current) { baselineRef.current = current; return; }
     if (!isMeaningfulDiff(current)) return; // 변경 너무 작음
 
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
-    debounceTimer.current = setTimeout(() => { flush(); }, debounceMs);
+    // 저장 · 번역 중에는 잡지 않는다. 풀리면 block 이 바뀌어 이 효과가 다시 돈다
+    if (block) return;
+
+    schedule(debounceMs);
     return () => {
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
     };
-  }, [snapshot, effectiveId, debounceMs, flush, isMeaningfulDiff]);
+  }, [snapshot, entityId, debounceMs, block, schedule, isMeaningfulDiff]);
 
   // Leave handlers — visibility / beforeunload / SPA cleanup
   useEffect(() => {
-    if (!effectiveId) return;
-    const id = effectiveId;
+    if (!entityId) return;
+    unmountedRef.current = false;
 
-    /** sendBeacon 으로 즉시 save (sync; fetch 와 달리 unload 중에도 보장).
+    /** 즉시 save. 페이지가 사라질 때는 sendBeacon 으로 보낸다. 응답을 볼 수 없으므로, 돌아올 수 있는 탭 가리기에는 쓰지 않는다.
      *  변경 있으면 무조건 저장 — leave 시점은 minCharDiff 무시 (마지막 내용 하나는 보존).
      *  debounce 만 임계값 적용 (background 저장 — 너무 잦은 revision 방지). */
-    const beaconSave = () => {
-      if (savingRef.current) return; // mutex
+    const leaveSave = (canBeacon: boolean) => {
       // 아무것도 하지 않고 떠나면 저장할 편집이 없다(불러오기 끝의 자동 변경뿐)
       if (!userActedRef.current) return;
       const current = computeHash(snapshotRef.current, ignoredKeysRef.current);
       if (baselineRef.current !== null && current === baselineRef.current) return;
+      if (current === savingHashRef.current) return; // 같은 내용을 이미 보내는 중
       // baseline 미리 갱신 — 같은 인스턴스 내 다른 leave handler 가 또 POST 못 하게
+      const previous = baselineRef.current;
       baselineRef.current = current;
       const body = JSON.stringify({
         entity_type: entityType,
-        entity_id: id,
+        entity_id: entityId,
         snapshot: snapshotRef.current,
         title: getTitleRef.current() || "(untitled)",
       });
-      navigator.sendBeacon("/api/revisions", new Blob([body], { type: "application/json" }));
+      if (canBeacon && navigator.sendBeacon("/api/revisions", new Blob([body], { type: "application/json" }))) return;
+      // 탭을 가렸거나, 본문이 커서(64KB 초과) sendBeacon 이 거절했다. 서버에 저장하지 못했으면 기준을 되돌려 다시 저장하게 한다
+      const undo = () => {
+        if (baselineRef.current === current) baselineRef.current = previous;
+        if (!unmountedRef.current) retryLater();
+      };
+      keepaliveFetch("/api/revisions", { method: "POST", headers: { "Content-Type": "application/json" }, body })
+        .then((res) => { if (!res.ok) undo(); }, undo);
     };
 
-    const onVisChange = () => { if (document.hidden) beaconSave(); };
-    const onBeforeUnload = () => beaconSave();
+    const onVisChange = () => { if (document.hidden) leaveSave(false); };
+    const onBeforeUnload = () => leaveSave(true);
 
     document.addEventListener("visibilitychange", onVisChange);
     window.addEventListener("beforeunload", onBeforeUnload);
@@ -206,9 +251,10 @@ export function useEditorAutoSave<T>({
       // unmount 후에도 debounce timer 가 따로 fire 하는 거 차단
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
       // SPA navigation cleanup — 변경 있으면 무조건 저장 (마지막 내용 보존)
-      beaconSave();
+      unmountedRef.current = true;
+      leaveSave(true);
     };
-  }, [entityType, effectiveId]);
+  }, [entityType, entityId, retryLater]);
 
   return {
     lastSavedAt,
