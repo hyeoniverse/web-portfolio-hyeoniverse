@@ -1,24 +1,10 @@
 /* ── 시리즈 인덱스 컨트롤 (SeriesIndexControls) — 정렬 · perPage · 검색 ── */
 
 /* 페이징 + 검색 + 도움말 묶음.
-   좁은 화면: 한 줄 전체로 내리고 안에서 wrap → 검색창(page.searchBar, 모바일 width:100%)이 제 줄을
-   차지해 화면 밖으로 안 삐져나간다. 넓은 화면: 우측 정렬, 한 줄. */
+   좁은 화면: 묶음을 풀어 perPage 는 정렬과 같은 줄 오른쪽 끝에, 검색창은 다음 줄 전체에 온다.
+   넓은 화면: 우측 정렬, 한 줄. */
 .searchTools {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-8);
-  width: 100%;
-  margin-left: 0;
-  min-width: 0;
-}
-
-@media (width > 768px) {
-  .searchTools {
-    flex-wrap: nowrap;
-    width: auto;
-    margin-left: auto;
-  }
+  display: contents;
 }
 
 /* perPage 그룹(아이콘 + select) */
@@ -26,6 +12,21 @@
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-4);
+  margin-left: auto;
+}
+
+@media (width > 768px) {
+  .searchTools {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin-left: auto;
+    min-width: 0;
+  }
+
+  .perPageGroup {
+    margin-left: 0;
+  }
 }
 
 .perPageIcon {
