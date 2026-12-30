@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { test } from "./fixtures";
 import { PUBLIC_ROUTES } from "./routes";
 import { smokeRoute } from "./capture";
 

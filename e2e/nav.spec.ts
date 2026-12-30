@@ -1,4 +1,5 @@
-import { test, expect } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./fixtures";
 
 /**
  * 전역 네비게이션 안전망.
@@ -22,7 +23,7 @@ test.describe("전역 네비게이션", () => {
     }
     await expect(nav.getByRole("button", { name: /Switch to (light|dark) mode/ }), "테마 전환").toBeVisible();
     await expect(nav.getByRole("button", { name: /(Unmute|Mute) sounds/ }), "소리 전환").toBeVisible();
-    await expect(nav.getByRole("button", { name: /Switch to (Korea|English)/ }), "언어 전환").toBeVisible();
+    await expect(nav.getByRole("button", { name: /Switch between English and Korean/ }), "언어 전환").toBeVisible();
   });
 
   test("Posts 에 올리면 하위 메뉴가 열린다", async ({ page }) => {
@@ -76,8 +77,8 @@ test.describe("전역 네비게이션", () => {
        붙어 처리가 걸린 것이다. */
     await page.addInitScript(() => localStorage.setItem("language", "en"));
     await page.goto("/", { waitUntil: "load" });
-    const btn = page.locator("nav").first().getByRole("button", { name: /Switch to (Korea|English)/ });
-    await expect(btn, "저장된 언어(en)가 단추에 적용된다").toHaveAttribute("aria-label", /Korean/, { timeout: 30_000 });
+    const btn = page.locator("nav").first().getByRole("button", { name: /Switch between English and Korean/ });
+    await expect(btn, "저장된 언어(en)가 단추에 적용된다").toHaveAttribute("aria-label", /^EN /, { timeout: 30_000 });
     await expect(btn).toHaveText("EN");
 
     await btn.hover();
@@ -100,10 +101,10 @@ test.describe("전역 네비게이션", () => {
        되돌려 "바뀌지 않았다"로 실패했다(#799). */
     await page.addInitScript(() => localStorage.setItem("language", "en"));
     await page.goto("/", { waitUntil: "load" });
-    const btn = page.locator("nav").first().getByRole("button", { name: /Switch to (Korea|English)/ });
+    const btn = page.locator("nav").first().getByRole("button", { name: /Switch between English and Korean/ });
     await expect(btn).toBeVisible({ timeout: 30_000 });
 
-    await expect(btn, "저장된 언어(en)가 단추에 적용된다").toHaveAttribute("aria-label", /Korean/, { timeout: 20_000 });
+    await expect(btn, "저장된 언어(en)가 단추에 적용된다").toHaveAttribute("aria-label", /^EN /, { timeout: 20_000 });
     await expect
       .poll(() => page.evaluate(() => document.documentElement.lang), { message: "저장된 언어(en)가 문서에 적용된다" })
       .toBe("en");

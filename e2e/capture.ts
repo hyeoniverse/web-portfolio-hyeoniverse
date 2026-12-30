@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import type { Route } from "./routes";
 
 /**
@@ -56,6 +56,12 @@ export const NOT_FOUND_TITLE = /Page Not Found|페이지를 찾을 수 없습니
  *   4. 실질 콘텐츠 렌더      (빈/깨진 화면 아님)
  */
 export async function smokeRoute(page: Page, route: Route) {
+  const path = route.resolvePath ? await route.resolvePath(page.request) : route.path;
+  if (!path) {
+    test.skip(true, `${route.path} 에 열 공개 항목이 없다`);
+    return;
+  }
+
   const pageErrors: string[] = [];
   let errorBoundary = false;
   page.on("pageerror", (e) => pageErrors.push(e.message));
@@ -65,17 +71,17 @@ export async function smokeRoute(page: Page, route: Route) {
 
   // admin 은 client 에서 config 를 fetch 하므로 networkidle 로, public 은 폴링·three.js 로
   // networkidle 이 안 와 load 로 대기한다.
-  const isAdmin = route.path.startsWith("/admin");
-  const res = await page.goto(route.path, { waitUntil: isAdmin ? "networkidle" : "load" });
-  expect(res?.status(), `${route.path} 응답 상태`).toBeLessThan(400);
+  const isAdmin = path.startsWith("/admin");
+  const res = await page.goto(path, { waitUntil: isAdmin ? "networkidle" : "load" });
+  expect(res?.status(), `${path} 응답 상태`).toBeLessThan(400);
 
   await settle(page, route.skipScroll);
 
-  expect(errorBoundary, `${route.path} 에러 바운더리(app/error.tsx) 노출`).toBe(false);
+  expect(errorBoundary, `${path} 에러 바운더리(app/error.tsx) 노출`).toBe(false);
 
   const bodyText = (await page.locator("body").innerText()).trim();
-  expect(bodyText.length, `${route.path} 빈/깨진 화면`).toBeGreaterThan(20);
-  expect(bodyText, `${route.path} 404 화면 (slug 가 DB 에 없음)`).not.toMatch(NOT_FOUND_TITLE);
+  expect(bodyText.length, `${path} 빈/깨진 화면`).toBeGreaterThan(20);
+  expect(bodyText, `${path} 404 화면 (slug 가 DB 에 없음)`).not.toMatch(NOT_FOUND_TITLE);
 
   // 있어야 할 섹션이 조용히 빠졌는지 — 데이터 fetch 가 실패해도 페이지는 멀쩡해 보이므로 따로 본다.
   if (route.expectVisible) {
@@ -85,7 +91,7 @@ export async function smokeRoute(page: Page, route: Route) {
       if (check.minViewportWidth && width < check.minViewportWidth) continue;
       await expect(
         page.locator(check.selector).first(),
-        `${route.path} ${check.label}`,
+        `${path} ${check.label}`,
       ).toBeVisible({ timeout: 10_000 });
     }
   }
@@ -94,5 +100,5 @@ export async function smokeRoute(page: Page, route: Route) {
   const newErrors = pageErrors.filter(
     (e) => !(route.knownPageErrors ?? []).some((re) => re.test(e)),
   );
-  expect(newErrors, `${route.path} 런타임 에러`).toEqual([]);
+  expect(newErrors, `${path} 런타임 에러`).toEqual([]);
 }
