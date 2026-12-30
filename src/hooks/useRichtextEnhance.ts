@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { useBodyLabels } from "@/components/posts/BodyLabelsContext";
+import { attachEmbedResize } from "@/lib/embed";
 import { attachImageFallback } from "@/lib/imageFallback";
 
 /** 후처리 적용 표식 — React 가 innerHTML 을 다시 세팅하면 사라져서 재적용 신호가 된다 */
@@ -95,6 +96,8 @@ export function useRichtextEnhance(
       }
     };
 
+    /* 카드가 먼저 그려지면 높이 메시지를 놓치므로 아래 도구를 불러오기 전에 건다 */
+    const detachEmbedResize = attachEmbedResize(el);
     void apply();
 
     /* 방어 — React 가 이 컨테이너의 innerHTML 을 다시 세팅하면 위 후처리가 전부 사라진다.
@@ -109,6 +112,7 @@ export function useRichtextEnhance(
     return () => {
       cancelled = true;
       mo.disconnect();
+      detachEmbedResize();
       extrasCleanup?.();
       detachFallback?.();
       togglesCleanup?.();

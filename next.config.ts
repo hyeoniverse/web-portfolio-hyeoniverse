@@ -11,7 +11,7 @@ const FRAME_ANCESTORS = "'self' https://macfolio.hyeoniverse.com";
 
 /* 콘텐츠 보안 정책 — 지금은 관찰 모드(Report-Only)라 막지 않고 위반만 보고한다(/api/csp-report → 서버 로그).
    쓰는 외부 출처: Supabase(데이터 · 저장소 · 실시간), reCAPTCHA(문의), giscus(댓글), unpkg(본문 도구),
-   Vercel(분석 · 미리보기 툴바), Google Fonts · jsDelivr(글꼴), YouTube · Vimeo(본문 영상), Office 뷰어(라이브러리 미리보기).
+   Vercel(분석 · 미리보기 툴바), Google Fonts · jsDelivr(글꼴), 본문 임베드(목록은 src/lib/embed.ts), Office 뷰어(라이브러리 미리보기).
    본문 이미지는 외부 주소가 많아 https 전체를 연다. 위반이 잦아들면 Content-Security-Policy 로 바꾼다 */
 const CSP = [
   "default-src 'self'",
@@ -21,7 +21,7 @@ const CSP = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.google.com https://unpkg.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://vercel.live",
-  "frame-src 'self' blob: https://www.google.com https://giscus.app https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://view.officeapps.live.com https://*.supabase.co https://vercel.live",
+  "frame-src 'self' blob: https://www.google.com https://giscus.app https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com https://w.soundcloud.com https://platform.twitter.com https://www.instagram.com https://www.facebook.com https://www.tiktok.com https://www.figma.com https://embed.figma.com https://codepen.io https://codesandbox.io https://stackblitz.com https://maps.google.com https://view.officeapps.live.com https://*.supabase.co https://vercel.live",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
