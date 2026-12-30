@@ -36,7 +36,7 @@ export const PUBLIC_OK: ApiRoute[] = [
   { path: "/api/posts/popular-ids", shape: { kind: "object", keys: ["ids"] } },
   { path: "/api/series", shape: { kind: "array" } },
   { path: "/api/service-status", shape: { kind: "object", keys: ["translation", "aiSummary", "aiCover"] } },
-  { path: "/api/visits", shape: { kind: "object", keys: ["today", "total"] } },
+  { path: "/api/page-views", shape: { kind: "object", keys: ["today", "total"] } },
   { path: "/api/work-comments/recent", shape: { kind: "array" } },
   { path: "/api/works", shape: { kind: "object", keys: ["works", "total", "page", "totalPages"] } },
   { path: "/api/works-categories", shape: { kind: "array" } },

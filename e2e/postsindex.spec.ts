@@ -1,7 +1,14 @@
-import { test, expect } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { blockWrites, cls, clsAttr, test } from "./fixtures";
 
 /** 글 카드의 루트(카드 전체를 덮는 글 링크를 품는다, #931) */
-const POST_CARD = '[class*="PostCard-module__"][class*="__card"][data-clickable]';
+const CARD_LINK = `a${cls("cardLink")}`;
+const POST_CARD = `${cls("card")}[data-clickable]:has(${CARD_LINK})`;
+/** 사이드바 인기 글 — 순위가 붙은 글 링크 */
+const POPULAR_LINK = `a${cls("item")}[href^="/posts/"]:has(${cls("rank")})`;
+/** 배너 가운데(보이는) 슬라이드의 글 링크 */
+const CENTER_SLIDE_LINK = `:not([inert]) > a${cls("slideLink")}`;
+const cardLinks = (html: string) => html.match(new RegExp(`<a[^>]*${clsAttr("cardLink")}[^>]*href="/posts/[^"]+"`, "g")) ?? [];
 
 /**
  * 글 모음 화면(카테고리·시리즈 등)의 언어.
@@ -92,8 +99,8 @@ test.describe("글 목록 미리 그리기", () => {
     await page.addInitScript(() => {
       document.addEventListener("DOMContentLoaded", () => {
         requestAnimationFrame(() => {
-          const grid = Array.from(document.querySelectorAll('[class*="PostsGrid-module__"]'))
-            .find((el) => el.className.split(" ").some((c) => c.endsWith("__grid")));
+          const grid = Array.from(document.querySelectorAll('[class*="_grid"]'))
+            .find((el) => Array.from(el.classList).some((c) => c.endsWith("_grid")) && el.querySelector('a[class*="_cardLink"]'));
           const rects = grid ? Array.from(grid.children, (el) => el.getBoundingClientRect()) : [];
           let overlaps = 0;
           rects.forEach((a, i) => rects.slice(i + 1).forEach((b) => {
@@ -106,10 +113,10 @@ test.describe("글 목록 미리 그리기", () => {
   }
 
   test("미리 그린 HTML 에 글 카드가 있다", async ({ request }) => {
-    for (const path of ["/posts", "/posts/history"]) {
-      const html = await (await request.get(path)).text();
-      expect((html.match(/PostCard-module__\w+__card\b/g) ?? []).length, `${path} 의 글 카드`).toBeGreaterThan(0);
-    }
+    expect(cardLinks(await (await request.get("/posts")).text()).length, "/posts 의 글 카드").toBeGreaterThan(0);
+    // 기록 화면은 카드 대신 길을 따라 글 링크를 놓는다
+    const history = await (await request.get("/posts/history")).text();
+    expect(history.match(new RegExp(clsAttr("trailPost"), "g")) ?? [], "/posts/history 의 글 링크").not.toHaveLength(0);
   });
 
   test("기본 주소는 첫 쪽을 다시 받지 않고, 하이드레이션 전에도 카드가 겹치지 않는다", async ({ page }) => {
@@ -145,12 +152,12 @@ test.describe("글 목록 미리 그리기", () => {
 
   test("?page=2 는 두 번째 쪽을 받고 주소의 쪽 번호를 지킨다", async ({ page }) => {
     await page.goto("/posts", { waitUntil: "load" });
-    const pageButtons = page.locator('[class*="PostsPagination-module__"][class*="__pageBtn"]');
+    const pageButtons = page.locator(cls("pageBtn"));
     test.skip((await pageButtons.count()) < 2, "목록이 한 쪽뿐이다");
     const firstOfPage1 = await page.locator(`${POST_CARD} h2`).first().textContent();
 
     await page.goto("/posts?page=2", { waitUntil: "load" });
-    await expect(page.locator('[class*="__pageBtnActive"]')).toHaveText("2", { timeout: 30_000 });
+    await expect(page.locator(cls("pageBtnActive"))).toHaveText("2", { timeout: 30_000 });
     await expect(page.locator(`${POST_CARD} h2`).first()).not.toHaveText(firstOfPage1 ?? "");
     expect(new URL(page.url()).searchParams.get("page")).toBe("2");
   });
@@ -158,33 +165,28 @@ test.describe("글 목록 미리 그리기", () => {
 
 /* 글 카드는 카드 전체를 덮는 글 링크를 가진다(#931). 예전에는 div role="link" 에 클릭 처리만 있어 새 탭으로 열 수 없고
    키보드로 닿지 않았으며, 목록 HTML 에 글 주소 링크가 없었다. 그냥 누르면 커버가 커지는 연출로 넘어가고, ⌘·가운데 클릭은
-   브라우저가 새 탭으로 연다. 글 상세의 조회수 요청은 막는다 */
+   브라우저가 새 탭으로 연다. 쓰기 요청(방문 기록 등)은 fixtures 가 막는다 */
 test.describe("글 카드 링크", () => {
   test.setTimeout(90_000);
-  const LINK = 'a[class*="__cardLink"]';
 
-  test.beforeEach(async ({ page }) => {
-    await page.route(/\/view$/, (route) => route.abort());
-  });
 
   /** 첫 카드의 글 링크를 누른다. 링크가 카드를 덮으므로 카드 왼쪽 위(커버) 지점을 누르면 사용자가 카드를 누른 것과 같다 */
   async function clickCard(page: import("@playwright/test").Page, options: { modifiers?: ("Meta" | "Control")[]; button?: "left" | "middle" } = {}) {
-    await page.locator(POST_CARD).first().locator(LINK).click({ position: { x: 24, y: 24 }, ...options });
+    await page.locator(POST_CARD).first().locator(CARD_LINK).click({ position: { x: 24, y: 24 }, ...options });
   }
 
-  test("미리 그린 목록의 카드마다 글 주소 링크가 있다", async ({ request }) => {
-    for (const path of ["/posts", "/posts/history"]) {
-      const html = await (await request.get(path)).text();
-      const cards = (html.match(/PostCard-module__\w+__card\b/g) ?? []).length;
-      const links = (html.match(/__cardLink"[^>]*href="\/posts\/[^"]+"/g) ?? []).length;
-      expect(cards, `${path} 의 카드`).toBeGreaterThan(0);
-      expect(links, `${path} 의 글 링크`).toBe(cards);
-    }
+  test("미리 그린 목록의 카드마다 글 주소 링크가 있다", async ({ page, request }) => {
+    const html = await (await request.get("/posts")).text();
+    const cards = await page.evaluate(
+      ([source, selector]) => new DOMParser().parseFromString(source, "text/html").querySelectorAll(selector).length,
+      [html, `${cls("card")}[data-clickable]:has(h2)`]);
+    expect(cards, "카드").toBeGreaterThan(0);
+    expect(cardLinks(html).length, "글 링크").toBe(cards);
   });
 
   test("그냥 누르면 지금 탭에서 글로 넘어간다", async ({ page }) => {
     await page.goto("/posts", { waitUntil: "load" });
-    const href = await page.locator(POST_CARD).first().locator(LINK).getAttribute("href");
+    const href = await page.locator(POST_CARD).first().locator(CARD_LINK).getAttribute("href");
     expect(href).toMatch(/^\/posts\/.+/);
     await clickCard(page);
     await page.waitForURL((url) => url.pathname === href);
@@ -192,7 +194,7 @@ test.describe("글 카드 링크", () => {
 
   test("키보드로 카드 링크에 닿고 Enter 로 넘어간다", async ({ page }) => {
     await page.goto("/posts", { waitUntil: "load" });
-    const link = page.locator(POST_CARD).first().locator(LINK);
+    const link = page.locator(POST_CARD).first().locator(CARD_LINK);
     const href = await link.getAttribute("href");
     await link.focus();
     await expect(link, "초점 링").toHaveCSS("outline-style", "solid");
@@ -219,13 +221,13 @@ test.describe("글 링크 — 새 탭", () => {
     const browser = await playwright.chromium.launch({ channel: "chromium" });
     try {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-      await context.route(/\/view$/, (route) => route.abort());
+      await blockWrites(context);
       const page = await context.newPage();
       await page.goto(`${baseURL}/posts`, { waitUntil: "load" });
       const surfaces = {
-        "글 카드": page.locator(POST_CARD).first().locator('a[class*="__cardLink"]'),
-        "배너 가운데 슬라이드": page.locator('[class*="Banner-module__"] :not([inert]) > a[href^="/posts/"]').first(),
-        "사이드바 인기 글": page.locator('[class*="PopularPosts-module__"] a[href^="/posts/"]').first(),
+        "글 카드": page.locator(POST_CARD).first().locator(CARD_LINK),
+        "배너 가운데 슬라이드": page.locator(CENTER_SLIDE_LINK).first(),
+        "사이드바 인기 글": page.locator(POPULAR_LINK).first(),
       };
       for (const [name, link] of Object.entries(surfaces)) {
         await expect(link, name).toBeVisible({ timeout: 30_000 });
@@ -250,22 +252,19 @@ test.describe("글 링크 — 새 탭", () => {
    연출로 넘어간다. 보이지 않는 배너 슬라이드는 inert 라 안의 링크가 초점을 받지 않는다 */
 test.describe("글 목록 주변 링크", () => {
   test.setTimeout(90_000);
-  test.beforeEach(async ({ page }) => {
-    await page.route(/\/view$/, (route) => route.abort());
-  });
 
   test("배너 슬라이드는 글 링크이고, 보이지 않는 슬라이드의 링크는 초점을 받지 않는다", async ({ page, request }) => {
     const html = await (await request.get("/posts")).text();
-    const slides = html.match(/BannerSlide-module__\w+__slideLink" href="\/posts\/[^"]+"/g) ?? [];
+    const slides = html.match(new RegExp(`${clsAttr("slideLink")}[^>]*href="/posts/[^"]+"`, "g")) ?? [];
     test.skip(slides.length === 0, "배너가 없다");
 
     await page.goto("/posts", { waitUntil: "load" });
-    const hidden = page.locator('[class*="Banner-module__"] [inert] a[href^="/posts/"]');
+    const hidden = page.locator(`[inert] a${cls("slideLink")}`);
     for (const link of await hidden.all()) {
       await link.evaluate((el) => (el as HTMLElement).focus());
       expect(await link.evaluate((el) => document.activeElement === el), "보이지 않는 슬라이드의 링크").toBe(false);
     }
-    const center = page.locator('[class*="Banner-module__"] :not([inert]) > a[href^="/posts/"]').first();
+    const center = page.locator(CENTER_SLIDE_LINK).first();
     const href = await center.getAttribute("href");
     await center.click({ position: { x: 12, y: 12 } });
     await page.waitForURL((url) => url.pathname === href);
@@ -273,7 +272,7 @@ test.describe("글 목록 주변 링크", () => {
 
   test("사이드바 인기 글은 글 링크이고 그냥 누르면 넘어간다", async ({ page }) => {
     await page.goto("/posts", { waitUntil: "load" });
-    const link = page.locator('[class*="PopularPosts-module__"] a[href^="/posts/"]').first();
+    const link = page.locator(POPULAR_LINK).first();
     await expect(link).toBeVisible({ timeout: 30_000 });
     const href = await link.getAttribute("href");
     await link.click();
@@ -282,7 +281,7 @@ test.describe("글 목록 주변 링크", () => {
 
   test("시리즈 덱의 글은 펼쳤을 때 글 링크이고 그냥 누르면 넘어간다", async ({ page }) => {
     await page.goto("/posts", { waitUntil: "load" });
-    const card = page.locator('[class*="SeriesCard-module__"][class*="__card"]').first();
+    const card = page.locator(`${cls("card")}[data-clickable]:has(${cls("thumbStack")})`).first();
     test.skip((await card.count()) === 0, "시리즈가 없다");
     await card.hover();
     const layer = page.locator("a[data-deck-layer]").first();
@@ -296,7 +295,7 @@ test.describe("글 목록 주변 링크", () => {
 
 /* 모바일 /posts LCP(#944). 배너 첫 이미지가 LCP 요소인데, Next 16 의 priority 는 preload 만 넣고 fetchpriority 는 붙이지 않아
    Low 로 받혔다. 또 루트 레이아웃이 사이트 설정 전체를 모든 페이지의 RSC 페이로드에 실었는데, 그 가운데 /about 패널 내용과
-   태그 설명이 3분의 2 남짓이었다. 이제 모든 페이지에는 필요한 설정만 싣고, /about 은 패널 내용을 따로 받는다 */
+   태그 설명이 3분의 2 남짓이었다. 이제 모든 페이지에는 필요한 설정만 싣는다. /about 은 설정이 아니라 코드에 든 내용을 그린다 */
 test.describe("글 목록 첫 화면의 무게", () => {
   test("배너 첫 이미지는 높은 우선순위로 받는다", async ({ request }) => {
     const html = await (await request.get("/posts")).text();
@@ -304,13 +303,12 @@ test.describe("글 목록 첫 화면의 무게", () => {
     expect(img, "배너 첫 이미지").toContain('fetchPriority="high"');
   });
 
-  test("모든 페이지에 싣는 설정에서 /about 패널 내용과 태그 설명이 빠지고, /about 에는 온다", async ({ request }) => {
+  test("모든 페이지에 싣는 설정에서 /about 패널 내용과 태그 설명이 빠진다", async ({ request }) => {
     // RSC 페이로드 안의 키 — 실패해도 HTML 전체를 찍지 않게 있는지만 본다
     const has = (html: string, key: string) => html.includes(`\\"${key}\\"`);
     const posts = await (await request.get("/posts")).text();
+    expect(has(posts, "brand"), "사이트 설정은 실려 있다").toBe(true);
     expect(has(posts, "tagDescriptions"), "태그 설명").toBe(false);
     expect(has(posts, "architectureItems"), "/about 패널 내용").toBe(false);
-    const about = await (await request.get("/about")).text();
-    expect(has(about, "architectureItems"), "/about 은 패널 내용을 받는다").toBe(true);
   });
 });

@@ -1,22 +1,20 @@
-import { test, expect } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { blockWrites, cls, clsAttr, test } from "./fixtures";
 
 /**
  * 홈의 작업물 원(#933 ④). 예전에는 motion.div 에 클릭 처리만 있어 새 탭으로 열 수 없고 키보드로 닿지 않았다. 지금은 원을 덮는
  * 작업물 링크가 있고, 누르기·길게 누르기·오래 올려 두기로 넘어가는 동작은 원(바깥)이 그대로 받는다.
- * 작업물 상세로 넘어가면 조회수 POST 가 나가므로 막는다.
+ * 쓰기 요청(방문 기록 등)은 fixtures 가 막는다.
  */
 
-const CIRCLE_LINK = 'a[class*="WorksSection-module__"][class*="__circleLink"]';
+const CIRCLE_LINK = `a${cls("circleLink")}`;
 
 test.describe("홈 작업물 링크", () => {
   test.setTimeout(90_000);
-  test.beforeEach(async ({ page }) => {
-    await page.route(/\/view$/, (route) => route.abort());
-  });
 
   test("미리 그린 HTML 에 작업물 링크가 있다", async ({ request }) => {
     const html = await (await request.get("/")).text();
-    const links = html.match(/WorksSection-module__\w+__circleLink"[^>]*href="\/works\/[^"]+"/g) ?? [];
+    const links = html.match(new RegExp(`${clsAttr("circleLink")}[^>]*href="/works/[^"]+"`, "g")) ?? [];
     expect(links.length, "작업물 링크").toBeGreaterThan(0);
   });
 
@@ -48,7 +46,7 @@ test.describe("홈 작업물 링크 — 새 탭", () => {
     const browser = await playwright.chromium.launch({ channel: "chromium" });
     try {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-      await context.route(/\/view$/, (route) => route.abort());
+      await blockWrites(context);
       const page = await context.newPage();
       await page.goto(`${baseURL}/`, { waitUntil: "load" });
       const link = page.locator(CIRCLE_LINK).first();

@@ -443,5 +443,3 @@ TBT 는 줄지 않았다. `/profile` 은 전 812 · 996ms, 후 880 · 906ms 다.
 ## 화면 안전망
 
 번들 측정과 함께 쓰던 픽셀 단위 시각 회귀 테스트는 없앴다. '변경 OK · 깨짐만 방지' 방침과 맞지 않았고, 스냅샷을 갱신하지 않아 기준이 낡았다. 지금은 픽셀 비교 없이 로드 · 런타임 에러 · 에러 바운더리 · 빈 화면만 보는 스모크 e2e 를 쓴다. 대상 라우트와 실행 방법은 [testing.md](testing.md#e2e-playwright) 에 있다.
-
-알려진 결함 하나가 스모크의 허용 목록에 있다. `/profile` 은 가끔 hydration mismatch(`Hydration failed because the server rendered text didn't match the client`)를 낸다. 원인은 아직 특정하지 못했다. `e2e/routes.ts` 의 `knownPageErrors` 로 걸러 두었고, 고치면 그 항목을 지운다.

@@ -62,6 +62,10 @@ npm run test:smoke
 - `expectVisible` 로 지정한 섹션이 보이는지. 데이터를 못 받아 섹션이 조용히 빠지는 경우를 잡는다
 - 새 런타임 에러가 없는지. 이미 알려진 에러는 라우트의 `knownPageErrors` 로 거른다
 
+상세 화면의 주소는 적어 두지 않고 실행할 때 공개된 글 · 작업물 · 태그에서 고른다(`resolvePath`). 고를 것이 없으면 건너뛴다.
+
+로컬 빌드도 실제 데이터베이스에 연결된다. 그래서 공개 화면 테스트는 [`e2e/fixtures.ts`](../e2e/fixtures.ts) 의 `test` 를 써서 API 쓰기 요청(방문 기록 · 자동 번역)을 막는다. `browser.newContext()` 로 context 를 직접 만들면 `blockWrites` 를 부른다. CSS 모듈 클래스는 같은 파일의 `cls` 로 찾는다. 빌드가 붙이는 클래스 이름은 Next.js 를 올릴 때 바뀔 수 있다.
+
 `/design-system` 은 스모크 대상에서 뺐다. 화면이 아주 길고 인터랙티브 데모가 많아 안정되지 않는다. `desktop` 프로젝트의 `designsystem.spec.ts` 가 따로 본다.
 
 ### 관리자 세션 준비

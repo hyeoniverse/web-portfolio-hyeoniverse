@@ -1,3 +1,6 @@
+import type { APIRequestContext } from "@playwright/test";
+import { pickPostPath, pickTagPath, pickWorkPath } from "./fixtures";
+
 /** 스모크 e2e 대상 라우트. 리팩토링 슬라이스를 시작할 때 해당 도메인 라우트가 여기 있는지 먼저 확인한다. */
 export type VisibleCheck = {
   selector: string;
@@ -11,6 +14,8 @@ export type VisibleCheck = {
 
 export type Route = {
   path: string;
+  /** 상세처럼 DB 내용에 따라 주소가 달라지는 화면 — 열기 직전에 고른다. null 이면 건너뛴다. 이때 path 는 설명으로만 쓴다 */
+  resolvePath?: (request: APIRequestContext) => Promise<string | null>;
   /** 테스트 이름 (슬래시 대신 사용) */
   name: string;
   /** lazy 콘텐츠 발화용 스크롤 워크를 건너뛴다. 스크롤이 라우팅/애니메이션을 트리거하는 페이지용 */
@@ -44,12 +49,12 @@ export const PUBLIC_ROUTES: Route[] = [
   // GSAP 스크롤 시퀀스가 모바일에서 라우팅까지 트리거해 캡처 중 페이지가 바뀐다.
   // 스크롤 없이 첫 화면만 — 하단 회귀는 수동 QA 로 커버한다.
   { path: "/works", name: "works", skipScroll: true },
-  // 작품 상세는 DB(works 테이블)의 slug 여야 한다. 없으면 posts 상세와 같은 함정 —
-  // notFound() 가 loading.tsx 스트리밍 뒤에 실행돼 HTTP 는 200 이고, 404 제목 검사만 걸러낸다.
+  // 상세 주소는 지금 공개된 것에서 고른다(fixtures 의 pick*). 적어 둔 slug 는 글이 지워질 때마다 404 가 됐다.
   {
-    path: "/works/prism-ui",
+    path: "/works/[slug]",
+    resolvePath: pickWorkPath,
     name: "work-detail",
-    expectVisible: { selector: '[class*="infoGrid"]', label: "작품 정보 그리드 (WorkArticleView 본문)" },
+    expectVisible: { selector: "main h1", label: "작품 제목 (LandingShell)" },
   },
   // 대체 레이아웃 5종. 설정 works.layout 기본값이 flow 라 쿼리로만 닿고, 합쳐서 코드 1,600줄 · CSS 2,000줄인데
   // 여기 없으면 검사되지 않는다 (#662). 셀렉터는 각 레이아웃 모듈에만 있는 클래스로 고른다.
@@ -91,26 +96,18 @@ export const PUBLIC_ROUTES: Route[] = [
   { path: "/posts/tags", name: "posts-tags" },
   { path: "/posts/history", name: "posts-history" },
   { path: "/posts/til", name: "posts-til" },
-  // 글 상세는 DB 에 있는 slug 여야 한다. 없으면 notFound 인데 loading.tsx 스트리밍 때문에 HTTP 는 200 이라
-  // 스모크가 404 화면을 보고도 통과한다 (accessibility-checklist 가 그랬다 — 시드 재작성 9678cf42 때 사라진 글).
-  // nar-1 은 scripts/seed-series-posts.ts 로 다시 만들 수 있고 시리즈에 속해 시리즈 패널이 렌더된다.
+  // 시리즈에 속한 글을 골라야 시리즈 패널이 렌더된다.
   // 패널은 방문자 세션에서 /api/series/<id> 가 성공해야 뜬다 — anon RLS 가 빠지면 조용히 사라지므로(#652) 보이는지 확인한다.
   {
-    path: "/posts/nar-1",
+    path: "/posts/[slug]",
+    resolvePath: (request) => pickPostPath(request),
     name: "post-detail",
     expectVisible: { selector: '[class*="seriesBox"]', label: "시리즈 패널 (방문자 세션에서 /api/series/<id> 실패 시 사라짐, #652)" },
   },
   // 태그별 목록(TagPageClient · TagPage.module.css)은 이 라우트로만 렌더된다. Phase 4-2(posts 슬라이스) 안전망.
-  // 글이 0개면 notFound 라 실제 글이 달린 태그를 고정한다.
-  { path: "/posts/tags/TypeScript", name: "post-tag" },
-  {
-    path: "/profile",
-    name: "profile",
-    // 간헐적 hydration mismatch("server rendered text didn't match the client")가 재현된다.
-    // Phase 0 에서 발견한 기존 결함이라 baseline 을 막지 않도록 허용 목록에 둔다.
-    // 원인 특정과 수정은 별도 이슈. 고친 뒤 이 항목을 제거할 것.
-    knownPageErrors: [/Hydration failed/],
-  },
+  // 글이 0개면 notFound 라 실제 글이 달린 태그를 고른다.
+  { path: "/posts/tags/[tag]", resolvePath: pickTagPath, name: "post-tag" },
+  { path: "/profile", name: "profile" },
   { path: "/privacy", name: "privacy" },
   // /design-system 은 제외. 2만 px 초장문 + 인터랙티브 데모(useState 59개)로
   // fullPage 는 물론 뷰포트 캡처도 안정화되지 않는다. 안정화 비용 > 회귀 감시 가치.

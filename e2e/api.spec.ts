@@ -1,4 +1,5 @@
 import { test, expect, type APIResponse } from "@playwright/test";
+import { clsAttr } from "./fixtures";
 import {
   PUBLIC_OK,
   PUBLIC_NEEDS_PARAM,
@@ -162,7 +163,7 @@ test.describe("비로그인 — 상세 커버", () => {
     const post = body.posts?.find((p) => p.cover_image);
     test.skip(!post, "커버가 있는 글이 없다");
     const html = await (await request.get(`/posts/${post!.slug}`)).text();
-    const heroes = html.match(/<div class="[^"]*DetailLayout-module__[\w-]+__hero"[^>]*>/g) ?? [];
+    const heroes = html.match(new RegExp(`<div[^>]*${clsAttr("hero")}[^>]*>`, "g")) ?? [];
     expect(heroes.length, "커버 감싸개").toBeGreaterThan(0);
     expect(heroes.filter((h) => /opacity:\s*0[;"]/.test(h)), "opacity 0 으로 나간 커버").toEqual([]);
   });
@@ -192,6 +193,6 @@ test.describe("비로그인 — 글 상세의 관련 작업물", () => {
     }
     test.skip(!slug, "관련 작업물이 있는 글이 없다");
     const html = await (await request.get(`/posts/${slug}`)).text();
-    expect((html.match(/RelatedWorksCarousel-module__[\w-]+__relatedCard[" ]/g) ?? []).length, "캐러셀 카드").toBeGreaterThan(0);
+    expect((html.match(new RegExp(clsAttr("relatedCard"), "g")) ?? []).length, "캐러셀 카드").toBeGreaterThan(0);
   });
 });
