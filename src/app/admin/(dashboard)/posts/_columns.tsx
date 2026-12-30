@@ -56,7 +56,7 @@ export function createPostColumns(t: TFunction, onTogglePublished?: (post: Post)
       render: (post) => (
         <div className={ts.colThumb}>
           {/* 커버가 없어도 깨졌을 때와 같은 공용 대체 이미지(lib/imageFallback) */}
-            <MediaThumb src={post.cover_image || IMAGE_FALLBACK_SRC} fill sizes="48px" unoptimized={false} className={ts.thumbImg} />
+            <MediaThumb src={post.cover_image || IMAGE_FALLBACK_SRC} fill sizes="128px" unoptimized={false} className={ts.thumbImg} />
         </div>
       ),
       skeletonWidth: "64px",
@@ -187,7 +187,7 @@ export function createTrashColumns(
       render: (post) => (
         <div className={st.colThumb}>
           {/* 커버가 없어도 깨졌을 때와 같은 공용 대체 이미지(lib/imageFallback) */}
-            <MediaThumb src={post.cover_image || IMAGE_FALLBACK_SRC} fill sizes="48px" unoptimized={false} className={st.thumbImg} />
+            <MediaThumb src={post.cover_image || IMAGE_FALLBACK_SRC} fill sizes="128px" unoptimized={false} className={st.thumbImg} />
         </div>
       ),
       skeletonWidth: "64px",
@@ -265,7 +265,7 @@ export function createSeriesColumns(
       render: (s) => (
         <div className={st.colThumb}>
           {/* 커버가 없어도 깨졌을 때와 같은 공용 대체 이미지(lib/imageFallback) */}
-            <MediaThumb src={s.cover_image || IMAGE_FALLBACK_SRC} fill sizes="48px" className={st.thumbImg} />
+            <MediaThumb src={s.cover_image || IMAGE_FALLBACK_SRC} fill sizes="128px" className={st.thumbImg} />
         </div>
       ),
       skeletonWidth: "64px",

@@ -479,7 +479,7 @@ export default function AdminWorksPage() {
         render: (work) => (
           <div className={ts.colThumb}>
             {/* 이미지가 없어도 깨졌을 때와 같은 공용 대체 이미지(lib/imageFallback) */}
-            <MediaThumb src={work.image || IMAGE_FALLBACK_SRC} fill sizes="48px" className={ts.thumbImg} />
+            <MediaThumb src={work.image || IMAGE_FALLBACK_SRC} fill sizes="128px" className={ts.thumbImg} />
           </div>
         ),
         skeletonWidth: "64px",
@@ -580,7 +580,7 @@ export default function AdminWorksPage() {
       className: st.colThumbWrap,
       render: (work) => (
         <div className={st.colThumb}>
-          <MediaThumb src={work.image || IMAGE_FALLBACK_SRC} fill sizes="48px" className={st.thumbImg} />
+          <MediaThumb src={work.image || IMAGE_FALLBACK_SRC} fill sizes="128px" className={st.thumbImg} />
         </div>
       ),
       skeletonWidth: "64px",

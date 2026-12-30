@@ -490,12 +490,11 @@
     content: none;
   }
 
+  /* 넓은 표처럼 썸네일은 줄의 위아래 선까지 채우고, 여백은 글자에만 둔다 */
   .row .colThumbWrap {
     flex: none;
-    align-self: center;
     width: var(--size-56);
-    height: var(--size-56);
-    margin: 0;
+    margin-block: calc(-1 * var(--spacing-12));
   }
 
   .row .colMain {
@@ -503,7 +502,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-4) var(--spacing-12);
+    gap: var(--spacing-4) var(--spacing-8);
     min-width: 0;
   }
 
