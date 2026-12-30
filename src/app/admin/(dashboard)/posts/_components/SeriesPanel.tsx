@@ -18,7 +18,7 @@ import { ModalConfirm } from "@/components/ui/ModalTemplates";
 import { sendAction, sendActions, notifyFailures, tryRequest } from "@/lib/sendAction";
 import { CodedError } from "@/lib/apiError";
 import { SeriesDeleteModal } from "./PostModals";
-import { createSeriesColumns } from "../_columns";
+import { createSeriesColumns, createSeriesRowMenu } from "../_columns";
 import { searchTypeOptions, pageSizeOptions, matchesSearch, useSubTableControls, type SearchType } from "./subTableControls";
 import styles from "../AdminPosts.module.css";
 
@@ -26,6 +26,7 @@ type Props = {
   /** 시리즈 목록. 글 목록 화면의 시리즈 필터도 같은 목록을 쓰기 때문에 바깥에서 받아온다. */
   seriesList: Series[];
   loading: boolean;
+  loadFailed: boolean;
   /** 화면 전체를 덮는 대기 표시 — 일괄 삭제처럼 오래 걸리는 작업 동안 켠다. */
   busy: boolean;
   setBusy: (v: boolean) => void;
@@ -43,7 +44,7 @@ type Props = {
  * 정렬·검색·쪽 번호처럼 이 패널 안에서만 쓰이는 상태를 스스로 들고 있다.
  * 바깥은 시리즈 목록과 새로고침 방법만 넘긴다.
  */
-export default function SeriesPanel({ seriesList, loading, busy, setBusy, onRefresh, onReorder, onDeleted }: Props) {
+export default function SeriesPanel({ seriesList, loading, loadFailed, busy, setBusy, onRefresh, onReorder, onDeleted }: Props) {
   const { t, language } = useLanguage();
   const categories = useCategories();
   const { openModal } = useModalStore();
@@ -127,6 +128,8 @@ export default function SeriesPanel({ seriesList, loading, busy, setBusy, onRefr
         }
         allItems={filtered}
         columns={columns}
+        getTitle={(s) => s.title}
+        rowMenu={createSeriesRowMenu(t, handleDelete, handleExport)}
         gridTemplate="28px 64px 1fr 80px 60px 80px 180px"
         selected={selected}
         onSelectChange={setSelected}
@@ -171,6 +174,8 @@ export default function SeriesPanel({ seriesList, loading, busy, setBusy, onRefr
         onPageChange={setPage}
         emptyMessage={t("admin.posts.noSeriesYet")}
         loading={loading}
+        loadFailed={loadFailed}
+        onRetry={onRefresh}
         filterBar={
           <div className={shell.filterBar}>
             <SegmentedControl

@@ -13,12 +13,18 @@
   font: var(--font-body-sm);
   color: var(--text-primary);
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .item:hover,
 .itemActive {
   background: var(--bg-tertiary);
+}
+
+.item.itemDanger,
+.item.itemDanger .itemIcon {
+  color: var(--text-accent);
 }
 
 .item:disabled {

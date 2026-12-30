@@ -8,7 +8,7 @@ import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 function ConditionalLayoutGroup({ enabled, children }: { enabled: boolean; children: ReactNode }) {
   return enabled ? <LayoutGroup>{children}</LayoutGroup> : <>{children}</>;
 }
-import { GripVertical, Lock } from "@/components/icons";
+import { GripVertical, Lock, Pencil, Trash2 } from "@/components/icons";
 import { useModalStore } from "@/stores/modalStore";
 import Button from "@/components/ui/Button";
 import Checkbox from "@/components/ui/Checkbox";
@@ -16,8 +16,9 @@ import CloseButton from "@/components/ui/CloseButton";
 import { Skeleton, SkeletonLine } from "@/components/ui/Skeleton";
 import { ModalPrompt } from "@/components/ui/ModalTemplates";
 import Pagination from "@/components/ui/Pagination";
+import LoadError from "@/components/admin/LoadError";
 import EditableRowNumber from "./EditableRowNumber";
-import RowActionsMenu from "./RowActionsMenu";
+import RowActionsMenu, { type RowMenuItem } from "./RowActionsMenu";
 import styles from "./AdminTable.module.css";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { fillTemplate } from "@/utils/format";
@@ -46,6 +47,8 @@ export interface AdminTableColumn<T> {
   skeletonWidth?: string;
   /** 로딩 스켈레톤 모양 — "box" 는 썸네일처럼 사각형 블록으로 렌더 (기본 "line") */
   skeletonShape?: "line" | "box";
+  /** 좁은 화면에서는 머리줄이 없다 — 숫자만으로 뜻을 알 수 없는 값 앞에 열 이름을 붙인다 */
+  narrowLabel?: boolean;
 }
 
 interface AdminTableLabels {
@@ -87,6 +90,9 @@ export interface AdminTableProps<T extends { id: string; published: boolean }> {
   footerExtra?: ReactNode;
   gridTemplate: string;
   loading?: boolean;
+  /** 목록을 불러오지 못했는가 — 빈 목록 대신 오류와 다시 시도를 보인다(onRetry 와 함께) */
+  loadFailed?: boolean;
+  onRetry?: () => void;
   emptyMessage?: string;
   skeletonRows?: number;
   labels: AdminTableLabels;
@@ -117,6 +123,8 @@ export interface AdminTableProps<T extends { id: string; published: boolean }> {
   showRowNumbers?: boolean;
   getRowLabel?: (item: T, index: number) => string | number;
   highlightId?: string | null;
+  /** 좁은 화면의 ⋯ 메뉴에서 수정과 이동 사이에 놓을 항목 — 보기 · 발행 전환처럼 넓은 화면에서는 열로 있는 것 */
+  rowMenu?: (item: T) => RowMenuItem[];
   children?: ReactNode;
 }
 
@@ -133,6 +141,8 @@ export default function AdminTable<T extends { id: string; published: boolean }>
   footerExtra,
   gridTemplate,
   loading = false,
+  loadFailed = false,
+  onRetry,
   emptyMessage = "No items yet",
   skeletonRows = 6,
   labels,
@@ -151,6 +161,7 @@ export default function AdminTable<T extends { id: string; published: boolean }>
   rowDisabled,
   onDenied,
   highlightId,
+  rowMenu,
   children,
 }: AdminTableProps<T>) {
   const router = useRouter();
@@ -171,6 +182,12 @@ export default function AdminTable<T extends { id: string; published: boolean }>
       highlightRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }, [highlightId, items]);
+
+  /* 제목부터는 한 묶음(.colMain)으로 감싼다. 넓은 화면에서는 display: contents 라 칸이 그대로 열에 놓이고,
+     좁은 화면에서는 썸네일 옆에 제목과 작은 정보 한 줄로 쌓인다 */
+  const mainStart = Math.max(0, columns.findIndex((c) => c.key === "title"));
+  const leadColumns = columns.slice(0, mainStart);
+  const mainColumns = columns.slice(mainStart);
 
   const hasNumCol = onReorder || showRowNumbers;
   // 체크박스 열은 내용(체크박스)에 맞춰 — 고정 28px 대신 max-content.
@@ -265,8 +282,8 @@ export default function AdminTable<T extends { id: string; published: boolean }>
     router.push(`${editBasePath}/${item.id}/edit`);
   };
 
-  const handleDeleteClick = (item: T, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleDeleteClick = (item: T, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     /* 권한 확인이 확인 모달보다 먼저다. 뒤에 두면 "정말 삭제할까요" 를 거친 뒤에야
        권한이 없다고 알리게 된다. */
     if (rowDisabled?.(item)) { onDenied?.(item); return; }
@@ -292,6 +309,22 @@ export default function AdminTable<T extends { id: string; published: boolean }>
 
   const gridStyle = { "--_grid": effectiveGrid } as React.CSSProperties;
 
+  const skeletonCell = (col: AdminTableColumn<T>) => (
+    <span key={col.key} className={col.className}>
+      {col.skeletonShape === "box" ? (
+        /* 실제 썸네일은 64px 각진 네모다 — 48px 짜리에 24px(2xl) 곡률을 주면 정원이 되어
+           불러오는 동안 동그란 자리가 보였다가 네모가 들어선다 */
+        <Skeleton
+          width={col.skeletonWidth ?? "64px"}
+          height="64px"
+          borderRadius="0"
+        />
+      ) : (
+        <SkeletonLine width={col.skeletonWidth ?? "60%"} />
+      )}
+    </span>
+  );
+
   /* ── Loading skeleton ── */
   if (loading) {
     return (
@@ -311,24 +344,11 @@ export default function AdminTable<T extends { id: string; published: boolean }>
               className={styles.row}
               style={{ pointerEvents: "none" }}
             >
-              <span><SkeletonLine width="16px" /></span>
-              {hasNumCol && <span><SkeletonLine width="16px" /></span>}
-              {columns.map((col) => (
-                <span key={col.key} className={col.className}>
-                  {col.skeletonShape === "box" ? (
-                    /* 실제 썸네일은 64px 각진 네모다 — 48px 짜리에 24px(2xl) 곡률을 주면 정원이 되어
-                       불러오는 동안 동그란 자리가 보였다가 네모가 들어선다 */
-                    <Skeleton
-                      width={col.skeletonWidth ?? "64px"}
-                      height="64px"
-                      borderRadius="0"
-                    />
-                  ) : (
-                    <SkeletonLine width={col.skeletonWidth ?? "60%"} />
-                  )}
-                </span>
-              ))}
-              <span>
+              <span className={styles.colCheck}><SkeletonLine width="16px" /></span>
+              {hasNumCol && <span className={styles.rowNum}><SkeletonLine width="16px" /></span>}
+              {leadColumns.map(skeletonCell)}
+              <span className={styles.colMain}>{mainColumns.map(skeletonCell)}</span>
+              <span className={styles.colActions}>
                 <SkeletonLine width="90px" />
               </span>
             </div>
@@ -337,6 +357,8 @@ export default function AdminTable<T extends { id: string; published: boolean }>
       </div>
     );
   }
+
+  if (loadFailed && onRetry) return <LoadError onRetry={onRetry} />;
 
   /* ── Empty ── */
   if (items.length === 0) {
@@ -405,6 +427,22 @@ export default function AdminTable<T extends { id: string; published: boolean }>
           const isDragging = dragIdx === i;
           const isOver =
             overIdx === i && dragIdx !== null && dragIdx !== i;
+          const menuProps = {
+            /* 이동도 쓰기라 권한이 없으면 메뉴에서 아예 뺀다 */
+            onMove: onMove && getRowLabel && !rowDisabled?.(item) ? (newOrder: number) => onMove(item, newOrder) : undefined,
+            currentOrder: getRowLabel ? Number(getRowLabel(item, i)) || 0 : 0,
+            totalCount: rowLabelMax ?? items.length,
+            onExport: onBulkExport ? () => onBulkExport([item.id]) : undefined,
+            labels: {
+              menuTitle: labels.actions,
+              move: labels.move,
+              moveCurrent: labels.moveCurrent,
+              moveToTop: labels.moveToTop,
+              moveToBottom: labels.moveToBottom,
+              apply: labels.apply,
+              export: labels.exportItem,
+            },
+          };
           return (
             <motion.div
               key={item.id}
@@ -557,11 +595,18 @@ export default function AdminTable<T extends { id: string; published: boolean }>
                   )}
                 </span>
               )}
-              {columns.map((col) => (
+              {leadColumns.map((col) => (
                 <span key={col.key} className={col.className}>
                   {col.render(item, item.published)}
                 </span>
               ))}
+              <span className={styles.colMain}>
+                {mainColumns.map((col) => (
+                  <span key={col.key} className={col.className} data-label={col.narrowLabel ? col.label : undefined}>
+                    {col.render(item, item.published)}
+                  </span>
+                ))}
+              </span>
               <span
                 className={styles.colActions}
                 /* 미리보기 훅이 "이 탭은 관리 버튼을 향한 것" 을 알아볼 표식.
@@ -569,47 +614,51 @@ export default function AdminTable<T extends { id: string; published: boolean }>
                 data-row-actions
                 onClick={(e) => e.stopPropagation()}
               >
-                {rowDisabled?.(item) ? (
-                  /* 열 수 없는 글이라 링크로 두지 않는다 — 이동한 뒤 403 화면을 보여 주는 것보다
-                     여기서 바로 이유를 알리는 편이 짧다. */
+                <span className={styles.actionsWide}>
+                  {rowDisabled?.(item) ? (
+                    /* 열 수 없는 글이라 링크로 두지 않는다 — 이동한 뒤 403 화면을 보여 주는 것보다
+                       여기서 바로 이유를 알리는 편이 짧다. */
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={(e) => { e.stopPropagation(); onDenied?.(item); }}
+                    >
+                      {labels.edit}
+                    </Button>
+                  ) : (
+                    <Button
+                      href={`${editBasePath}/${item.id}/edit`}
+                      variant="outline"
+                    >
+                      {labels.edit}
+                    </Button>
+                  )}
                   <Button
-                    type="button"
                     variant="outline"
-                    onClick={(e) => { e.stopPropagation(); onDenied?.(item); }}
+                    tone="danger"
+                    onClick={(e) => handleDeleteClick(item, e)}
                   >
-                    {labels.edit}
+                    {labels.delete}
                   </Button>
-                ) : (
-                  <Button
-                    href={`${editBasePath}/${item.id}/edit`}
-                    variant="outline"
-                  >
-                    {labels.edit}
-                  </Button>
-                )}
-                <Button
-                  variant="outline"
-                  tone="danger"
-                  onClick={(e) => handleDeleteClick(item, e)}
-                >
-                  {labels.delete}
-                </Button>
-                <RowActionsMenu
-                  /* 이동도 쓰기라 권한이 없으면 메뉴에서 아예 뺀다 */
-                  onMove={onMove && getRowLabel && !rowDisabled?.(item) ? (newOrder) => onMove(item, newOrder) : undefined}
-                  currentOrder={getRowLabel ? Number(getRowLabel(item, i)) || 0 : 0}
-                  totalCount={rowLabelMax ?? items.length}
-                  onExport={onBulkExport ? () => onBulkExport([item.id]) : undefined}
-                  labels={{
-                    menuTitle: labels.actions,
-                    move: labels.move,
-                    moveCurrent: labels.moveCurrent,
-                    moveToTop: labels.moveToTop,
-                    moveToBottom: labels.moveToBottom,
-                    apply: labels.apply,
-                    export: labels.exportItem,
-                  }}
-                />
+                  <RowActionsMenu {...menuProps} />
+                </span>
+                {/* 좁은 화면 — 줄마다 단추를 늘어놓지 않고 ⋯ 하나에 모은다 */}
+                <span className={styles.actionsNarrow}>
+                  <RowActionsMenu
+                    {...menuProps}
+                    sheetTitle={getTitle(item)}
+                    before={[
+                      {
+                        key: "edit",
+                        icon: <Pencil size={14} />,
+                        label: labels.edit,
+                        onClick: () => { if (rowDisabled?.(item)) onDenied?.(item); else handleRowClick(item); },
+                      },
+                      ...(rowMenu?.(item) ?? []),
+                    ]}
+                    after={[{ key: "delete", icon: <Trash2 size={14} />, label: labels.delete, danger: true, onClick: () => handleDeleteClick(item) }]}
+                  />
+                </span>
               </span>
             </motion.div>
           );

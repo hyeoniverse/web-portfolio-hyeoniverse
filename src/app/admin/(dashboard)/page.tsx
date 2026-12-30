@@ -53,6 +53,8 @@ import CategoryDonut from "./_components/CategoryDonut";
 import DailyViewsChart from "./_components/DailyViewsChart";
 import DevicesBreakdown from "./_components/DevicesBreakdown";
 import TrafficChannels from "./_components/TrafficChannels";
+import { useLatestRequest } from "@/hooks/useLatestRequest";
+import { fetchJson } from "@/lib/fetchJson";
 import { errorFromResponse, errorText } from "@/lib/apiError";
 import { fillTemplate, formatDwell } from "@/utils/format";
 import { localizeReportReason } from "@/lib/reportReasons";
@@ -116,20 +118,20 @@ export default function AdminDashboard() {
   // 댓글 신고 — 대시보드 미리보기 + pending 배지. 기존 /api/admin/reports 재사용(대시보드 API 와 분리).
   const [reports, setReports] = useState<Report[]>([]);
   const [reportPendingCount, setReportPendingCount] = useState(0);
+  const [reportsFailed, setReportsFailed] = useState(false);
+  const beginReports = useLatestRequest();
+  const fetchReports = useCallback(async () => {
+    const isLatest = beginReports();
+    const j = await fetchJson<{ reports?: Report[]; pendingCount?: number }>("/api/admin/reports?status=pending");
+    if (!isLatest()) return;
+    setReportsFailed(!j);
+    if (!j) return;
+    setReports(j.reports ?? []);
+    setReportPendingCount(j.pendingCount ?? 0);
+  }, [beginReports]);
   useEffect(() => {
-    let alive = true;
-    fetch("/api/admin/reports?status=pending")
-      .then((r) => r.json())
-      .then((j) => {
-        if (!alive) return;
-        setReports((j.reports ?? []) as Report[]);
-        setReportPendingCount(j.pendingCount ?? 0);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
+    fetchReports();
+  }, [fetchReports]);
 
   /* AI·외부 서비스 — 최근 24시간 실패 수와 꺼진 공급자 수. 기록·상태는 소유자만 볼 수 있어(403) 그 밖에는 줄을 그리지 않는다 */
   const [service, setService] = useState<{ fails24h: number; total24h: number; off: number } | null>(null);
@@ -203,7 +205,7 @@ export default function AdminDashboard() {
           {/* 알림 페이지의 새로고침과 같은 꼴 — outline md · 아이콘 13 · 불러오는 동안 아이콘이 돈다 */}
           <Button
             variant="outline"
-            onClick={fetchData}
+            onClick={() => { void fetchData(); void fetchReports(); }}
             disabled={loading}
             icon={<RefreshCw size={13} strokeWidth={1.8} className={loading ? styles.refreshSpinning : undefined} />}
           >
@@ -684,7 +686,11 @@ export default function AdminDashboard() {
           )}
         </SectionHeader>
         <Panel className={styles.panelCell}>
-          {reports.length === 0 ? (
+          {reportsFailed ? (
+            <p className={styles.muted} role="alert">
+              <T k="admin.common.listLoadFailed" />
+            </p>
+          ) : reports.length === 0 ? (
             <p className={styles.muted}>
               <T k="admin.dashboard.noPendingReports" />
             </p>

@@ -10,8 +10,8 @@ import { usePopoverRef } from "@/hooks/useTopLayer";
 import MediaThumb from "@/components/admin/MediaThumb";
 import HighlightedText from "@/components/ui/HighlightedText";
 import { SearchHighlightProvider } from "@/providers/SearchHighlightProvider";
-import { Trash2, Plus, ExternalLink, Folder } from "@/components/icons";
-import { useLanguage } from "@/providers/LanguageProvider";
+import { CalendarPlus, ExternalLink, Eye, EyeOff, Folder, Plus, RotateCcw, Trash2 } from "@/components/icons";
+import { useLanguage, type TFunction } from "@/providers/LanguageProvider";
 import { getTrashDaysLeft } from "@/utils/trash";
 import { formatProjectNumber } from "@/utils/formatProjectNumber";
 import { fillTemplate } from "@/utils/format";
@@ -24,6 +24,7 @@ import SegmentedControl from "@/components/ui/SegmentedControl";
 import Button from "@/components/ui/Button";
 import ButtonGroup from "@/components/ui/ButtonGroup";
 import AccessRequestModal from "@/components/admin/AccessRequestModal";
+import { useLatestRequest } from "@/hooks/useLatestRequest";
 import { useMyRole } from "@/hooks/useMyRole";
 import AdminListShell, {
   adminShellStyles as shell,
@@ -42,6 +43,7 @@ import { useModalStore } from "@/stores/modalStore";
 import { ModalConfirm } from "@/components/ui/ModalTemplates";
 import BulkCategoryModal from "@/components/admin/BulkCategoryModal";
 import type { BilingualCategory, PublishCounts } from "@/types/common";
+import { fetchJson } from "@/lib/fetchJson";
 import { sendAction, sendActions } from "@/lib/sendAction";
 import styles from "./AdminWorks.module.css";
 import Pressable from "@/components/ui/Pressable";
@@ -136,6 +138,15 @@ function PreviewTooltip({
   );
 }
 
+/** 발행된 작업물은 공개 상세로, 임시저장은 관리자 미리보기로 — 표의 보기 아이콘과 ⋯ 메뉴가 함께 쓴다 */
+function workView(t: TFunction, work: Work) {
+  const live = work.published && (work.slug || work.id);
+  return {
+    href: live ? `/works/${work.slug || work.id}` : `/admin/works/preview?fetch=${encodeURIComponent(work.id)}`,
+    label: t(live ? "admin.works.viewDetail" : "admin.works.previewDraft"),
+  };
+}
+
 export default function AdminWorksPage() {
   /* 목록은 로그인한 멤버 누구나 본다. 편집만 막는다 — 관리자이거나 그 작업물의 작성자여야 한다.
      서버의 requirePostAccess 와 works_admin_update 정책이 같은 규칙(can_edit_work)을 쓴다.
@@ -171,6 +182,8 @@ export default function AdminWorksPage() {
   const siteConf = useSiteConfig();
   const router = useRouter();
   const [works, setWorks] = useState<Work[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [trashFailed, setTrashFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -250,8 +263,12 @@ export default function AdminWorksPage() {
       .catch(() => {});
   }, []);
 
+  const beginWorks = useLatestRequest();
+  const beginTrash = useLatestRequest();
+
   /** silent — 목록을 스켈레톤으로 바꾸지 않고 뒤에서 맞춘다(순서 바꾼 뒤 등 화면에 이미 반영한 변경) */
   const fetchWorks = useCallback(async ({ silent = false }: { silent?: boolean } = {}) => {
+    const isLatest = beginWorks({ supersede: !silent });
     if (!silent) setLoading(true);
     const params = new URLSearchParams({
       all: "true",
@@ -268,14 +285,18 @@ export default function AdminWorksPage() {
       params.set("searchType", searchType);
       params.set("syntaxMode", syntaxMode);
     }
-    const res = await fetch(`/api/works?${params}`);
-    const data = await res.json();
-    setWorks(data.works ?? []);
-    setTotalPages(data.totalPages ?? 1);
-    setTotalCount(data.total ?? data.works?.length ?? 0);
-    if (data.counts) setCounts(data.counts);
+    const data = await fetchJson<{ works?: Work[]; total?: number; totalPages?: number; counts?: PublishCounts }>(`/api/works?${params}`);
+    if (!isLatest()) return;
+    if (data) {
+      setWorks(data.works ?? []);
+      setTotalPages(data.totalPages ?? 1);
+      setTotalCount(data.total ?? data.works?.length ?? 0);
+      if (data.counts) setCounts(data.counts);
+    }
+    /* 조용히 맞추다 실패하면 보이던 목록을 그대로 둔다 */
+    if (data || !silent) setLoadFailed(!data);
     if (!silent) setLoading(false);
-  }, [page, perPage, sort, filterCategory, filterNature, filterYear, search, searchType, syntaxMode]);
+  }, [beginWorks, page, perPage, sort, filterCategory, filterNature, filterYear, search, searchType, syntaxMode]);
 
   /* 순서 바꾸기 — 화면에는 곧바로 반영하고, 서버 저장은 뒤에서 차례로 한다. 예전엔 저장이 다 끝날 때까지 기다린 뒤
      목록을 스켈레톤과 함께 다시 불러와, 여러 개를 연달아 옮기면 매번 기다리고 깜빡였다.
@@ -299,10 +320,12 @@ export default function AdminWorksPage() {
   /* setTrashWorks 는 바뀌지 않는 값이지만 React Compiler 가 의존성으로 추론한다. 적지 않으면 추론과 달라
      이 화면의 최적화를 건너뛴다(preserve-manual-memoization) */
   const fetchTrash = useCallback(async () => {
-    const res = await fetch("/api/works?trash=true&limit=100");
-    const data = await res.json();
-    setTrashWorks(data.works ?? []);
-  }, [setTrashWorks]);
+    const isLatest = beginTrash();
+    const data = await fetchJson<{ works?: Work[] }>("/api/works?trash=true&limit=100");
+    if (!isLatest()) return;
+    setTrashFailed(!data);
+    if (data) setTrashWorks(data.works ?? []);
+  }, [beginTrash, setTrashWorks]);
 
   useEffect(() => {
     fetchWorks();
@@ -456,7 +479,7 @@ export default function AdminWorksPage() {
         render: (work) => (
           <div className={ts.colThumb}>
             {/* 이미지가 없어도 깨졌을 때와 같은 공용 대체 이미지(lib/imageFallback) */}
-            <MediaThumb src={work.image || IMAGE_FALLBACK_SRC} fill sizes="48px" className={ts.thumbImg} />
+            <MediaThumb src={work.image || IMAGE_FALLBACK_SRC} fill sizes="128px" className={ts.thumbImg} />
           </div>
         ),
         skeletonWidth: "64px",
@@ -475,11 +498,10 @@ export default function AdminWorksPage() {
         className: ts.colView,
         /* 발행된 글은 공개 상세로, 임시저장은 같은 자리 같은 단추로 관리자 미리보기를 연다 */
         render: (work) => {
-          const live = work.published && (work.slug || work.id);
-          const label = t(live ? "admin.works.viewDetail" : "admin.works.previewDraft");
+          const { href, label } = workView(t, work);
           return (
             <a
-              href={live ? `/works/${work.slug || work.id}` : `/admin/works/preview?fetch=${encodeURIComponent(work.id)}`}
+              href={href}
               target="_blank"
               rel="noopener noreferrer"
               className={ts.viewBtn}
@@ -503,7 +525,7 @@ export default function AdminWorksPage() {
       {
         key: "status",
         label: t("admin.works.tableStatus"),
-        className: ts.colMeta,
+        className: `${ts.colMeta} ${ts.colStatus}`,
         render: (work) => (
           <StatusBadge
             variant={work.published ? "published" : "draft"}
@@ -558,7 +580,7 @@ export default function AdminWorksPage() {
       className: st.colThumbWrap,
       render: (work) => (
         <div className={st.colThumb}>
-          <MediaThumb src={work.image || IMAGE_FALLBACK_SRC} fill sizes="48px" className={st.thumbImg} />
+          <MediaThumb src={work.image || IMAGE_FALLBACK_SRC} fill sizes="128px" className={st.thumbImg} />
         </div>
       ),
       skeletonWidth: "64px",
@@ -616,6 +638,12 @@ export default function AdminWorksPage() {
         onToggle={() => { if (!trashOpen) fetchTrash(); setTrashOpen((v) => !v); }}
         allItems={filteredTrash}
         columns={trashColumns}
+        getTitle={(w) => w.title}
+        rowMenu={(w) => [
+          { key: "restore", icon: <RotateCcw size={14} />, label: t("admin.works.trashRestore"), onClick: () => { void handleRestore(w.id); } },
+          { key: "extend", icon: <CalendarPlus size={14} />, label: t("admin.works.trashExtend"), onClick: () => { void handleExtend(w.id); } },
+          { key: "purge", icon: <Trash2 size={14} />, label: t("admin.works.trashPurge"), danger: true, onClick: () => handlePurge(w.id, w.title || t("admin.works.untitled")) },
+        ]}
         gridTemplate="28px 64px 1fr 100px 180px"
         selected={trashSelected}
         onSelectChange={setTrashSelected}
@@ -665,6 +693,8 @@ export default function AdminWorksPage() {
         perPage={trashPerPage}
         onPageChange={setTrashPage}
         emptyMessage={t("admin.works.trashEmpty")}
+        loadFailed={trashFailed}
+        onRetry={fetchTrash}
         /* 글 휴지통과 같게 — 올리면 미리보기 툴팁, 누르면 미리보기를 새 탭으로 연다.
            휴지통 항목은 편집 화면이 아니라 미리보기로 연다. 미리보기가 id 로 불러온 작업물이 지워진 것이면
            위에 복구·영구 삭제 막대를 띄운다(admin/(preview)/works/preview). */
@@ -900,6 +930,8 @@ export default function AdminWorksPage() {
         getRowLabel={(w) => String(w.sort_order)}
         loading={loading}
         emptyMessage={t("admin.works.noWorksYet")}
+        loadFailed={loadFailed}
+        onRetry={() => { void fetchWorks(); }}
         skeletonRows={4}
         labels={labels}
         page={page}
@@ -908,6 +940,15 @@ export default function AdminWorksPage() {
         onRowHover={handleRowHover}
         onRowLeave={handleRowLeave}
         onRowClick={(w: Work, e) => { if (guardWritable([w])) handleRowClick(w, e); }}
+        rowMenu={(w: Work) => [
+          { key: "view", icon: <ExternalLink size={14} />, ...workView(t, w) },
+          {
+            key: "publish",
+            icon: w.published ? <EyeOff size={14} /> : <Eye size={14} />,
+            label: t(w.published ? "admin.works.unpublishedTooltip" : "admin.works.publishedTooltip"),
+            onClick: () => { void handleToggleWorkPublished(w); },
+          },
+        ]}
         rowDisabled={(w: Work) => !canEdit(w)}
         onDenied={(w: Work) => openDeniedModal([w])}
       />

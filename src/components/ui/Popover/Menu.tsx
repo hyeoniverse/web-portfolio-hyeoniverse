@@ -17,6 +17,10 @@ interface MenuItemProps {
   className?: string;
   /** 지금은 할 수 없는 항목 — 숨기지 않고 흐리게 둬 메뉴에 무엇이 있는지 보이게 */
   disabled?: boolean;
+  /** 주면 새 창으로 여는 링크로 그린다 */
+  href?: string;
+  /** 지우기처럼 되돌리기 어려운 항목 */
+  danger?: boolean;
 }
 
 export function MenuItem({
@@ -28,11 +32,23 @@ export function MenuItem({
   ariaExpanded,
   className,
   disabled,
+  href,
+  danger,
 }: MenuItemProps) {
+  const itemClass = cn(styles.item, active && styles.itemActive, danger && styles.itemDanger, className);
+  if (href) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={itemClass} onClick={onClick}>
+        {icon && <span className={styles.itemIcon}>{icon}</span>}
+        <span className={styles.itemLabel}>{label}</span>
+        {trailing}
+      </a>
+    );
+  }
   return (
     <Pressable
       type="button"
-      className={cn(styles.item, active && styles.itemActive, className)}
+      className={itemClass}
       onClick={onClick}
       aria-expanded={ariaExpanded}
       disabled={disabled}

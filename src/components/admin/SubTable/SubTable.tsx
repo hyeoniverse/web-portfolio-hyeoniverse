@@ -5,6 +5,8 @@ import { ChevronDown } from "@/components/icons";
 import Checkbox from "@/components/ui/Checkbox";
 import { SkeletonLine } from "@/components/ui/Skeleton";
 import Pagination from "@/components/ui/Pagination";
+import LoadError from "@/components/admin/LoadError";
+import RowActionsMenu, { type RowMenuItem } from "@/components/admin/AdminTable/RowActionsMenu";
 import styles from "./SubTable.module.css";
 import Button from "@/components/ui/Button";
 import Pressable from "@/components/ui/Pressable";
@@ -20,6 +22,8 @@ export interface SubTableColumn<T> {
   skeletonWidth?: string;
   /** 헤더에서 이 열이 차지할 column 수 (기본 1). 다음 열의 헤더는 숨겨진다. */
   headerSpan?: number;
+  /** 좁은 화면에서는 머리줄이 없다 — 숫자만으로 뜻을 알 수 없는 값 앞에 열 이름을 붙인다 */
+  narrowLabel?: boolean;
 }
 
 interface SubTableBulkAction {
@@ -56,12 +60,19 @@ export interface SubTableProps<T extends { id: string }> {
   /* States */
   emptyMessage?: string;
   loading?: boolean;
+  /** 목록을 불러오지 못했는가 — 빈 목록 대신 오류와 다시 시도를 보이고 개수를 감춘다(onRetry 와 함께) */
+  loadFailed?: boolean;
+  onRetry?: () => void;
   skeletonRows?: number;
 
   /* Row interactions */
   onRowHover?: (item: T, e: React.MouseEvent) => void;
   onRowLeave?: () => void;
   onRowClick?: (item: T, e: React.MouseEvent) => void;
+  /** 좁은 화면에서 단추 열(key "actions") 대신 ⋯ 메뉴에 넣을 항목. danger 항목은 선 아래에 놓인다 */
+  rowMenu?: (item: T) => RowMenuItem[];
+  /** ⋯ 메뉴 시트의 제목 — 어느 항목인지 */
+  getTitle?: (item: T) => string;
 
   /* Slots */
   filterBar?: ReactNode;
@@ -92,10 +103,14 @@ export default function SubTable<T extends { id: string }>({
   onPageChange,
   emptyMessage = "No items",
   loading = false,
+  loadFailed = false,
+  onRetry,
   skeletonRows = 3,
   onRowHover,
   onRowLeave,
   onRowClick,
+  rowMenu,
+  getTitle,
   filterBar,
 }: SubTableProps<T>) {
   const { t } = useLanguage();
@@ -103,6 +118,12 @@ export default function SubTable<T extends { id: string }>({
   // 체크박스 열은 내용에 맞춰 — 고정 28px 대신 max-content
   const fullGrid = `max-content ${gridTemplate}`;
   const gridStyle = { gridTemplateColumns: fullGrid };
+
+  /* 제목부터 단추 앞까지 한 묶음(.colMain) — AdminTable 과 같다. 넓은 화면에서는 display: contents */
+  const mainStart = Math.max(0, columns.findIndex((c) => c.key === "title"));
+  const leadColumns = columns.slice(0, mainStart);
+  const mainColumns = columns.slice(mainStart).filter((c) => c.key !== "actions");
+  const actionColumns = columns.slice(mainStart).filter((c) => c.key === "actions");
 
   /* Paginated items */
   const pageItems = allItems.slice((page - 1) * perPage, page * perPage);
@@ -160,6 +181,17 @@ export default function SubTable<T extends { id: string }>({
     return () => window.removeEventListener("mouseup", onMouseUp);
   }, []);
 
+  const skeletonCell = (col: SubTableColumn<T>) => (
+    <span key={col.key} className={col.className}>
+      <SkeletonLine width={col.skeletonWidth ?? "60%"} />
+    </span>
+  );
+  const cell = (col: SubTableColumn<T>, item: T, idx: number) => (
+    <span key={col.key} className={col.className} data-label={col.narrowLabel ? col.label : undefined}>
+      {col.render(item, (page - 1) * perPage + idx)}
+    </span>
+  );
+
   return (
     <div className={styles.section}>
       {/* Toggle header */}
@@ -169,7 +201,7 @@ export default function SubTable<T extends { id: string }>({
           <span>
             {title}
             {/* 0 개도 숫자를 보여 준다 — 숫자가 없으면 "아직 안 세어 본 것" 처럼 읽힌다 */}
-            {count != null && ` (${count})`}
+            {count != null && !loadFailed && ` (${count})`}
           </span>
           <span className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`}>
             <ChevronIcon />
@@ -192,17 +224,18 @@ export default function SubTable<T extends { id: string }>({
                 <ul className={styles.list}>
                   {Array.from({ length: skeletonRows }, (_, i) => (
                     <li key={i} className={styles.row} style={{ ...gridStyle, opacity: 0.4 }}>
-                      <span />
-                      {columns.map((col) => (
-                        <span key={col.key}>
-                          <SkeletonLine width={col.skeletonWidth ?? "60%"} />
-                        </span>
-                      ))}
+                      <span className={styles.colCheck} />
+                      {leadColumns.map(skeletonCell)}
+                      <span className={styles.colMain}>{mainColumns.map(skeletonCell)}</span>
+                      {actionColumns.map(skeletonCell)}
                     </li>
                   ))}
                 </ul>
               </div>
             </div>
+          ) : loadFailed && onRetry ? (
+            /* 접혀 있을 때는 그리지 않는다 — 안 보이는 단추에 초점이 간다 */
+            open && <LoadError onRetry={onRetry} circle={false} />
           ) : allItems.length === 0 ? (
             <p className={styles.empty}>{emptyMessage}</p>
           ) : (
@@ -288,11 +321,19 @@ export default function SubTable<T extends { id: string }>({
                         shape="square"
                       />
                     </span>
-                    {columns.map((col) => (
-                      <span key={col.key} className={col.className}>
-                        {col.render(item, (page - 1) * perPage + idx)}
+                    {leadColumns.map((col) => cell(col, item, idx))}
+                    <span className={styles.colMain}>{mainColumns.map((col) => cell(col, item, idx))}</span>
+                    {actionColumns.map((col) => cell(col, item, idx))}
+                    {rowMenu && (
+                      /* 메뉴는 포털로 뜨지만 눌림은 여기로 올라온다 — 줄의 미리보기 · 끌어서 고르기로 넘기지 않는다 */
+                      <span className={styles.rowMenu} onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
+                        <RowActionsMenu
+                          sheetTitle={getTitle?.(item)}
+                          before={rowMenu(item).filter((m) => !m.danger)}
+                          after={rowMenu(item).filter((m) => m.danger)}
+                        />
                       </span>
-                    ))}
+                    )}
                   </li>
                 ))}
               </ul>

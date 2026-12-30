@@ -59,6 +59,13 @@
   cursor: text;
 }
 
+/* 아래 시트에서는 제목과 같은 선에서 시작한다 — 위 음수 여백은 드롭다운 안쪽 여백(4px)을 지우는 값이다 */
+@media (pointer: coarse) {
+  .search {
+    margin: 0;
+  }
+}
+
 .searchIcon {
   flex-shrink: 0;
   color: var(--text-tertiary);

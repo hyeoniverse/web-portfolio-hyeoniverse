@@ -65,7 +65,8 @@ interface PopoverProps {
   openOnHover?: boolean;
   /** 메뉴(MenuItem 목록)로 쓴다 — 패널 안쪽 여백을 공통으로 준다. 항목의 둥근 hover 배경이 패널 둥근 테두리에
    *  붙지 않을 만큼(2xs). 예전엔 메뉴를 쓰는 곳마다 contentClassName 으로 같은 여백을 따로 넣었고,
-   *  빠뜨린 곳은 항목이 테두리에 붙었다. 터치 bottom sheet 는 sheet 본문 여백을 그대로 쓴다. */
+   *  빠뜨린 곳은 항목이 테두리에 붙었다. 터치 bottom sheet 에서는 항목의 아이콘이 제목과 같은 선에서
+   *  시작하도록 양옆 여백을 준다. */
   menu?: boolean;
   /** 아래 · 위 배치에도 트리거를 가리키는 꼬리를 단다(bubble 은 늘 단다). 꼬리는 패널이 화면 안으로 당겨져도 트리거 가운데를 따라간다 */
   arrow?: boolean;
@@ -350,11 +351,11 @@ export default function Popover({
                   {/* bottom sheet 에는 X 버튼을 두지 않는다 — 상단 grabber 가 있고 backdrop 탭/Esc 로 닫히며,
                       아래로 쓸어 닫는 게 기본 제스처라 X 는 군더더기다. Modal 의 bottom sheet 도 동일 규칙. */}
                   {sheetTitle && (
-                    <div className={styles.sheetHeader} {...sheetDrag}>
+                    <div className={cn(styles.sheetHeader, menu && styles.sheetHeaderMenu)} {...sheetDrag}>
                       <h3 className={styles.sheetTitle}>{sheetTitle}</h3>
                     </div>
                   )}
-                  <div className={styles.sheetBody}>{renderedContent}</div>
+                  <div className={cn(styles.sheetBody, menu && styles.sheetBodyMenu)}>{renderedContent}</div>
                 </motion.div>
               </>
             ) : (

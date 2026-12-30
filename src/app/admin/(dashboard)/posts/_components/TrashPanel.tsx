@@ -15,7 +15,8 @@ import { adminShellStyles as shell } from "@/components/admin/AdminListShell";
 import { ModalConfirm } from "@/components/ui/ModalTemplates";
 import { sendAction, sendActions } from "@/lib/sendAction";
 import { PurgeModal } from "./PostModals";
-import { createTrashColumns } from "../_columns";
+import { formatPostTitle } from "@/utils/post";
+import { createTrashColumns, createTrashRowMenu } from "../_columns";
 import { searchTypeOptions, pageSizeOptions, useSubTableControls, type SearchType } from "./subTableControls";
 import { useTrashSearchIds } from "@/hooks/useTrashSearchIds";
 import styles from "../AdminPosts.module.css";
@@ -24,6 +25,7 @@ type Props = {
   /** 휴지통에 든 글. 접혀 있을 때는 비어 있고, 펼칠 때 바깥에서 불러온다. */
   posts: Post[];
   loading: boolean;
+  loadFailed: boolean;
   open: boolean;
   onToggle: () => void;
   busy: boolean;
@@ -47,7 +49,7 @@ type Props = {
  * 목록 자체와 펼침 여부는 바깥이 들고 있다. 글을 지울 때도 휴지통을 다시 불러야 하기 때문이다.
  */
 export default function TrashPanel({
-  posts, loading, open, onToggle, busy, setBusy,
+  posts, loading, loadFailed, open, onToggle, busy, setBusy,
   onRefresh, onRemove, onRestored, onRowHover, onRowLeave, hideTooltip,
 }: Props) {
   const { t } = useLanguage();
@@ -106,6 +108,8 @@ export default function TrashPanel({
         onToggle={onToggle}
         allItems={filtered}
         columns={columns}
+        getTitle={(p) => formatPostTitle(p)}
+        rowMenu={createTrashRowMenu(t, handleRestore, handlePurge, handleExtend)}
         gridTemplate="28px 64px 1fr 200px 180px"
         selected={selected}
         onSelectChange={setSelected}
@@ -156,6 +160,8 @@ export default function TrashPanel({
         onPageChange={setPage}
         emptyMessage={t("admin.posts.trashEmpty")}
         loading={loading}
+        loadFailed={loadFailed}
+        onRetry={onRefresh}
         onRowHover={onRowHover}
         onRowLeave={onRowLeave}
         onRowClick={(post) => {

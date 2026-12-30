@@ -22,6 +22,7 @@ import { findCategoryNode, toCategoryOptions } from "@/lib/categoryTree";
 import { usePreviewTooltip } from "@/hooks/usePreviewTooltip";
 import Select from "@/components/ui/Select";
 import SegmentedControl from "@/components/ui/SegmentedControl";
+import { useLatestRequest } from "@/hooks/useLatestRequest";
 import { useMyRole } from "@/hooks/useMyRole";
 import AdminListShell, {
   adminShellStyles as shell,
@@ -34,13 +35,14 @@ import { ModalConfirm } from "@/components/ui/ModalTemplates";
 import SearchCapsule from "@/components/ui/SearchCapsule/SearchCapsule";
 import { parseMdPost } from "@/utils/mdParser";
 import { uploadRandomCover } from "@/utils/uploadRandomCover";
+import { fetchJson } from "@/lib/fetchJson";
 import { sendAction, sendActions, notifyFailures, tryRequest } from "@/lib/sendAction";
 import { CodedError } from "@/lib/apiError";
 import SeriesPanel from "./_components/SeriesPanel";
 import TrashPanel from "./_components/TrashPanel";
 import { searchTypeOptions, pageSizeOptions } from "./_components/subTableControls";
 import PreviewTooltip from "./_components/PreviewTooltip";
-import { createPostColumns } from "./_columns";
+import { createPostColumns, createPostRowMenu } from "./_columns";
 
 /* 클릭 시에만 뜨는 모달들 — 초기 번들에서 빼고 열릴 때 받는다 */
 const AccessRequestModal = dynamic(() => import("@/components/admin/AccessRequestModal"));
@@ -175,7 +177,16 @@ export default function PostsClient({ initialPosts, initialCounts, initialTotalP
      (전엔 myRole.authorId 를 직접 의존해, 안 쓰이는데도 role 로드 시 목록이 한 번 더 fetch 됐다) */
   const effectiveAuthor = filterAuthor === "__mine" ? (myRole.authorId ?? "") : filterAuthor;
 
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [seriesFailed, setSeriesFailed] = useState(false);
+  const [trashFailed, setTrashFailed] = useState(false);
+
+  const beginPosts = useLatestRequest();
+  const beginSeries = useLatestRequest();
+  const beginTrash = useLatestRequest();
+
   const fetchPosts = useCallback(async () => {
+    const isLatest = beginPosts();
     setLoading(true);
     const params = new URLSearchParams({
       all: "true",
@@ -192,22 +203,28 @@ export default function PostsClient({ initialPosts, initialCounts, initialTotalP
       params.set("searchType", searchType);
       params.set("syntaxMode", syntaxMode);
     }
-    const res = await fetch(`/api/posts?${params}`);
-    const data = await res.json();
-    setPosts(data.posts ?? []);
-    setTotalPages(data.totalPages ?? 1);
-    if (data.counts) setCounts(data.counts);
+    const data = await fetchJson<{ posts?: Post[]; totalPages?: number; counts?: PublishCounts }>(`/api/posts?${params}`);
+    if (!isLatest()) return;
+    setLoadFailed(!data);
+    if (data) {
+      setPosts(data.posts ?? []);
+      setTotalPages(data.totalPages ?? 1);
+      if (data.counts) setCounts(data.counts);
+    }
     setLoading(false);
-  }, [page, perPage, sort, filterCategory, filterSeries, effectiveAuthor, debouncedSearch, searchType, syntaxMode]);
+  }, [beginPosts, page, perPage, sort, filterCategory, filterSeries, effectiveAuthor, debouncedSearch, searchType, syntaxMode]);
 
   /** silent — 스켈레톤 없이 뒤에서 맞춘다(순서를 바꾼 뒤 등 화면에 이미 반영한 변경) */
   const fetchSeries = useCallback(async ({ silent = false }: { silent?: boolean } = {}) => {
+    const isLatest = beginSeries({ supersede: !silent });
     if (!silent) setSeriesLoading(true);
-    const res = await fetch("/api/series?all=true");
-    const data = await res.json();
-    setSeriesList(Array.isArray(data) ? data : []);
+    const data = await fetchJson<Series[]>("/api/series?all=true");
+    if (!isLatest()) return;
+    if (data) setSeriesList(Array.isArray(data) ? data : []);
+    /* 조용히 맞추다 실패하면 보이던 목록을 그대로 둔다 */
+    if (data || !silent) setSeriesFailed(!data);
     if (!silent) setSeriesLoading(false);
-  }, []);
+  }, [beginSeries]);
 
   /* 시리즈 순서 바꾸기 — 화면에 곧바로 반영하고 서버 저장은 뒤에서 차례로 한다. 예전엔 저장 뒤 목록을 스켈레톤과 함께
      다시 불러와 여러 개를 연달아 옮기면 매번 기다렸다. 실패하면 서버 값으로 되돌리고, 성공하면 연달아 옮기기가
@@ -328,24 +345,26 @@ export default function PostsClient({ initialPosts, initialCounts, initialTotalP
   }, [t]);
 
   const fetchTrash = useCallback(async () => {
+    const isLatest = beginTrash();
     setTrashLoading(true);
-    const res = await fetch("/api/posts?trash=true&limit=100");
-    const data = await res.json();
-    setTrashPosts(data.posts ?? []);
+    const data = await fetchJson<{ posts?: Post[] }>("/api/posts?trash=true&limit=100");
+    if (!isLatest()) return;
+    setTrashFailed(!data);
+    if (data) setTrashPosts(data.posts ?? []);
     setTrashLoading(false);
-  }, []);
+  }, [beginTrash]);
 
   /* 개수는 펼치기 전에도 보여야 한다 — 접힌 머리줄에 "휴지통 N" 으로 찍힌다. 예전에는 펼칠 때만
      불러서 열기 전에는 늘 비어 보였다(작업물 목록은 처음부터 부른다).
      여기서는 목록만 채운다 — 불러오는 표시는 펼칠 때만 쓰므로 건드리지 않는다 */
   useEffect(() => {
-    let alive = true;
-    fetch("/api/posts?trash=true&limit=100")
-      .then((r) => r.json())
-      .then((d) => { if (alive) setTrashPosts(d.posts ?? []); })
-      .catch(() => {});
-    return () => { alive = false; };
-  }, []);
+    const isLatest = beginTrash();
+    void fetchJson<{ posts?: Post[] }>("/api/posts?trash=true&limit=100").then((d) => {
+      if (!isLatest()) return;
+      setTrashFailed(!d);
+      if (d) setTrashPosts(d.posts ?? []);
+    });
+  }, [beginTrash]);
 
   /* 시리즈는 검색·필터와 무관하다 — 목록 조회에 묶으면 키 입력마다 함께 다시 불린다.
      같은 effect 안에서 ref 로 한 번만 부른다(effect 를 쪼개지 않아 불필요한 리렌더도 없다). */
@@ -426,6 +445,7 @@ export default function PostsClient({ initialPosts, initialCounts, initialTotalP
   }, [setCounts, t]);
 
   const columns = useMemo(() => createPostColumns(t, handleTogglePublished), [t, handleTogglePublished]);
+  const rowMenu = useMemo(() => createPostRowMenu(t, handleTogglePublished), [t, handleTogglePublished]);
 
   const labels = useMemo(
     () => ({
@@ -485,6 +505,7 @@ export default function PostsClient({ initialPosts, initialCounts, initialTotalP
         <SeriesPanel
           seriesList={seriesList}
           loading={seriesLoading}
+          loadFailed={seriesFailed}
           busy={busy}
           setBusy={setBusy}
           onRefresh={fetchSeries}
@@ -500,6 +521,7 @@ export default function PostsClient({ initialPosts, initialCounts, initialTotalP
         <TrashPanel
           posts={trashPosts}
           loading={trashLoading}
+          loadFailed={trashFailed}
           open={trashOpen}
           onToggle={() => { if (!trashOpen) fetchTrash(); setTrashOpen((v) => !v); }}
           busy={busy}
@@ -670,6 +692,8 @@ export default function PostsClient({ initialPosts, initialCounts, initialTotalP
         showRowNumbers
         getRowLabel={(p) => p.post_number ?? "—"}
         loading={loading}
+        loadFailed={loadFailed}
+        onRetry={fetchPosts}
         skeletonRows={perPage}
         emptyMessage={t("admin.posts.noPostsYet")}
         labels={labels}
@@ -682,6 +706,7 @@ export default function PostsClient({ initialPosts, initialCounts, initialTotalP
         rowDisabled={(p: Post) => !canEdit(p)}
         onDenied={(p: Post) => openDeniedModal([p])}
         highlightId={restoredId}
+        rowMenu={rowMenu}
         footerExtra={
           <Button variant="ghost" title={t("admin.posts.exportMdAll")} onClick={handleExportAll} disabled={exporting} soundDisabled icon={<Download size={14} />}>
             {exporting ? "..." : t("admin.posts.exportMdAll")}

@@ -142,6 +142,7 @@
     },
     "notifications": {
       "title": "Notifications",
+      "loadMoreFailed": "Couldn't load more notifications. Try again.",
       "loading": "Loading...",
       "empty": "No notifications",
       "emptyHint": "New comments and system alerts will appear here",
@@ -246,6 +247,7 @@
     },
     "common": {
       "countTotal": "{{count}} total",
+      "listLoadFailed": "Couldn't load the list",
       "countPublished": "{{count}} published",
       "noContent": "No content",
       "delete": "Delete",
@@ -1287,7 +1289,7 @@
       "deleteConfirmInput": "Type the exact title to confirm deletion",
       "publishLabel": "Publish status",
       "publishedTooltip": "Publish",
-      "unpublishedTooltip": "Unpublished",
+      "unpublishedTooltip": "Unpublish",
       "sortNewest": "Newest",
       "sortOldest": "Oldest",
       "sortPopular": "Popular",
@@ -1579,7 +1581,7 @@
       "cancel": "Cancel",
       "publishLabel": "Publish status",
       "publishedTooltip": "Publish",
-      "unpublishedTooltip": "Unpublished",
+      "unpublishedTooltip": "Unpublish",
       "sortOrder": "Sort Order",
       "sortName": "Name",
       "sortDate": "Latest",

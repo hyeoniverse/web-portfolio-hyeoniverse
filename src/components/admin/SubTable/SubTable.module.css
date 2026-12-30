@@ -204,6 +204,19 @@
   white-space: nowrap;
 }
 
+/* 제목과 정보 칸 묶음 — 넓은 화면에서는 없는 것처럼 칸이 표의 열에 그대로 놓인다 */
+.colMain {
+  display: contents;
+}
+
+.colStatus {
+}
+
+/* 좁은 화면에서 단추 열 대신 나오는 ⋯ 메뉴 */
+.rowMenu {
+  display: none;
+}
+
 .actionBtn {
   flex-shrink: 0;
   display: inline-flex;
@@ -294,6 +307,7 @@
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  container: sub-table / inline-size; /* 맨 아래 좁은 자리 카드의 기준 폭 */
 }
 
 /* B + D 조합: actions 열 sticky 로 항상 우측 고정 + 좌측에 fade gradient pseudo.
@@ -425,5 +439,127 @@
 
   .colTitle {
     min-width: 0;
+  }
+}
+
+/* ── 좁은 자리(폰): 어느 항목인지와 발행 상태를 먼저 읽게 한다. 썸네일 옆에 제목, 그 아래 작은 정보 한 줄, 끝에 ⋯ 메뉴.
+   가로로 미는 표에서는 고정된 관리 열이 제목을 가려(359px 중 19px 만 보였다) 어느 항목을 지우는지 알 수 없었다 ── */
+@container sub-table (width < 640px) {
+  .tableInner {
+    min-width: 0;
+    width: auto;
+  }
+
+  .tableHeader,
+  .row,
+  .bulkBar {
+    min-width: 0;
+  }
+
+  .colTitle {
+    min-width: 0;
+  }
+
+  .tableHeader {
+    display: flex;
+  }
+
+  /* 줄 높이는 썸네일이 정한다 — 세로 여백을 두면 썸네일이 선에서 떨어진다 */
+  .row {
+    display: flex;
+    gap: var(--spacing-8);
+    padding: 0;
+  }
+
+  /* 머리줄은 전체 선택과 "제목"만 남긴다 */
+  .tableHeader > :not(.colCheck, .colTitle) {
+    display: none;
+  }
+
+  .tableHeader .colCheck,
+  .row .colCheck {
+    position: static;
+    align-self: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tableHeader .colCheck::after,
+  .row .colCheck::after,
+  .tableHeader .colActions::before,
+  .row .colActions::before {
+    content: none;
+  }
+
+  /* 넓은 표처럼 64px 정사각형으로 줄의 위아래 선에 붙인다. 제목이 두 줄이면 비율이 깨져 한 줄로 자른다(⋯ 메뉴에 전체 제목) */
+  .row .colThumbWrap {
+    flex: none;
+    width: var(--size-64);
+    height: var(--size-64);
+    margin: 0;
+  }
+
+  .row .colMain {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-4) var(--spacing-8);
+    min-width: 0;
+  }
+
+  .row .colTitle {
+    order: -2;
+    flex: 0 0 100%;
+  }
+
+  /* 링크가 flex 면 긴 제목이 말줄임표 없이 글자 중간에서 잘린다 */
+  .row .colTitle > a {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-inline: 0;
+  }
+
+  .colMain [data-label]::before {
+    content: attr(data-label) " ";
+  }
+
+  /* 상태는 점과 글자만 남겨 정보 줄에 맞춘다. 작은 글자를 잘못 눌러 발행이 바뀌지 않게 전환은 메뉴로 옮겼다 */
+  .colMain .colStatus {
+    order: -1;
+  }
+
+  .colMain .colStatus > * {
+    height: auto;
+    padding: 0;
+    background: none;
+    pointer-events: none;
+  }
+
+  /* 번호와 단추 열은 뺀다 — 단추는 ⋯ 메뉴에 있다 */
+  .row > :not(.colCheck, .colThumbWrap, .colMain, .rowMenu) {
+    display: none;
+  }
+
+  .row .rowMenu {
+    display: block;
+  }
+
+  .colDaysLeft {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--spacing-4);
+  }
+
+  .colDaysSub {
+    font: inherit;
+  }
+}
+
+/* 더 좁은 폰은 이름표가 붙은 값을 뺀다 — AdminTable 과 같다. 정보 줄이 꺾이면 줄 높이가 썸네일을 넘는다 */
+@container sub-table (width < 350px) {
+  .colMain [data-label] {
+    display: none;
   }
 }
