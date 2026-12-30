@@ -97,12 +97,14 @@ PR · 커밋 · 문서 · 블로그 글 · 화면 문구처럼 남이 읽을 글
 
 | 상황 | 스킬 · 도구 |
 | --- | --- |
+| 함수 · 타입을 쓰는 곳이나 정의를 찾는다 | `LSP` 도구. 오류가 나면 `grep` 으로 찾는다 |
 | 라이브러리의 최신 사용법을 확인한다 | `context7` 도구. Next.js 는 `node_modules/next/dist/docs/` 를 먼저 읽는다 |
 | Notion 의 글을 찾거나 정리한다 | `Notion:find`, `Notion:knowledge-capture` |
 | Claude API · 모델을 쓰는 코드 | `claude-api` |
 | PDF 를 읽거나 만든다 / 뷰어로 열어 함께 표시한다 | `anthropic-skills:pdf` / `pdf-viewer:view-pdf` |
 | 여러 출처를 조사해 보고서를 쓴다 | `anthropic-skills:deep-research` |
 | 맞는 스킬이 없어 새로 찾는다 | `find-skills` |
+| 스킬을 직접 만들거나 고친다 | `skill-creator:skill-creator` |
 
 ## 사용자가 시킬 때만 쓴다
 
