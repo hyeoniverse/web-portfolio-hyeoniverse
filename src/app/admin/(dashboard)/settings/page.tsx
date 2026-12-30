@@ -22,7 +22,7 @@ import { ProfileSectionProvider, type ProfileKey } from "@/components/admin/Prof
 import type { ProfileData } from "@/types/profile";
 import { TAB_IDS, TAB_CONFIG_KEYS, CONTENT_SUBTAB_KEYS, type TabId, CONTENT_SUBTABS, type ContentSubTab, LIBRARY_SECTIONS, type LibrarySection, deepMerge, deepEqual, computeDelta, extractDefaults, detectConflicts, isDeltaFormat, filterOrphanedKeys, getTabForConfigPath, getContentSubTabForKey, getByPath, setByPath, type ConfigConflict } from "./_data/settingsConstants";
 import { notifySettingsUpdated } from "@/lib/settingsBroadcast";
-import { buildDeltaPayload as sharedBuildDeltaPayload, keepPendingDefaults } from "@/lib/settingsDelta";
+import { buildDeltaPayload as sharedBuildDeltaPayload, keepPendingDefaults, pendingAfterSave } from "@/lib/settingsDelta";
 import GeneralTab from "./_components/GeneralTab";
 import { preloadSettingsTab } from "./_components/settingsTabLoaders";
 import SectionHeader from "./_components/SectionHeader";
@@ -376,21 +376,36 @@ export default function SettingsPage() {
    * 없어진 키를 걸러내고, 서버는 normalizeLimits 로 값을 정규화하며, 충돌 해소가 값을
    * 바꾸기도 하기 때문이다. 그러면 서버의 "authors 외 다른 키가 바뀌었는가" 검사에 걸려
    * 비소유자가 본인 프로필조차 저장하지 못한다.
+   *
+   * pending 은 저장한 뒤에도 계속 알릴 항목이다. 옛 기본값을 남겨 다음에 열 때 다시 감지되게 한다.
    */
-  const buildDeltaPayload = useCallback((fullConfig: SiteConfigData, paths?: string[]) => {
+  const buildDeltaPayload = useCallback((fullConfig: SiteConfigData, paths: string[] | undefined, pending: ConfigConflict[]) => {
     const defaults = structuredClone(siteConfig) as unknown as SiteConfigData;
+    const keep = pending.filter((c) => c.source === "siteConfig");
     if (paths?.length) {
-      return sharedBuildDeltaPayload(storedDeltaRef.current, fullConfig, defaults, paths);
+      const payload = sharedBuildDeltaPayload(storedDeltaRef.current, fullConfig, defaults, paths);
+      return { ...payload, savedDefaults: keepPendingDefaults(payload.savedDefaults, keep) };
     }
     const delta = computeDelta(fullConfig, defaults);
-    return { delta, savedDefaults: extractDefaults(delta, defaults) };
+    return { delta, savedDefaults: keepPendingDefaults(extractDefaults(delta, defaults), keep) };
   }, []);
 
-  const saveDelta = useCallback(async (fullConfig: SiteConfigData, paths?: string[]) => {
+  /** 저장 뒤에도 남길 알림. 저장이 끝나면 화면의 알림도 이 목록으로 맞춘다. */
+  const pendingFor = useCallback((source: "siteConfig" | "profile", before: unknown, after: unknown) =>
+    pendingAfterSave(allConflicts.filter((c) => c.source === source), before, after),
+  [allConflicts]);
+  const settleConflicts = useCallback((source: "siteConfig" | "profile", pending: ConfigConflict[]) => {
+    const keep = new Set(pending.map(getConflictKey));
+    const stays = (key: string) => !key.startsWith(`${source}:`) || keep.has(key);
+    setAllConflicts((prev) => prev.filter((c) => stays(getConflictKey(c))));
+    setCheckedConflicts((prev) => new Set([...prev].filter(stays)));
+  }, []);
+
+  const saveDelta = useCallback(async (fullConfig: SiteConfigData, paths: string[] | undefined, pending: ConfigConflict[]) => {
     return fetch("/api/admin/settings", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ config: buildDeltaPayload(fullConfig, paths) }),
+      body: JSON.stringify({ config: buildDeltaPayload(fullConfig, paths, pending) }),
     });
   }, [buildDeltaPayload]);
 
@@ -405,7 +420,7 @@ export default function SettingsPage() {
       }
 
       // ── 체크된 siteConfig 충돌을 머지 ──
-      const checkedItems = allConflicts.filter((c) => checkedConflicts.has(`${c.source}:${c.path}`));
+      const checkedItems = allConflicts.filter((c) => checkedConflicts.has(getConflictKey(c)));
       const siteConfigConflicts = checkedItems.filter((c) => c.source === "siteConfig");
       const profileConflicts = checkedItems.filter((c) => c.source === "profile");
 
@@ -430,7 +445,11 @@ export default function SettingsPage() {
       /* 이 탭이 다루는 키 + 충돌 해소로 되돌린 경로만 저장한다. 전체 delta 재계산은
          건드리지 않은 키까지 바뀐 것처럼 보이게 만든다 (buildDeltaPayload 주석 참고). */
       const savePaths = Array.from(new Set([...keys, ...siteConfigConflicts.map((c) => c.path)]));
-      const promises: Promise<Response>[] = [saveDelta(mergedConfig, savePaths)];
+      /* 고른 항목은 반영했으니 뺀다. 나머지는 이번 저장으로 값이 바뀐 것만 알림을 지운다 */
+      const unchecked = (c: ConfigConflict) => !checkedConflicts.has(getConflictKey(c));
+      const sitePending = pendingFor("siteConfig", savedConfigRef.current, mergedConfig).filter(unchecked);
+      const profilePending = pendingFor("profile", savedProfileRef.current, mergedProfile).filter(unchecked);
+      const promises: Promise<Response>[] = [saveDelta(mergedConfig, savePaths, sitePending)];
       if (shouldSaveProfile) {
         promises.push(
           fetch("/api/admin/profile", {
@@ -438,7 +457,7 @@ export default function SettingsPage() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               data: mergedProfile,
-              savedDefaults: profileDefaults,
+              savedDefaults: keepPendingDefaults(profileDefaults, profilePending),
             }),
           }),
         );
@@ -458,16 +477,15 @@ export default function SettingsPage() {
       }
 
       savedConfigRef.current = structuredClone(mergedConfig);
-      storedDeltaRef.current = structuredClone(buildDeltaPayload(mergedConfig, savePaths).delta);
+      storedDeltaRef.current = structuredClone(buildDeltaPayload(mergedConfig, savePaths, sitePending).delta);
       if (shouldSaveProfile) {
         savedProfileRef.current = structuredClone(mergedProfile);
         setProfileData(structuredClone(mergedProfile));
       }
       setConfig(structuredClone(mergedConfig));
 
-      // 저장 완료 → savedDefaults 갱신됨 → 모든 충돌 해소
-      setAllConflicts([]);
-      setCheckedConflicts(new Set());
+      settleConflicts("siteConfig", sitePending);
+      if (shouldSaveProfile) settleConflicts("profile", profilePending);
 
       setMessage(t("admin.settings.saveSuccess"));
       // 탭 favicon 즉시 갱신 (reload 전에도 최신 반영)
@@ -480,7 +498,7 @@ export default function SettingsPage() {
     } finally {
       setSaving(false);
     }
-  }, [activeTab, config, profileData, allConflicts, checkedConflicts, t, saveDelta, buildDeltaPayload]);
+  }, [activeTab, config, profileData, allConflicts, checkedConflicts, t, saveDelta, buildDeltaPayload, pendingFor, settleConflicts]);
 
   /* ── 프로필 섹션(experience·몽이·정보 창 등)의 저장/되돌리기/기본값 ──
      사이트 설정과 달리 이 값들은 /api/admin/profile 의 blob 하나에 들어 있다. 그래서 섹션
@@ -494,10 +512,11 @@ export default function SettingsPage() {
       for (const k of keys) {
         (merged as unknown as Record<string, unknown>)[k] = structuredClone(profileData[k]);
       }
+      const pending = pendingFor("profile", savedProfileRef.current, merged);
       const res = await fetch("/api/admin/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: merged, savedDefaults: profileDefaults }),
+        body: JSON.stringify({ data: merged, savedDefaults: keepPendingDefaults(profileDefaults, pending) }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
@@ -509,6 +528,7 @@ export default function SettingsPage() {
         for (const k of keys) (next as unknown as Record<string, unknown>)[k] = structuredClone(merged[k]);
         return next;
       });
+      settleConflicts("profile", pending);
       setMessage(t("admin.settings.saveSuccess"));
       return { ok: true };
     } catch (err) {
@@ -518,7 +538,7 @@ export default function SettingsPage() {
     } finally {
       setSavingProfileKeys(null);
     }
-  }, [profileData, t]);
+  }, [profileData, t, pendingFor, settleConflicts]);
 
   const revertProfileSection = useCallback((keys: ProfileKey[]) => {
     setProfileData((prev) => {
@@ -622,7 +642,8 @@ export default function SettingsPage() {
       }
 
       // 저장된 delta 에 이 섹션의 경로만 얹어 보낸다 (buildDeltaPayload 주석 참고).
-      const payload = buildDeltaPayload(merged, paths);
+      const pending = pendingFor("siteConfig", savedConfigRef.current, merged);
+      const payload = buildDeltaPayload(merged, paths, pending);
       const res = await fetch("/api/admin/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -644,6 +665,7 @@ export default function SettingsPage() {
          저장하면 다른 섹션에서 저장하지 않은 변경이 사라졌다. 저장하는 동안 고친 내용도 지키도록 최신 값 위에 얹는다. */
       const applySaved = (base: SiteConfigData) => paths.reduce((acc, p) => setByPath(acc, p, structuredClone(getByPath(merged, p))), base);
       setConfig(applySaved);
+      settleConflicts("siteConfig", pending);
       const othersUnsaved = !deepEqual(applySaved(source ?? config), merged);
       setMessage(t("admin.settings.saveSuccess"));
       notifySettingsUpdated();
@@ -660,7 +682,7 @@ export default function SettingsPage() {
     } finally {
       setSavingPaths(null);
     }
-  }, [config, buildDeltaPayload, t, validationError, NO_RELOAD_KEYS]);
+  }, [config, buildDeltaPayload, t, validationError, NO_RELOAD_KEYS, pendingFor, settleConflicts]);
 
   const hasChanges = useMemo(() => {
     const keys = TAB_CONFIG_KEYS[activeTab] ?? [];
@@ -681,7 +703,8 @@ export default function SettingsPage() {
       const site = items.filter((i) => i.conflict.source === "siteConfig");
       const profile = items.filter((i) => i.conflict.source === "profile");
       const applied = new Set(items.map((i) => getConflictKey(i.conflict)));
-      const pending = allConflicts.filter((c) => !applied.has(getConflictKey(c)));
+      const pending = (source: "siteConfig" | "profile") =>
+        allConflicts.filter((c) => c.source === source && !applied.has(getConflictKey(c)));
       const send = async (url: string, body: unknown) => {
         const res = await fetch(url, {
           method: "PATCH",
@@ -691,23 +714,13 @@ export default function SettingsPage() {
         if (!res.ok) throw errorFromBody(await res.json().catch(() => null), res.status);
         return res;
       };
-      const settle = (done: typeof items) => {
-        const keys = new Set(done.map((i) => getConflictKey(i.conflict)));
-        setAllConflicts((prev) => prev.filter((c) => !keys.has(getConflictKey(c))));
-        setCheckedConflicts((prev) => new Set([...prev].filter((k) => !keys.has(k))));
-      };
 
       if (site.length > 0) {
         const put = (base: SiteConfigData) =>
           site.reduce((acc, i) => setByPath(acc, i.conflict.path, structuredClone(i.value)), base);
         const merged = put(savedConfigRef.current);
-        const payload = buildDeltaPayload(merged, site.map((i) => i.conflict.path));
-        const res = await send("/api/admin/settings", {
-          config: {
-            ...payload,
-            savedDefaults: keepPendingDefaults(payload.savedDefaults, pending.filter((c) => c.source === "siteConfig")),
-          },
-        });
+        const payload = buildDeltaPayload(merged, site.map((i) => i.conflict.path), pending("siteConfig"));
+        const res = await send("/api/admin/settings", { config: payload });
         if (await sourceTranslated(res)) {
           window.location.reload();
           return;
@@ -715,7 +728,7 @@ export default function SettingsPage() {
         savedConfigRef.current = structuredClone(merged);
         storedDeltaRef.current = structuredClone(payload.delta);
         setConfig(put);
-        settle(site);
+        settleConflicts("siteConfig", pending("siteConfig"));
       }
 
       if (profile.length > 0) {
@@ -724,11 +737,11 @@ export default function SettingsPage() {
         const merged = put(savedProfileRef.current);
         await send("/api/admin/profile", {
           data: merged,
-          savedDefaults: keepPendingDefaults(profileDefaults, pending.filter((c) => c.source === "profile")),
+          savedDefaults: keepPendingDefaults(profileDefaults, pending("profile")),
         });
         savedProfileRef.current = structuredClone(merged);
         setProfileData(put);
-        settle(profile);
+        settleConflicts("profile", pending("profile"));
       }
 
       setMessage(t("admin.settings.saveSuccess"));
@@ -740,7 +753,7 @@ export default function SettingsPage() {
     } finally {
       setApplyingConflicts(false);
     }
-  }, [allConflicts, buildDeltaPayload, hasChanges, t]);
+  }, [allConflicts, buildDeltaPayload, hasChanges, t, settleConflicts]);
 
   const openDiffModal = useCallback((c: ConfigConflict) => {
     const label = c.source === "profile" ? (PROFILE_SECTION_LABELS[c.path] ?? c.path) : c.path;
@@ -1291,8 +1304,9 @@ export default function SettingsPage() {
                     const next = { ...config, passwordPolicy: v as "secure" | "default" };
                     setConfig(next);
                     const merged = { ...savedConfigRef.current, passwordPolicy: v } as unknown as SiteConfigData;
+                    const pending = pendingFor("siteConfig", savedConfigRef.current, merged);
                     savedConfigRef.current = structuredClone(merged);
-                    await saveDelta(merged);
+                    await saveDelta(merged, undefined, pending);
                   }}
                 />
                 </div>

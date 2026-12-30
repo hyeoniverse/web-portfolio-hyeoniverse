@@ -191,9 +191,17 @@ export function buildDeltaPayload(
 }
 
 /**
+ * 저장해도 계속 알려야 하는 "기본값이 바뀐 항목" — 이번 저장으로 값이 달라지지 않은 것.
+ * 값을 직접 고쳐 저장한 항목만 확인한 것으로 본다. 같은 섹션의 다른 칸을 저장했다고 알림이 사라지지 않게 한다.
+ */
+export function pendingAfterSave<C extends { path: string }>(conflicts: C[], before: unknown, after: unknown): C[] {
+  return conflicts.filter((c) => deepEqual(getByPath(before, c.path), getByPath(after, c.path)));
+}
+
+/**
  * 아직 고르지 않은 "기본값이 바뀐 항목"의 옛 기본값을 savedDefaults 에 되살린다.
  *
- * buildDeltaPayload 는 savedDefaults 를 지금 기본값으로 새로 뜬다. 그대로 저장하면 하나만 반영해도
+ * buildDeltaPayload 는 savedDefaults 를 지금 기본값으로 새로 뜬다. 그대로 저장하면 하나만 저장해도
  * 나머지 항목까지 확인한 것으로 처리돼 알림이 사라진다.
  */
 export function keepPendingDefaults<T>(
