@@ -8,7 +8,7 @@ import { blogHref } from "@/lib/siteHosts";
 import { formatDateValue } from "./plate/dateUtils";
 import { officeViewerUrl } from "@/lib/officeViewer";
 import { ALIGN_TO_JUSTIFY } from "./plate/constants";
-import { parseEmbed, toWebUrl } from "./plate/elements/parseEmbed";
+import { parseEmbed, toWebUrl, withYouTubeOptions } from "@/lib/embed";
 
 let _wrapLabel = "↩ Wrap";
 let _scrollLabel = "↔ Scroll";
@@ -562,32 +562,21 @@ function serializeNode(node: SlateNode): string {
         const vJustify = vidAlign === "left" ? "flex-start" : vidAlign === "right" ? "flex-end" : "center";
         return `<figure style="display:flex;flex-direction:column;align-items:${vJustify};margin:16px 0"><video src="${vsrc}" ${vAttrs} style="${vidStyle}"></video>${capHtml}</figure>`;
       }
-      /* http(s) 가 아닌 주소(javascript: 등)는 iframe 에 넣지 않고 글자로 남긴다 */
-      const isSitePath = rawUrl === "" || rawUrl.startsWith("/");
-      const webUrl = isSitePath ? null : toWebUrl(rawUrl);
-      if (!isSitePath && !webUrl) return `<p>${esc(rawUrl)}</p>`;
-      let embedSrc = webUrl?.href ?? rawUrl;
-      /* 에디터 미리보기와 같은 규칙으로 ID 를 뽑는다. /embed/ 주소는 뒤에 붙은 옵션까지 그대로 둔다 */
-      const embed = webUrl && parseEmbed(rawUrl);
-      const playerSrc = embed?.type === "iframe" ? embed.src : "";
-      const ytId = playerSrc.match(/^https:\/\/www\.youtube\.com\/embed\/([\w-]+)$/)?.[1];
-      if (ytId && !webUrl?.pathname.startsWith("/embed/")) {
-        embedSrc = playerSrc;
-        const params = new URLSearchParams();
-        if (el.ytStart && (el.ytStart as number) > 0) params.set("start", String(el.ytStart));
-        if (el.ytAutoplay) params.set("autoplay", "1");
-        if (el.ytLoop) { params.set("loop", "1"); params.set("playlist", ytId); }
-        if (el.ytMute) params.set("mute", "1");
-        if (el.ytControls === false) params.set("controls", "0");
-        const qs = params.toString();
-        if (qs) embedSrc += `?${qs}`;
-      } else if (playerSrc.startsWith("https://player.vimeo.com/") && webUrl?.hostname !== "player.vimeo.com") {
-        embedSrc = playerSrc;
+      /* http(s) 가 아닌 주소(javascript: 등)는 글자로, 임베드를 모르는 주소는 에디터에서 보이는 대로 링크로 남긴다 */
+      const webUrl = toWebUrl(rawUrl);
+      if (!webUrl) return `<p>${esc(rawUrl)}</p>`;
+      const embed = parseEmbed(rawUrl);
+      if (embed?.type !== "iframe") {
+        const href = rawUrl.startsWith("/") ? rawUrl : webUrl.href;
+        return `<p><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(rawUrl)}</a></p>`;
       }
-      const w = el.width ? `${el.width}px` : "100%";
+      const src = withYouTubeOptions(embed.src, el);
+      const width = el.width ? `width:${el.width}px;max-width:100%` : `width:100%;max-width:${embed.maxWidth ? `min(100%,${embed.maxWidth}px)` : "100%"}`;
+      const size = embed.height ? `height:${embed.height}px` : `aspect-ratio:${embed.aspect ?? "16/9"}`;
       const align = (el.align as string) || "center";
       const justify = align === "left" ? "flex-start" : align === "right" ? "flex-end" : "center";
-      return `<div style="display:flex;justify-content:${justify}"><iframe src="${esc(embedSrc)}" data-original-url="${esc(rawUrl)}" style="width:${w};max-width:100%;aspect-ratio:16/9" frameborder="0" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>`;
+      /* color-scheme — 카드는 밝은 문서라, 다크 테마를 물려받으면 브라우저가 둥근 모서리 바깥을 흰색으로 칠한다 */
+      return `<div style="display:flex;justify-content:${justify};margin:var(--prose-block-gap) 0"><iframe src="${esc(src)}" data-original-url="${esc(rawUrl)}" style="${width};${size};border-radius:8px;color-scheme:light" frameborder="0" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>`;
     }
 
     // ── File embed (PDF, audio, office, text, etc.) ──

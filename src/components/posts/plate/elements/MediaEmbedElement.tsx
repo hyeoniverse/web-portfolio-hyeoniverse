@@ -11,71 +11,15 @@ import {
 } from "platejs/react";
 
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { attachEmbedResize, parseEmbed, withYouTubeOptions } from "@/lib/embed";
 
 import { BlockDropZone, useBlockDrag } from "../BlockDragHandle";
 
-import { parseEmbed } from "./parseEmbed";
 import { InlineCaption } from "./shared";
 
-/* 미디어 임베드 — 영상 · 외부 스크립트 임베드 — elements.tsx 에서 분리 (#680). */
+/* 미디어 임베드 — 영상 · 외부 서비스 임베드 — elements.tsx 에서 분리 (#680). */
 
-/** X/Instagram embed script 로더 */
-function ScriptEmbed({ platform, href }: { platform: string; href: string }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    if (platform === "twitter") {
-      // Twitter/X embed
-      const blockquote = document.createElement("blockquote");
-      blockquote.className = "twitter-tweet";
-      blockquote.setAttribute("data-dnt", "true");
-      const a = document.createElement("a");
-      a.href = href;
-      blockquote.appendChild(a);
-      el.appendChild(blockquote);
-
-      const script = document.createElement("script");
-      script.src = "https://platform.twitter.com/widgets.js";
-      script.async = true;
-      el.appendChild(script);
-
-      // twttr이 이미 로드된 경우
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      if ((window as any).twttr?.widgets) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (window as any).twttr.widgets.load(el);
-      }
-    } else if (platform === "instagram") {
-      const blockquote = document.createElement("blockquote");
-      blockquote.className = "instagram-media";
-      blockquote.setAttribute("data-instgrm-permalink", href);
-      blockquote.setAttribute("data-instgrm-version", "14");
-      blockquote.style.maxWidth = "540px";
-      blockquote.style.width = "100%";
-      el.appendChild(blockquote);
-
-      const script = document.createElement("script");
-      script.src = "https://www.instagram.com/embed.js";
-      script.async = true;
-      el.appendChild(script);
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      if ((window as any).instgrm?.Embeds) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (window as any).instgrm.Embeds.process();
-      }
-    }
-
-    return () => { el.innerHTML = ""; };
-  }, [platform, href]);
-
-  return <div ref={containerRef} style={{ maxWidth: 550 }} />;
-}
-
-/** 미디어 임베드 — iframe / script / video 렌더링 */
+/** 미디어 임베드 — iframe / video / 링크 렌더링 */
 export function MediaEmbedElement(props: PlateElementProps) {
   const { isTouch } = useIsMobile();
   const editor = useEditorRef();
@@ -205,34 +149,13 @@ export function MediaEmbedElement(props: PlateElementProps) {
   const iframeWidth = (el.width as number) || 0;
   const isIframe = embed?.type === "iframe";
   const iframeActive = isIframe && selected && focused;
-  const isYouTube = isIframe && embed.src.startsWith("https://www.youtube.com/embed/");
 
-  // YouTube 옵션 (노드 속성에 저장)
-  const ytStart = (el.ytStart as number) || 0;
-  const ytAutoplay = (el.ytAutoplay as boolean) || false;
-  const ytLoop = (el.ytLoop as boolean) || false;
-  const ytMute = (el.ytMute as boolean) || false;
-  const ytControls = el.ytControls !== false; // 기본 true
-
-  // YouTube embed src에 옵션 파라미터 적용
-  const iframeSrc = useMemo(() => {
-    if (!embed || embed.type !== "iframe") return "";
-    let src = embed.src;
-    if (isYouTube) {
-      const params = new URLSearchParams();
-      if (ytStart > 0) params.set("start", String(ytStart));
-      if (ytAutoplay) params.set("autoplay", "1");
-      if (ytLoop) { params.set("loop", "1"); const vid = src.split("/embed/")[1]; if (vid) params.set("playlist", vid); }
-      if (ytMute) params.set("mute", "1");
-      if (!ytControls) params.set("controls", "0");
-      const qs = params.toString();
-      if (qs) src += `?${qs}`;
-    }
-    return src;
-  }, [embed, isYouTube, ytStart, ytAutoplay, ytLoop, ytMute, ytControls]);
+  const iframeSrc = isIframe ? withYouTubeOptions(embed.src, el) : "";
 
   const iframeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => (iframeRef.current ? attachEmbedResize(iframeRef.current) : undefined), [iframeSrc]);
   const [iframeResizeW, setIframeResizeW] = useState<number | null>(null);
+  const shownWidth = iframeResizeW ?? iframeWidth;
   const iframeDragRef = useRef<{ startX: number; startW: number; ratio: number } | null>(null);
 
   const onIframeResizeDown = useCallback((e: React.PointerEvent) => {
@@ -240,26 +163,30 @@ export function MediaEmbedElement(props: PlateElementProps) {
     e.stopPropagation();
     const container = iframeRef.current;
     if (!container) return;
+    // 안쪽으로 끌면 포인터가 iframe 위로 들어가 이벤트를 빼앗긴다 — 손잡이가 끝까지 받게 한다
+    e.currentTarget.setPointerCapture(e.pointerId);
     const rect = container.getBoundingClientRect();
     const ratio = rect.width / rect.height;
     iframeDragRef.current = { startX: e.clientX, startW: rect.width, ratio };
 
+    let resized = 0;
     const onMove = (ev: PointerEvent) => {
       const d = iframeDragRef.current;
       if (!d) return;
       const newW = Math.max(200, d.startW + (ev.clientX - d.startX));
-      setIframeResizeW(Math.round(newW));
+      resized = Math.round(newW);
+      setIframeResizeW(resized);
     };
     const onUp = () => {
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerup", onUp);
-      if (iframeResizeW) setMediaAttr({ width: iframeResizeW });
+      if (resized) setMediaAttr({ width: resized });
       iframeDragRef.current = null;
       setIframeResizeW(null);
     };
     document.addEventListener("pointermove", onMove);
     document.addEventListener("pointerup", onUp);
-  }, [iframeResizeW, setMediaAttr]);
+  }, [setMediaAttr]);
 
   const iframeJustify = ALIGN_TO_JUSTIFY;
 
@@ -334,9 +261,9 @@ export function MediaEmbedElement(props: PlateElementProps) {
     );
   }
 
-  // iframe / script / link fallback
+  // iframe / link fallback
   return (
-    <PlateElement {...props} style={{ margin: "var(--prose-block-gap) 0", display: "flex", flexDirection: "column", alignItems: iframeWidth > 0 ? (iframeJustify[iframeAlign] || "center") : "stretch", ...props.style }}>
+    <PlateElement {...props} style={{ margin: "var(--prose-block-gap) 0", display: "flex", flexDirection: "column", alignItems: shownWidth > 0 ? (iframeJustify[iframeAlign] || "center") : "stretch", ...props.style }}>
       <BlockDropZone path={elPath}>
         <div
           {...blockDragProps}
@@ -344,9 +271,9 @@ export function MediaEmbedElement(props: PlateElementProps) {
           contentEditable={false}
           style={{
             position: "relative",
-            width: iframeWidth > 0 ? iframeResizeW || iframeWidth : "100%",
+            width: shownWidth > 0 ? shownWidth : "100%",
             maxWidth: "100%",
-            alignSelf: iframeWidth > 0 ? undefined : "stretch",
+            alignSelf: shownWidth > 0 ? undefined : "stretch",
           }}
         >
           {isIframe ? (
@@ -354,8 +281,13 @@ export function MediaEmbedElement(props: PlateElementProps) {
               <iframe
                 src={iframeSrc}
                 style={{
+                  display: "block",
                   width: "100%",
-                  aspectRatio: embed.aspect || "16/9",
+                  // 발행 HTML(plateSerializer)과 같은 크기
+                  maxWidth: shownWidth > 0 ? undefined : embed.maxWidth,
+                  marginInline: iframeAlign === "left" ? "0 auto" : iframeAlign === "right" ? "auto 0" : "auto",
+                  colorScheme: "light",
+                  ...(embed.height ? { height: embed.height } : { aspectRatio: embed.aspect || "16/9" }),
                   border: "none",
                   borderRadius: 8,
                   outline: iframeActive ? "2px solid var(--border-color-accent-strong)" : undefined,
@@ -367,8 +299,6 @@ export function MediaEmbedElement(props: PlateElementProps) {
                 <div onPointerDown={onIframeResizeDown} data-no-drag style={{ position: "absolute", right: -5, bottom: -5, width: 10, height: 10, background: "var(--bg-accent-solid)", borderRadius: 3, zIndex: 2 }} />
               )}
             </>
-          ) : embed?.type === "script" ? (
-            <ScriptEmbed platform={embed.platform} href={embed.href} />
           ) : (
             <a href={url} target="_blank" rel="noopener noreferrer"
               style={{ display: "block", padding: "12px 16px", background: "var(--bg-secondary)", borderRadius: 8, color: "var(--text-accent)", wordBreak: "break-all" }}

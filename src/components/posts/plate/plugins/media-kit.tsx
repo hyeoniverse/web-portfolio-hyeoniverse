@@ -140,6 +140,12 @@ export const MediaKit = [
             const src = element.getAttribute("src") || "";
             try {
               const u = new URL(src);
+              /* 저장된 플레이어 주소가 기준이다. 꺼진 것도 적어 둬야 처음 붙여 넣은 주소에 있던 옵션이 되살아나지 않는다 */
+              if (/^www\.youtube(-nocookie)?\.com$/.test(u.hostname) && u.pathname.startsWith("/embed/")) {
+                node.ytStart = 0;
+                node.ytAutoplay = node.ytLoop = node.ytMute = false;
+                node.ytControls = true;
+              }
               const start = u.searchParams.get("start");
               if (start) node.ytStart = Number(start);
               if (u.searchParams.get("autoplay") === "1") node.ytAutoplay = true;
