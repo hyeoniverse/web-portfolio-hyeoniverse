@@ -97,7 +97,7 @@ PR · 커밋 · 문서 · 블로그 글 · 화면 문구처럼 남이 읽을 글
 
 | 상황 | 스킬 · 도구 |
 | --- | --- |
-| 함수 · 타입을 쓰는 곳이나 정의를 찾는다 | `LSP` 도구. 오류가 나면 `grep` 으로 찾는다 |
+| 함수 · 타입을 쓰는 곳이나 정의를 찾는다 | `LSP` 도구. 켜진 직후에는 결과가 일부만 나오고 `scripts/` 는 빠지므로, 지우거나 이름을 바꾸기 전에는 `grep` 으로도 확인한다 |
 | 라이브러리의 최신 사용법을 확인한다 | `context7` 도구. Next.js 는 `node_modules/next/dist/docs/` 를 먼저 읽는다 |
 | Notion 의 글을 찾거나 정리한다 | `Notion:find`, `Notion:knowledge-capture` |
 | Claude API · 모델을 쓰는 코드 | `claude-api` |
