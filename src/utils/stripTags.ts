@@ -9,9 +9,9 @@ export function stripTags(text: string, keepEmpty = false): string {
   let from = 0;
   for (;;) {
     const open = text.indexOf("<", from);
-    const close = open === -1 ? -1 : text.indexOf(">", open + (keepEmpty ? 2 : 1));
+    const close = open === -1 ? -1 : text.indexOf(">", open);
     if (close === -1) return out + text.slice(from);
-    out += text.slice(from, open);
+    out += text.slice(from, keepEmpty && close === open + 1 ? close + 1 : open);
     from = close + 1;
   }
 }

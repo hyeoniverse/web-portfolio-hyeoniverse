@@ -277,6 +277,9 @@ function splitByPresence(
   return { results, failed };
 }
 
+/** 요청이나 외부 API 에서 온 글자를 로그에 남길 때 줄바꿈을 지운다 — 로그 한 줄이 여러 줄로 꾸며지지 않게 */
+const oneLine = (s: string) => s.replace(/\n|\r/g, " ");
+
 /** 인덱스 기반 응답 (DeepL/Google) — 응답 array 길이만큼만 입력 id 와 매핑 */
 function mapByIndex(items: TranslateItem[], translated: string[]): ProviderBatchResult {
   const results = new Map<string, string>();
@@ -380,13 +383,13 @@ export async function translateWithFallback(
       const failedSet = new Set(failed);
       remaining = remaining.filter((it) => failedSet.has(it.id));
       if (failed.length > 0) {
-        console.warn("%s %s partial: %d/%d succeeded, %d retrying", logPrefix, provider, results.size, results.size + failed.length, failed.length);
+        console.warn("%s %s partial: %d/%d succeeded, %d retrying", logPrefix, oneLine(provider), results.size, results.size + failed.length, failed.length);
       }
     } catch (e) {
       const err = toProviderError(id, e);
       lastError = err.message;
       failures.push(await recordFailure(err));
-      console.error("%s %s %s %s", logPrefix, provider, err.kind, lastError);
+      console.error("%s %s %s %s", logPrefix, oneLine(provider), err.kind, oneLine(lastError));
     }
   }
 

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { highlightRichtextCode } from "@/utils/highlightRichtext";
+import { stripTags } from "@/utils/stripTags";
 
 /* 서버 Shiki 는 pre 에 속성이 붙은 블록도 칠해야 한다. 예전 식은 속성 없는 <pre> 만 잡아서, 줄바꿈 상태가 붙은 블록과
    data-lenis-prevent 가 붙은 블록(그 시절 저장 HTML)이 색 없이 나갔다. data-lenis-prevent 는 리더에서 떼어 낸다 —
@@ -37,7 +38,7 @@ describe("highlightRichtextCode — pre 속성", () => {
 
   it("코드에 적힌 엔티티 글자(&lt;)를 태그 기호로 바꾸지 않는다", async () => {
     const out = await highlightRichtextCode(`<pre><code class="language-text">&amp;lt;b&amp;gt;</code></pre>`);
-    const text = out.replace(/<[^>]*>/g, "");
+    const text = stripTags(out);
     expect(text).toMatch(/^(&amp;|&#x26;)lt;b(&amp;|&#x26;)gt;$/);
   });
 });

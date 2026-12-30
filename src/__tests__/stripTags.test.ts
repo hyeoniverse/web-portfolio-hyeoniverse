@@ -14,10 +14,23 @@ const ms = (run: () => unknown) => {
 
 describe("stripTags", () => {
   it.each([
-    "", "글자만", "<b>굵게</b> 보통", "1 < 2 이고 3 > 2", "a<>b", "닫히지 않은 <b", "> 인용 <i>x</i>", "<scr<b>ipt>x", "<<<a>>>", "줄<br\n/>바꿈",
-  ])("정규식으로 지운 것과 같다 — %j", (text) => {
-    expect(stripTags(text)).toBe(text.replace(/<[^>]*>/g, ""));
-    expect(stripTags(text, true)).toBe(text.replace(/<[^>]+>/g, ""));
+    ["", ""],
+    ["글자만", "글자만"],
+    ["<b>굵게</b> 보통", "굵게 보통"],
+    ["1 < 2 이고 3 > 2", "1  2"],
+    ["닫히지 않은 <b", "닫히지 않은 <b"],
+    ["> 인용 <i>x</i>", "> 인용 x"],
+    ["<scr<b>ipt>x", "ipt>x"],
+    ["<<<a>>>", ">>"],
+    ["줄<br\n/>바꿈", "줄바꿈"],
+  ])("%j → %j", (text, expected) => {
+    expect(stripTags(text)).toBe(expected);
+    expect(stripTags(text, true)).toBe(expected);
+  });
+
+  it("글자로 쓴 <> 는 keepEmpty 일 때만 남긴다", () => {
+    expect(stripTags("a<>b <i>c</i>")).toBe("ab c");
+    expect(stripTags("a<>b <i>c</i>", true)).toBe("a<>b c");
   });
 });
 
