@@ -9,10 +9,12 @@ import { adminEditorStyles as es } from "@/components/admin/AdminEditorShell";
  * 2줄 이상 (높이 > 1줄 임계) 이 되면 radius 를 capsule → 2xl 로 자동 morph.
  */
 export function SubtitleInput({
+  id,
   value,
   onChange,
   placeholder,
 }: {
+  id?: string;
   value: string;
   onChange: (v: string) => void;
   placeholder: string;
@@ -38,6 +40,7 @@ export function SubtitleInput({
   return (
     <input
       ref={ref}
+      id={id}
       type="text"
       className={`${es.fieldInput} ${styles.subtitleInput} ${multiLine ? styles.subtitleInputMultiLine : ""}`}
       value={value}

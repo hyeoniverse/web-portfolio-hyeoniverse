@@ -34,7 +34,7 @@ export default function AiSummaryField({ value, lang, onRegenerate, busy, unavai
       {/* 다른 칸과 같은 라벨(아이콘 없음). 다시 만들기는 라벨 줄 오른쪽 — 요약 아래에 따로 두면 줄 하나를 더 쓰고,
           요약이 길면 단추가 아래로 밀려 찾기 어려웠다. 누르면 옵션 팝오버(말투 · 분량 · 추가 지시, 고급)가 열린다 */}
       <div className={es.fieldLabelRow}>
-        <label className={es.fieldLabel}>{ta("label")}</label>
+        <span className={es.fieldLabel}>{ta("label")}</span>
         {onRegenerate && (
           <Popover
             open={open}

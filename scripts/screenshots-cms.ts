@@ -708,10 +708,8 @@ const SCENES: Scene[] = [
       const ctx = await newContext(browser);
       const page = await ctx.newPage();
       await open(page, `/admin/works/${need(WORK_ID, "work")}/edit`, 2000);
-      /* 커버 배너 아래 "기본 정보" 절이 머리에 오게 — 알약은 오른쪽 아래 고정이라 어디서든 보인다 */
-      await scrollTopTo(page.getByRole("heading", { name: "기본 정보" }).first(), 220);
-      await page.locator('[aria-label="SEO checklist"] button[aria-haspopup="dialog"]').click();
-      await page.getByRole("dialog").filter({ hasText: "SEO 체크" }).waitFor({ timeout: 10_000 });
+      /* 속성 패널의 칸 아래에 있다 — 패널을 끝까지 내려 보이게 한다 */
+      await page.getByRole("region", { name: "SEO 체크" }).scrollIntoViewIfNeeded();
       await wait(800);
       await shot(page, "16-seo-checklist");
       await ctx.close();

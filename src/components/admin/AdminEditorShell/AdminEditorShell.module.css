@@ -962,7 +962,12 @@
 }
 
 /* ── Shared form elements ── */
+/* 긴 제목은 줄을 바꿔 다 보인다. 폰에서는 고치는 동안만 펼치고, 다른 칸을 쓸 때는 한 줄로 접는다 */
 .titleInput {
+  display: block;
+  field-sizing: content;
+  overflow: hidden;
+  resize: none;
   width: 100%;
   padding: 0;
   border: none;
@@ -971,6 +976,11 @@
   font: var(--font-headline-md);
   color: var(--text-primary);
   outline-color: transparent;
+}
+
+.titleInput:not(:focus) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .container .titleInput:focus:not(.titleInputError) {
@@ -1347,6 +1357,10 @@
   .titleInput {
     font-size: var(--font-size-headline-xl);
   }
+
+  .titleInput:not(:focus) {
+    white-space: pre-wrap;
+  }
 }
 
 /* ── 데스크톱(>1024) — 바 아래 여백은 0, 간격 한 단계 더 ── */
@@ -1391,8 +1405,8 @@
   width: min(360px, 88vw);
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* 아래 80 — 떠 있는 SEO 점검 단추 위로 마지막 칸이 올라오게 */
-  padding: var(--spacing-20) var(--spacing-20) var(--spacing-80);
+  /* 아래 48 — 끝까지 내리면 마지막 칸이 아래 흐림(48) 위로 올라오게 */
+  padding: var(--spacing-20) var(--spacing-20) var(--spacing-48);
   background: var(--bg-primary);
   border-left: var(--border-light);
   box-shadow: var(--shadow-overlay);
@@ -1550,8 +1564,7 @@
     /* 안쪽 스크롤 상자라 밖으로 그려지는 hover 링 · 초점 테두리가 잘린다 — 양옆에 여백을 두고
        같은 만큼 바깥으로 넓혀 칸 위치는 그대로(예전엔 왼쪽 여백이 0 이라 체크박스 링 왼쪽이 잘렸다) */
     margin-inline: calc(var(--spacing-8) * -1);
-    /* 아래 80 — 화면 오른쪽 아래에 떠 있는 SEO 점검 단추가 마지막 칸(커버 단추)을 덮지 않게, 끝까지 내리면 그 위로 올라온다 */
-    padding: var(--spacing-16) var(--spacing-8) var(--spacing-80);
+    padding: var(--spacing-16) var(--spacing-8) var(--spacing-48);
     background: none;
     border-left: none;
     box-shadow: none;

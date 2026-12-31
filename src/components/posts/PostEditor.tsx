@@ -2,7 +2,7 @@
 
 import { blogHref } from "@/lib/siteHosts";
 import { authoringLangOf } from "@/lib/siteLanguage";
-import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useSyncRef } from "@/hooks/useSyncRef";
 import { useNewDraftId } from "@/hooks/useNewDraftId";
 import { useNewPostLeaveSave } from "@/hooks/useNewPostLeaveSave";
@@ -46,6 +46,7 @@ import AiSummaryField from "@/components/admin/AiSummaryField/AiSummaryField";
 type PostExtraKey = "authors" | "github" | "series" | "works";
 import { usePostRevisions } from "./postEditor/usePostRevisions";
 import { useTemplateInsert } from "./postEditor/useTemplateInsert";
+import EditorTitleInput from "@/components/admin/AdminEditorShell/EditorTitleInput";
 import SeoChecklist from "@/components/admin/SeoChecklist";
 
 import CoverBanner from "@/components/admin/CoverBanner";
@@ -1011,24 +1012,6 @@ export default function PostEditor({ post }: PostEditorProps) {
     (editorLang === "en" && enStarted && !form.content_en.trim())
   );
 
-  /* 제목 칸 높이 — field-sizing 을 모르는 브라우저(파이어폭스)에서는 줄 수만큼 직접 맞춘다 */
-  const currentTitle = form[titleKey];
-  useLayoutEffect(() => {
-    const el = titleInputRef.current;
-    if (!el || CSS.supports("field-sizing", "content")) return;
-    const fit = () => { el.style.height = "auto"; el.style.height = `${el.scrollHeight + 1}px`; };
-    fit();
-    /* 폰에서는 제목을 고칠 때만 여러 줄로 펼쳐진다 */
-    el.addEventListener("focus", fit);
-    el.addEventListener("blur", fit);
-    window.addEventListener("resize", fit);
-    return () => {
-      el.removeEventListener("focus", fit);
-      el.removeEventListener("blur", fit);
-      window.removeEventListener("resize", fit);
-    };
-  }, [currentTitle]);
-
   /* 본문과 상관없는 섹션은 JSX 를 메모해 두고, 쓰는 값이 바뀔 때만 다시 만든다(#877). 본문을 칠 때마다 폼이 바뀌어
      편집 화면 전체를 다시 그렸다. 폼 값은 본문을 뺀 metaForm 으로 읽어, 본문만 바뀐 렌더에서는 의존성이 그대로다 */
   const metaSection = useMemo(() => (
@@ -1036,18 +1019,14 @@ export default function PostEditor({ post }: PostEditorProps) {
       {/* title + slug + 예약 발행 — 컴팩트 그룹 (gap 작게) */}
       <div className={styles.titleGroup}>
         <div className={es.field} data-seo="title" data-required="title">
-          <textarea
-            ref={titleInputRef}
-            className={`${es.titleInput} ${styles.titleInput}${titleFieldError ? ` ${es.titleInputError}` : ""}`}
-            rows={1}
+          <EditorTitleInput
+            inputRef={titleInputRef}
+            className={styles.titleInput}
             value={metaForm[titleKey]}
-            /* 제목은 한 줄 값이다 — 붙여 넣은 줄바꿈은 빈칸으로 바꾼다 */
-            onChange={(e) => updateField(titleKey, e.target.value.replace(/\s*\n\s*/g, " "))}
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.preventDefault(); }}
+            onChange={(v) => updateField(titleKey, v)}
+            invalid={titleFieldError}
             placeholder={te("titlePlaceholder")}
             aria-label={te("title")}
-            aria-required
-            aria-invalid={titleFieldError || undefined}
             aria-describedby={titleFieldError ? "post-title-error" : undefined}
             maxLength={POST_TITLE_MAX}
           />
@@ -1108,12 +1087,13 @@ export default function PostEditor({ post }: PostEditorProps) {
         <div className={es.row}>
           <div className={es.field} style={{ gridColumn: "1 / -1" }} data-seo="slug" data-required="slug">
             <div style={{ display: "flex", alignItems: "baseline", gap: "var(--spacing-8)" }}>
-              <label className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && (!metaForm.slug.trim() || validateSlug(metaForm.slug)) ? ` ${es.fieldLabelError}` : ""}`}>{te("slug")}</label>
+              <label htmlFor="post-slug" className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && (!metaForm.slug.trim() || validateSlug(metaForm.slug)) ? ` ${es.fieldLabelError}` : ""}`}>{te("slug")}</label>
               {metaForm.slug.trim() && validateSlug(metaForm.slug) && (
                 <span className={styles.slugHint}>{te(`slugError.${validateSlug(metaForm.slug)}`)}</span>
               )}
             </div>
             <input
+              id="post-slug"
               className={`${es.fieldInput}${showErrors && (!metaForm.slug.trim() || validateSlug(metaForm.slug)) ? ` ${es.fieldInputError}` : ""}`}
               type="text"
               value={metaForm.slug}
@@ -1129,7 +1109,7 @@ export default function PostEditor({ post }: PostEditorProps) {
         {/* slug 아래 — 카테고리 (필수 입력) */}
         <div className={es.row}>
           <div className={es.field} style={{ gridColumn: "1 / -1" }} data-seo="category" data-required="category">
-            <label className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && !metaForm.category.trim() ? ` ${es.fieldLabelError}` : ""}`}>{te("category")}</label>
+            <span id="post-category-label" className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && !metaForm.category.trim() ? ` ${es.fieldLabelError}` : ""}`}>{te("category")}</span>
             {(() => {
               const matched = isManagedCat(metaForm.category);
               const isCustom = categoryCustomMode || (!!metaForm.category && !matched);
@@ -1139,6 +1119,7 @@ export default function PostEditor({ post }: PostEditorProps) {
                   <Select
                     /* 속성 패널 폭을 다 쓴다 — 다른 칸(slug)과 끝을 맞춘다 */
                     width="full"
+                    labelledBy="post-category-label"
                     value={selectValue}
                     options={[
                       { value: "__custom__", label: te("customCategory") },
@@ -1158,6 +1139,7 @@ export default function PostEditor({ post }: PostEditorProps) {
                     <input
                       className={es.fieldInput}
                       type="text"
+                      aria-labelledby="post-category-label"
                       value={metaForm.category}
                       onChange={(e) => updateField("category", e.target.value)}
                       placeholder={te("category")}
@@ -1194,7 +1176,7 @@ export default function PostEditor({ post }: PostEditorProps) {
         <div className={es.row}>
           <div className={es.field} style={{ gridColumn: "1 / -1" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-              <label className={es.fieldLabel}>{language === "en" ? "Authors" : "작성자"}</label>
+              <span className={es.fieldLabel}>{language === "en" ? "Authors" : "작성자"}</span>
               <a href="/admin/settings?tab=account" target="_blank" rel="noopener noreferrer" className={styles.manageLink}>
                 {language === "en" ? "Manage authors" : "작성자 관리"}
                 <ExternalLink size={12} />
@@ -1380,7 +1362,6 @@ export default function PostEditor({ post }: PostEditorProps) {
       <>
         {propertiesSection}
         <SeoChecklist
-          inline
           className={styles.seoSection}
           data={{
             title: metaForm[titleKey] || metaForm.title,

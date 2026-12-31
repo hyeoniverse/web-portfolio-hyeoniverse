@@ -23,6 +23,10 @@
   gap: var(--spacing-24);
 }
 
+.seoSection {
+  margin-top: var(--spacing-24);
+}
+
 /* 속성 패널 안 선택칸 — 패널 폭을 다 쓴다. 자연 너비면 성격 · 카테고리 칸이 제각각 짧아 들쭉날쭉했다 */
 .properties .categoryAddRow > :first-child {
   flex: 1 1 100%;

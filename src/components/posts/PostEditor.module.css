@@ -33,19 +33,9 @@
   gap: var(--spacing-12);
 }
 
-/* 제목 — 넓은 화면에서는 공개 글의 제목과 같은 크기. 긴 제목은 공개 글처럼 줄을 바꿔 다 보인다 */
+/* 제목 — 넓은 화면에서는 공개 글의 제목과 같은 크기 */
 .titleGroup .titleInput {
-  display: block;
-  field-sizing: content;
-  overflow: hidden;
-  resize: none;
   font: var(--font-headline-lg);
-}
-
-/* 폰 — 긴 제목은 고치는 동안만 다 보이고, 다른 칸을 쓸 때는 한 줄로 접힌다 */
-.titleGroup .titleInput:not(:focus) {
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .titleNote {
@@ -557,9 +547,5 @@
 @media (width > 768px) {
   .titleGroup .titleInput {
     font: var(--font-headline-2xl);
-  }
-
-  .titleGroup .titleInput:not(:focus) {
-    white-space: pre-wrap;
   }
 }

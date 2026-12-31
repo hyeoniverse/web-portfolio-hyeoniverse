@@ -22,6 +22,7 @@ import { generateSlug, validateSlug } from "@/utils/postSlug";
 import AdminEditorShell, {
   adminEditorStyles as es,
 } from "@/components/admin/AdminEditorShell";
+import EditorTitleInput from "@/components/admin/AdminEditorShell/EditorTitleInput";
 import SeoChecklist, { type SeoCheckId } from "@/components/admin/SeoChecklist";
 import "@/components/admin/seoFlash.css";
 import { flashSeoField } from "@/components/admin/seoFlash";
@@ -75,7 +76,7 @@ export default function WorkEditor({ work }: WorkEditorProps) {
   const primaryLang = authoringLangOf(useSiteConfig().metadata.defaultLanguage);
 
   const [editorLang, setEditorLang] = useState<"ko" | "en">(primaryLang);
-  const titleInputRef = useRef<HTMLInputElement>(null);
+  const titleInputRef = useRef<HTMLTextAreaElement>(null);
   /* 추가 정보 — 펼친 항목(요약 카드 아래 편집기). 처음에는 모두 접어 둔다 */
   const [extraOpenKey, setExtraOpenKey] = useState<ExtraKey | null>(null);
   // slug — 사용자가 직접 수정한 적 있으면 manual 모드로 (제목 변경 시 auto-regenerate 안 함)
@@ -632,13 +633,13 @@ export default function WorkEditor({ work }: WorkEditorProps) {
     <div className={styles.section}>
       {/* ── 필수 ── 제목 + 부제목 + slug 묶음 */}
       <div className={es.field} data-required="title" id="work-title">
-        <label className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && !reqTitle.trim() ? ` ${es.fieldLabelError}` : ""}`}>{tw("title")}</label>
-        <input
-          ref={titleInputRef}
-          className={`${es.titleInput}${showErrors && !reqTitle.trim() ? ` ${es.titleInputError}` : ""}`}
-          type="text"
+        <label htmlFor="work-title-input" className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && !reqTitle.trim() ? ` ${es.fieldLabelError}` : ""}`}>{tw("title")}</label>
+        <EditorTitleInput
+          id="work-title-input"
+          inputRef={titleInputRef}
           value={titleValue}
-          onChange={(e) => updateField(titleKey, e.target.value)}
+          onChange={(v) => updateField(titleKey, v)}
+          invalid={showErrors && !reqTitle.trim()}
           placeholder={tw("titlePlaceholder")}
         />
       </div>
@@ -646,10 +647,11 @@ export default function WorkEditor({ work }: WorkEditorProps) {
       {/* 부제목 — 제목 바로 아래 */}
       <div className={es.field}>
         <div className={es.fieldLabelRow}>
-          <label className={es.fieldLabel}>{tw("subtitle")}</label>
+          <label htmlFor="work-subtitle" className={es.fieldLabel}>{tw("subtitle")}</label>
           <span className={es.fieldHint}>{tw("subtitleHint")}</span>
         </div>
         <SubtitleInput
+          id="work-subtitle"
           value={subtitleValue}
           onChange={(v) => updateField(`subtitle${suf}`, v)}
           placeholder={tw("subtitlePlaceholder")}
@@ -659,10 +661,11 @@ export default function WorkEditor({ work }: WorkEditorProps) {
       {/* 설명 — 기본 정보의 하위 항목, 선택 입력보다 위 */}
       <div className={es.field} id="work-description">
         <div className={es.fieldLabelRow}>
-          <label className={es.fieldLabel}>{tw("description")}</label>
+          <span id="work-description-label" className={es.fieldLabel}>{tw("description")}</span>
           <span className={es.fieldHint}>{tw("descriptionHint")}</span>
         </div>
         <Textarea
+          aria-labelledby="work-description-label"
           textareaClassName={styles.fieldTextarea}
           value={descriptionValue}
           onChange={(v) => updateField(`description${suf}`, v)}
@@ -674,8 +677,9 @@ export default function WorkEditor({ work }: WorkEditorProps) {
 
       {/* 내 역할 — 랜딩 머리 · 목록 카드에 나온다 */}
       <div className={es.field} id="work-role">
-        <label className={es.fieldLabel}>{tw("role")}</label>
+        <label htmlFor="work-role-input" className={es.fieldLabel}>{tw("role")}</label>
         <input
+          id="work-role-input"
           className={es.fieldInput}
           type="text"
           value={roleValue}
@@ -743,12 +747,13 @@ export default function WorkEditor({ work }: WorkEditorProps) {
       {/* slug — title 자동 생성. 사용자 수정 시 manual 모드 */}
       <div className={es.field} id="work-slug">
         <div style={{ display: "flex", alignItems: "baseline", gap: "var(--spacing-8)" }}>
-          <label className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && (!form.slug.trim() || validateSlug(form.slug)) ? ` ${es.fieldLabelError}` : ""}`}>{tw("slug")}</label>
+          <label htmlFor="work-slug-input" className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && (!form.slug.trim() || validateSlug(form.slug)) ? ` ${es.fieldLabelError}` : ""}`}>{tw("slug")}</label>
           {form.slug.trim() && validateSlug(form.slug) && (
             <span style={{ fontSize: "var(--font-size-body-sm)", color: "var(--text-accent)" }}>{tw(`slugError.${validateSlug(form.slug)}`) || validateSlug(form.slug)}</span>
           )}
         </div>
         <input
+          id="work-slug-input"
           className={`${es.fieldInput}${showErrors && (!form.slug.trim() || validateSlug(form.slug)) ? ` ${es.fieldInputError}` : ""}`}
           type="text"
           value={form.slug}
@@ -762,8 +767,8 @@ export default function WorkEditor({ work }: WorkEditorProps) {
 
       {/* year — 단독 row */}
       <div className={es.row}>
-        <div className={es.field} style={{ gridColumn: "1 / -1" }} data-required="year">
-          <label className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && !form.year.trim() ? ` ${es.fieldLabelError}` : ""}`}>{tw("year")}</label>
+        <div className={es.field} style={{ gridColumn: "1 / -1" }} data-required="year" role="group" aria-labelledby="work-year-label">
+          <span id="work-year-label" className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && !form.year.trim() ? ` ${es.fieldLabelError}` : ""}`}>{tw("year")}</span>
           <PeriodPicker
             value={parseYearAsPeriod(form.year)}
             onChange={(p) => updateField("year", serializePeriodAsYear(p))}
@@ -775,7 +780,7 @@ export default function WorkEditor({ work }: WorkEditorProps) {
       {/* nature (성격) — 제작 동기 축. category 와 별도. 필수 입력 */}
       <div className={es.row}>
         <div className={es.field} style={{ gridColumn: "1 / -1" }} data-required="nature">
-          <label className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && !(primaryLang === "en" ? form.nature_en : form.nature_ko).trim() ? ` ${es.fieldLabelError}` : ""}`}>{tw("nature")}</label>
+          <span id="work-nature-label" className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && !(primaryLang === "en" ? form.nature_en : form.nature_ko).trim() ? ` ${es.fieldLabelError}` : ""}`}>{tw("nature")}</span>
           {(() => {
             const matchedIdx = naturePresets.findIndex(
               (n) => n.ko === form.nature_ko && n.en === form.nature_en,
@@ -785,6 +790,7 @@ export default function WorkEditor({ work }: WorkEditorProps) {
             return (
               <div className={styles.categoryAddRow}>
                 <Select
+                  labelledBy="work-nature-label"
                   value={selectValue}
                   placeholder={tw("naturePlaceholder")}
                   options={[
@@ -815,6 +821,7 @@ export default function WorkEditor({ work }: WorkEditorProps) {
                       <input
                         className={`${es.fieldInput} ${styles.customCategoryInput}`}
                         type="text"
+                        aria-label={`${tw("nature")} ${srcBadge}`}
                         value={form.nature_ko}
                         onChange={(e) => updateField("nature_ko", e.target.value)}
                         placeholder={tw("naturePlaceholder")}
@@ -826,6 +833,7 @@ export default function WorkEditor({ work }: WorkEditorProps) {
                       <input
                         className={`${es.fieldInput} ${styles.customCategoryInput}`}
                         type="text"
+                        aria-label={`${tw("nature")} EN`}
                         value={form.nature_en}
                         onChange={(e) => updateField("nature_en", e.target.value)}
                         placeholder={tw("naturePlaceholder")}
@@ -842,8 +850,9 @@ export default function WorkEditor({ work }: WorkEditorProps) {
       {/* category — multi-select. 선택된 chip 위에, 추가 Select 아래에. 직접 입력 가능 */}
       <div className={es.row}>
         <div className={es.field} style={{ gridColumn: "1 / -1" }} data-required="category" id="work-category">
-          <label className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && ((primaryLang === "en" ? form.categories_en : form.categories_ko) ?? []).length === 0 ? ` ${es.fieldLabelError}` : ""}`}>{tw("category")}</label>
+          <span id="work-category-label" className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && ((primaryLang === "en" ? form.categories_en : form.categories_ko) ?? []).length === 0 ? ` ${es.fieldLabelError}` : ""}`}>{tw("category")}</span>
           <CategoryMultiPicker
+            labelledBy="work-category-label"
             selectedKos={form.categories_ko ?? []}
             selectedEns={form.categories_en ?? []}
             presets={worksCategories}
@@ -993,6 +1002,44 @@ export default function WorkEditor({ work }: WorkEditorProps) {
     ];
   }, [form.github_url, form.live_url, form.tech, linksSection, techSection, tw]);
 
+  /* 속성 패널 — 칸 아래에 SEO 점검(글 편집기와 같은 자리). 화면 구석에 떠 있을 때는 성격 칸과 서랍을 덮었다 */
+  const { title: baseTitle, slug: seoSlug, image: seoCover, tech: seoTech } = form;
+  const seoCategories = editorLang === "ko" ? form.categories_ko : form.categories_en;
+  const sidebar = useMemo(() => function renderSidebar(closeDrawer: () => void) {
+    const goTo = (id: SeoCheckId) => {
+      /* 제목 · 설명 · 기술은 본문 쪽에 있다 — 앞을 가리는 서랍(좁은 화면)을 닫고 간다 */
+      if (id === "title" || id === "excerpt" || id === "tags") closeDrawer();
+      const fieldId = id === "excerpt" ? "work-description" : id === "cover" ? "work-image" : id === "tags" ? "work-tech" : `work-${id}`;
+      const show = () => {
+        const el = document.getElementById(fieldId);
+        if (!el) return;
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.querySelector<HTMLElement>("input, textarea, select, [contenteditable], button")?.focus({ preventScroll: true });
+        flashSeoField(el);
+      };
+      /* 기술 칸은 추가 정보의 펼친 항목일 때만 그려진다 — 펼치고 다음 프레임에 찾는다 */
+      if (id === "tags") { setExtraOpenKey("tech"); requestAnimationFrame(show); }
+      else show();
+    };
+    return (
+      <>
+        {propertiesSection}
+        <SeoChecklist
+          className={styles.seoSection}
+          data={{
+            title: titleValue || baseTitle,
+            slug: seoSlug,
+            excerpt: descriptionValue,
+            cover: seoCover,
+            category: seoCategories?.join(", ") ?? "",
+            tagsCount: seoTech?.length ?? 0,
+          }}
+          onItemClick={goTo}
+        />
+      </>
+    );
+  }, [descriptionValue, propertiesSection, seoCategories, seoCover, seoSlug, seoTech, baseTitle, titleValue]);
+
   return (
     <>
     <AdminEditorShell
@@ -1040,7 +1087,7 @@ export default function WorkEditor({ work }: WorkEditorProps) {
           meta: workSnapshotMeta(form, lang),
         };
       }}
-      sidebar={propertiesSection}
+      sidebar={sidebar}
       coverSlot={
         /* 커버 배너 + 페이지 이모지 — topBar 위 최상단(전역 nav 바로 아래) */
         <CoverBanner
@@ -1068,37 +1115,6 @@ export default function WorkEditor({ work }: WorkEditorProps) {
         <h2 className={styles.sectionTitle}>{tw("additionalInfo")}</h2>
         <ExtraSummary items={extraItems} open={extraOpenKey} onOpenChange={setExtraOpenKey} />
       </div>
-
-      {/* SEO 체크리스트 — portal 로 floating pill 렌더 (works 는 number/slug 없음) */}
-      <SeoChecklist
-        data={{
-          title: form.title,
-          slug: form.slug,
-          excerpt: editorLang === "ko" ? form.description_ko : form.description_en,
-          cover: form.image,
-          category: (editorLang === "ko" ? form.categories_ko : form.categories_en)?.join(", ") ?? "",
-          tagsCount: form.tech?.length ?? 0,
-        }}
-        onItemClick={(id: SeoCheckId) => {
-          const fieldId = id === "excerpt" ? "work-description" : id === "cover" ? "work-image" : id === "tags" ? "work-tech" : `work-${id}`;
-          if (id === "tags" && extraOpenKey !== "tech") {
-            /* 기술 칸은 추가 정보의 펼친 항목일 때만 그려진다 — 펼치고 다음 프레임에 다시 찾는다 */
-            setExtraOpenKey("tech");
-            requestAnimationFrame(() => {
-              const el2 = document.getElementById(fieldId);
-              el2?.scrollIntoView({ behavior: "smooth", block: "center" });
-              if (el2) flashSeoField(el2);
-            });
-            return;
-          }
-          const el = document.getElementById(fieldId);
-          if (!el) return;
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-          el.querySelector<HTMLElement>("input, textarea, select, button")?.focus({ preventScroll: true });
-          // 이동한 필드를 상호작용 전까지 blink
-          flashSeoField(el);
-        }}
-      />
     </AdminEditorShell>
     {/* 초안 복원 모달 확인 동안 사용자 인터랙션 차단 */}
     {!revisionsLoaded && (
