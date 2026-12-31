@@ -189,7 +189,13 @@ export default function Popover({
     const MARGIN = 8; // 화면 가장자리 최소 여백
     const cw = contentRef.current?.offsetWidth ?? 0;
     // inner wrapper(높이 제약 없음)로 내용 자연 높이 측정 — capped 된 contentRef 대신
-    const ch = innerRef.current?.offsetHeight ?? contentRef.current?.offsetHeight ?? 0;
+    // 패널의 안쪽 여백 · 테두리를 더한다 — 빼면 maxHeight 가 그만큼 모자라 마지막 항목 아래가 잘린다
+    const panel = contentRef.current;
+    const cs = panel ? getComputedStyle(panel) : null;
+    const chrome = cs
+      ? [cs.paddingTop, cs.paddingBottom, cs.borderTopWidth, cs.borderBottomWidth].reduce((sum, v) => sum + (parseFloat(v) || 0), 0)
+      : 0;
+    const ch = innerRef.current ? Math.ceil(innerRef.current.offsetHeight + chrome) : panel?.offsetHeight ?? 0;
 
     // ── side(right/left) placement — 서브메뉴/플라이아웃: 트리거 옆에 배치, 공간 부족하면 좌우 flip ──
     if (placement.startsWith("right") || placement.startsWith("left")) {
