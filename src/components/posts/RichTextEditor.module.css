@@ -2412,3 +2412,294 @@
 /* 이미지 floating toolbar — ⋯ 오버플로 내부 */
 
 /* ── 편집뷰 코드블록 = 리더뷰와 같은 창(신호등 바 + 코드). WYSIWYG. (일반 코드블록만; 다이어그램 제외) ── */
+
+/* ── 지면 배치(layout="page") — 글 편집 화면 ──
+   테두리 상자와 안쪽 스크롤 없이 글 길이만큼 늘어나 페이지와 함께 스크롤한다. 도구 막대는 상단 바 아래에 붙는다 */
+.wrapperPage {
+  height: auto;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.wrapperPage .toolbarPage {
+  position: sticky;
+  /* 붙는 자리는 상단 바가 접히고 펴지는 데 맞춰 AdminEditorShell 이 정한다 */
+  top: var(--editor-sticky-top, var(--header-height));
+  /* 상단 바의 메뉴보다 아래 */
+  z-index: calc(var(--z-index-nav) - 2);
+  flex-wrap: nowrap;
+  gap: 0;
+  /* 양옆 여백 없이 — 첫 단추의 글자가 제목 · 본문 첫 글자와 같은 선에 선다 */
+  margin-inline: calc(var(--spacing-8) * -1);
+  padding: var(--spacing-8) 0;
+  transition: top var(--duration-base) var(--ease-standard);
+}
+
+/* 도구 막대와 본문의 경계 — 제목 아래 선과 같은 길이로, 막대가 위에 붙어도 따라온다 */
+.wrapperPage .toolbarPage::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--spacing-8) 0;
+  border-bottom: var(--border-light);
+}
+
+/* 폰 — 도구 열 개가 막대 너비를 나눠 가져 누를 자리를 넓힌다. 첫 아이콘은 제목과 같은 선에서 시작한다 */
+.toolbarPage > span {
+  flex: 1 1 28px;
+  max-width: 36px;
+}
+
+.toolbarPage > span > span {
+  width: 100%;
+}
+
+.toolbarPage > span .toolbarBtn {
+  width: 100%;
+}
+
+.toolbarPage > span:first-child .toolbarBtn {
+  justify-content: flex-start;
+  padding-left: var(--spacing-8);
+}
+
+/* 넓은 막대 — 윗줄은 글자와 파일, 아랫줄은 문단과 블록 */
+.wrapperPage .toolbarTwoRows {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-4);
+}
+
+.toolbarRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.toolbarRow > span:first-child .toolbarBtn {
+  justify-content: flex-start;
+  padding-left: var(--spacing-8);
+}
+
+/* 화면 맨 위에 붙는 가림막. 붙기 전 자리는 편집기 위쪽 바깥이라, 편집기 상자로 잘라 제목을 가리지 않는다 */
+.pageMask {
+  position: absolute;
+  inset: 0 calc(-1 * var(--spacing-page-inline));
+  z-index: calc(var(--z-index-nav) - 3);
+  clip-path: inset(0);
+  pointer-events: none;
+}
+
+.pageMask::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  display: block;
+  height: var(--editor-sticky-top, var(--header-height));
+  margin-top: calc(-1 * var(--editor-sticky-top, var(--header-height)));
+  background: var(--bg-primary);
+}
+
+.toolbarPage .toolbarBtn {
+  width: 28px;
+  padding: 0;
+}
+
+.wrapperPage .editorContainer {
+  flex: none;
+  overflow: visible;
+}
+
+/* 좁은 화면 — 본문이 제목과 같은 선에서 시작하고, 이동 손잡이만 페이지 여백에 둔다. ＋ 는 막대와 "/" 가 맡는다 */
+.wrapperPage .editorContent {
+  flex: none;
+  min-height: 50svh;
+  margin-inline: calc(-1 * var(--spacing-page-inline));
+  padding: var(--spacing-24) var(--spacing-page-inline) var(--spacing-40);
+  border: none;
+  overflow: visible;
+  overflow-x: clip;
+}
+
+.wrapperPage .blockDragGutter {
+  left: calc(-1 * var(--spacing-page-inline) + var(--float-edge, 0px) + var(--block-indent, 0px));
+  width: var(--spacing-page-inline);
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.wrapperPage .blockAddBtn {
+  display: none;
+}
+
+/* 찾기 · 목차로 옮겨 간 블록이 상단 바와 도구 막대 뒤에 숨지 않게 */
+.wrapperPage .editorContent :global([data-slate-node="element"]) {
+  scroll-margin-top: calc(var(--editor-sticky-top, var(--header-height)) + var(--spacing-64));
+}
+
+/* HTML 원문 — 본문처럼 상자 없이, 위 선 하나로 막대와 나눈다 */
+.wrapperPage textarea.editorContent {
+  margin-inline: 0;
+  padding-inline: 0;
+  border-top: var(--border-light);
+  border-radius: 0;
+  overflow: auto;
+}
+
+.toolbarHtml {
+  margin-left: var(--spacing-8);
+}
+
+.wrapperPage .statusBar {
+  padding: var(--spacing-8) 0;
+  background: none;
+}
+
+/* ＋ · ⋯ · 글자색 메뉴 */
+.toolbarMore {
+  width: 376px;
+  max-width: calc(100vw - var(--spacing-32));
+}
+
+/* 글자색 메뉴는 견본 너비만큼만 */
+.toolbarMoreNarrow {
+  width: max-content;
+}
+
+.toolbarMoreNarrow .toolbarMoreRow {
+  max-width: 220px;
+}
+
+.toolbarMoreBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24);
+  padding: var(--spacing-16);
+}
+
+.toolbarMoreGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+}
+
+.toolbarMoreLabel {
+  font: var(--font-label-sm);
+  color: var(--text-secondary);
+}
+
+.toolbarMoreRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-4);
+  /* 단추 안의 아이콘이 묶음 이름과 같은 선에서 시작하게 */
+  margin-inline: calc(var(--spacing-8) * -1);
+}
+
+.toolbarMoreRow .toolbarBtn {
+  min-width: 28px;
+  padding: 0 var(--spacing-8);
+}
+
+.toolbarMoreRow .toolbarBtnSquare {
+  padding: 0;
+}
+
+/* 테두리가 있는 칸만 놓인 줄은 테두리가 묶음 이름과 같은 선에서 시작한다 */
+.toolbarMoreFields {
+  margin-inline: 0;
+}
+
+/* 글자색 메뉴 — 무채색 · 선명한 색 · 옅은 색 · 직접 고르기를 한 줄씩 놓는다 */
+.toolbarMoreFields .colorSection {
+  gap: var(--spacing-4) var(--spacing-8);
+  padding: 0;
+}
+
+.toolbarMoreFields .colorSection .divider {
+  flex-basis: 100%;
+  height: 0;
+  margin: 0;
+}
+
+.toolbarMoreFields .colorGroup {
+  padding: 0;
+}
+
+.toolbarMoreFields .presetDot {
+  width: 20px;
+  height: 20px;
+}
+
+/* 색 견본은 줄을 바꿔 가며 놓는다 */
+.toolbarMoreRow [data-color-section],
+.toolbarMoreRow .colorSection {
+  flex-wrap: wrap;
+}
+
+.toolbarMoreGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-1) var(--spacing-8);
+  margin-inline: calc(var(--spacing-8) * -1);
+}
+
+/* 이름을 함께 적는 도구 */
+.toolbarBtnLabeled {
+  justify-content: flex-start;
+  gap: var(--spacing-8);
+  width: 100%;
+  min-width: 0;
+  padding: 0 var(--spacing-8);
+  font: var(--font-body-sm);
+  text-align: left;
+}
+
+.toolbarBtnLabeled > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .toolbarMore .toolbarBtn:hover:not(:disabled, .toolbarBtnActive) {
+    background: var(--bg-tertiary-alt);
+  }
+}
+
+@media (pointer: coarse) {
+  .toolbarMore .toolbarBtn {
+    height: var(--control-height-md);
+  }
+
+  .toolbarMoreRow .toolbarBtnSquare {
+    width: var(--control-height-md);
+  }
+}
+
+@media (width > 768px) {
+  /* 도구 막대가 두 줄이라 그만큼 더 내려 멈춘다 */
+  .wrapperPage .editorContent :global([data-slate-node="element"]) {
+    scroll-margin-top: calc(var(--editor-sticky-top, var(--header-height)) + var(--spacing-96));
+  }
+
+  /* 넓은 화면 — ＋ · 이동 손잡이를 페이지 여백(64)에 걸어 본문이 제목과 같은 선에서 시작한다 */
+  .wrapperPage .editorContent {
+    margin-inline: calc(-1 * var(--spacing-64)) calc(-1 * var(--spacing-16));
+    padding-inline: var(--spacing-64) var(--spacing-16);
+  }
+
+  .wrapperPage .blockDragGutter {
+    left: calc(-1 * var(--spacing-64) + var(--float-edge, 0px) + var(--block-indent, 0px));
+    width: calc(var(--spacing-64) - var(--spacing-8));
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+
+  .wrapperPage .blockAddBtn {
+    display: inline-flex;
+  }
+}

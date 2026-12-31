@@ -30,3 +30,6 @@ if (typeof Blob !== "undefined" && typeof Blob.prototype.stream !== "function") 
     }) as ReturnType<Blob["stream"]>;
   };
 }
+
+/* jsdom 에는 ResizeObserver 도 없다. 자기 크기를 재는 컴포넌트를 그리면 ReferenceError 로 죽어, 아무것도 알리지 않는 빈 것을 둔다. */
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;

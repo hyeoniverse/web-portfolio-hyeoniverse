@@ -14,15 +14,15 @@ import { useLanguage } from "@/providers/LanguageProvider";
 import { adminEditorStyles as es } from "@/components/admin/AdminEditorShell";
 import styles from "./AiSummaryField.module.css";
 
-export default function AiSummaryField({ value, lang, onRegenerate, busy, disabled, disabledReason }: {
+export default function AiSummaryField({ value, lang, onRegenerate, busy, unavailable }: {
   /** 저장된 요약(JSON 또는 예전 줄글) — 편집 언어 쪽 */
   value: string;
   lang: "ko" | "en";
-  /** 다시 만들기 — 고른 옵션과 함께. 없으면(새 글 저장 전) 단추를 숨긴다 */
+  /** 다시 만들기 — 고른 옵션과 함께. 없으면 단추를 숨긴다 */
   onRegenerate?: (options: SummaryOptions) => void;
   busy?: boolean;
-  disabled?: boolean;
-  disabledReason?: string;
+  /** 지금 만들 수 없는 까닭(AI 키 없음) — 요약이 없을 때 안내 대신 적는다 */
+  unavailable?: string;
 }) {
   const { t } = useLanguage();
   const ta = (k: string) => t(`admin.aiSummaryField.${k}`);
@@ -44,8 +44,8 @@ export default function AiSummaryField({ value, lang, onRegenerate, busy, disabl
             variant="solid"
             sheetTitle={ta("options.title")}
             trigger={
-              <Tooltip content={disabled && disabledReason ? disabledReason : actionLabel} disabled={open}>
-                <Button variant="outline" shape="capsule" size="sm" loading={busy} disabled={disabled} soundDisabled>
+              <Tooltip content={actionLabel} disabled={open}>
+                <Button variant="ghost" shape="capsule" size="sm" className={es.toolBtn} loading={busy} soundDisabled>
                   {actionLabel}
                 </Button>
               </Tooltip>
@@ -55,9 +55,10 @@ export default function AiSummaryField({ value, lang, onRegenerate, busy, disabl
           </Popover>
         )}
       </div>
-      <div className={styles.box} data-empty={summary ? undefined : ""} lang={lang}>
-        {summary ? <SummaryBody summary={summary} flat /> : <p className={styles.empty}>{ta(onRegenerate ? "empty" : "emptyUnsaved")}</p>}
-      </div>
+      {/* 비었을 때는 상자 없이 한 줄 — 채울 동작은 라벨 줄의 만들기다(docs/editor-ui.md 2-9) */}
+      {summary
+        ? <div className={styles.box} lang={lang}><SummaryBody summary={summary} flat /></div>
+        : <p className={styles.empty}>{unavailable ?? ta("empty")}</p>}
     </div>
   );
 }

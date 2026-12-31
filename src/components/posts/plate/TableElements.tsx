@@ -8,6 +8,7 @@ import { setTableColSize } from "@platejs/table";
 import { InlineCaption } from "./elements/shared";
 import { BlockDropZone, useBlockDrag } from "./BlockDragHandle";
 import { BlockTailClickZone } from "./elements/shared";
+import { getPinnedToolbarBottom } from "./utils";
 import styles from "../RichTextEditor.module.css";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { COL_NOT_FROZEN, FREEZE_MAX_RATIO, TBL_STICKY_LINE, TableFreezeCtx, findScrollParent } from "./table/tableFreeze";
@@ -182,7 +183,8 @@ function TableElementInner({ children, attributes, style, element }: PlateElemen
     // 연속 rAF 루프 — 스크롤 중 매 프레임 폴링(이벤트 지연 없이 컴포지터와 근접 동기), idle 시 정지.
     //  세로(행 pin) + 가로(열 경계)를 모두 추적 — 가로만 스크롤해도 루프가 살아 border 갱신.
     let looping = false, idle = 0, lastS = NaN, lastL = NaN, rafId = 0;
-    const readS = () => (sp ? sp.scrollTop : window.scrollY);
+    // 페이지가 스크롤하는 배치에서는 화면 맨 위가 아니라 붙어 있는 도구 막대 아래에 고정한다
+    const readS = () => (sp ? sp.scrollTop : window.scrollY + getPinnedToolbarBottom());
     const frame = () => {
       const s = readS();
       const l = scrollEl ? scrollEl.scrollLeft : 0;

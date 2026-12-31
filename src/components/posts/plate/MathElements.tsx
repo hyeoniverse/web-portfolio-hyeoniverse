@@ -10,7 +10,7 @@ import { useEquationElement } from "@platejs/math/react";
 import katex from "katex";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { localizeKatexErrors } from "../renderMathNodes";
-import { _mathSymbolInsert, _mathEditingSet, _mathDeleteNode, _mathToggleMode } from "./utils";
+import { _mathSymbolInsert, _mathEditingSet, _mathDeleteNode, _mathToggleMode, getEditorViewRect } from "./utils";
 import { BlockDropZone, useBlockDrag } from "./BlockDragHandle";
 import { BlockTailClickZone } from "./elements/shared";
 import base from "../RichTextEditor.module.css";
@@ -58,7 +58,7 @@ function MathFloatingEdit({
     // 에디터 영역 밖이면 숨김 (스크롤로 벗어난 경우)
     const editorEl = anchor.closest("[data-slate-editor]") as HTMLElement | null;
     if (editorEl) {
-      const editorRect = editorEl.getBoundingClientRect();
+      const editorRect = getEditorViewRect(editorEl);
       if (rect.bottom < editorRect.top || rect.top > editorRect.bottom) {
         setPos(null);
         return;
@@ -73,10 +73,10 @@ function MathFloatingEdit({
 
     // 하단에 공간이 있는지 판단 (에디터 영역 또는 뷰포트 기준)
     const bottomBound = editorEl
-      ? Math.min(editorEl.getBoundingClientRect().bottom, window.innerHeight)
+      ? Math.min(getEditorViewRect(editorEl).bottom, window.innerHeight)
       : window.innerHeight;
     const spaceBelow = bottomBound - rect.bottom;
-    const spaceAbove = rect.top - (editorEl ? editorEl.getBoundingClientRect().top : 0);
+    const spaceAbove = rect.top - (editorEl ? getEditorViewRect(editorEl).top : 0);
 
     let top: number;
     if (spaceBelow >= panelH + 6) {
@@ -92,7 +92,7 @@ function MathFloatingEdit({
 
     // 에디터 영역 안에 clamp
     if (editorEl) {
-      const editorRect = editorEl.getBoundingClientRect();
+      const editorRect = getEditorViewRect(editorEl);
       const editorBottom = editorRect.bottom + window.scrollY;
       const editorTop = editorRect.top + window.scrollY;
       if (top + panelH > editorBottom) top = editorBottom - panelH - 16;

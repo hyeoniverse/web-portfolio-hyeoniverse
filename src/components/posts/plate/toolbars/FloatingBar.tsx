@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { useVirtualFloating, offset, flip, shift } from "@platejs/floating";
 import { GripVertical } from "@/components/icons";
 import styles from "../../RichTextEditor.module.css";
+import { getEditorViewRect } from "../utils";
 import Pressable from "@/components/ui/Pressable";
 import { usePopoverRef } from "@/hooks/useTopLayer";
 
@@ -58,8 +59,8 @@ export default function FloatingBar({
     const r = getAnchorRect();
     if (!keepInView) return r;
     const editEl = document.querySelector('[data-slate-editor="true"]') as HTMLElement | null;
-    const er = editEl?.getBoundingClientRect();
-    if (!er) return r;
+    if (!editEl) return r;
+    const er = getEditorViewRect(editEl);
     const top = Math.min(Math.max(r.top, er.top + 8), Math.max(er.top + 8, er.bottom - 48));
     const left = Math.min(Math.max(r.left, er.left + 8), Math.max(er.left + 8, er.right - 8));
     return new DOMRect(left, top, r.width, r.height);
@@ -103,7 +104,7 @@ export default function FloatingBar({
         // keepInView 는 항상 보여야 하므로 "영역 밖 숨김"을 적용하지 않는다.
         if (!keepInView) {
           const editEl = document.querySelector('[data-slate-editor="true"]') as HTMLElement | null;
-          const er = editEl?.getBoundingClientRect();
+          const er = editEl ? getEditorViewRect(editEl) : null;
           if (er) setOutOfView(r.bottom <= er.top || r.top >= er.bottom);
         }
       }

@@ -8,6 +8,7 @@ import * as React from "react";
 import { PlateElement, useEditorRef, type PlateElementProps } from "platejs/react";
 import { TocPlugin, useTocElementState } from "@platejs/toc/react";
 import { useLanguage } from "@/providers/LanguageProvider";
+import { getEditorScroller, getPinnedToolbarBottom } from "../utils";
 import styles from "../../RichTextEditor.module.css";
 import Pressable from "@/components/ui/Pressable";
 
@@ -23,15 +24,17 @@ function TocElement(props: PlateElementProps) {
   const top = headingList.length ? Math.min(...headingList.map((h) => h.depth)) : 1;
 
   // 항목 클릭 → 해당 heading 으로 스크롤. @platejs/toc 기본은 스크롤 컨테이너 판정을 놓치면 window(전체 페이지)를
-  // 스크롤한다 → 여기선 에디터 스크롤 컨테이너([data-slate-editor], overflow-y:auto)만 직접 스크롤(페이지 고정).
+  // 스크롤한다 → 여기선 본문을 움직이는 상자(getEditorScroller)만 직접 스크롤한다.
   const scrollToHeading = React.useCallback((h: TocHeading) => {
     try {
       const entry = editor.api.node(h.path);
       const dom = entry ? (editor.api.toDOMNode(entry[0]) as HTMLElement | null) : null;
-      const container = (dom?.closest('[data-slate-editor="true"]')
+      const editorEl = (dom?.closest('[data-slate-editor="true"]')
         || document.querySelector('[data-slate-editor="true"]')) as HTMLElement | null;
-      if (!dom || !container) return;
-      const top = container.scrollTop + (dom.getBoundingClientRect().top - container.getBoundingClientRect().top) - 12;
+      if (!dom || !editorEl) return;
+      const container = getEditorScroller(editorEl);
+      const viewTop = container === editorEl ? editorEl.getBoundingClientRect().top : getPinnedToolbarBottom();
+      const top = container.scrollTop + (dom.getBoundingClientRect().top - viewTop) - 12;
       container.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     } catch { /* noop */ }
   }, [editor]);

@@ -201,7 +201,7 @@
 
 @media (width > 768px) {
   .articleTitle {
-    font-size: clamp(2.9rem, 2.751rem + 0.28vw, 3rem);
+    font-size: var(--font-size-headline-2xl);
   }
 
   .excerpt {

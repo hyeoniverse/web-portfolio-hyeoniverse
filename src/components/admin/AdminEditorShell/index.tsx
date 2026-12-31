@@ -260,6 +260,18 @@ export default function AdminEditorShell({
   // sentinel 은 topBar 의 '자연 위치'(스크롤에 따라 같이 올라옴, transform 영향 없음).
   const [topBarPinned, setTopBarPinned] = useState(false);
   const topBarSentinelRef = useRef<HTMLDivElement>(null);
+  /* 상단 바 아래에 붙는 것(글 편집 화면의 도구 막대)의 자리 — 바 높이는 화면 너비마다 달라 잰다 */
+  const topBarRef = useRef<HTMLDivElement>(null);
+  const [topBarHeight, setTopBarHeight] = useState(0);
+  useLayoutEffect(() => {
+    const el = topBarRef.current;
+    if (!el) return;
+    const measure = () => setTopBarHeight(el.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const pinnedRef = useRef(false);
   useEffect(() => {
     const positions = new WeakMap<HTMLElement, number>();
@@ -689,11 +701,17 @@ export default function AdminEditorShell({
     {/* 적는 칸은 밑줄, 고르는 것은 알약(docs/editor-ui.md 2-1) — 안의 Input · Textarea 는 따로 정하지 않으면 밑줄 */}
     <FieldVariantScope variant="underline">
     {/* data-solid-popups — 안에서 여는 셀렉트 목록은 불투명(편집 칸이 빽빽해 유리 패널이면 뒤가 비쳐 읽기 어렵다) */}
-    <div className={styles.container} data-solid-popups>
+    <div
+      className={styles.container}
+      data-solid-popups
+      style={{ "--editor-sticky-top": topBarHidden ? "var(--header-height)" : `calc(var(--header-height) + ${topBarHeight}px)` } as React.CSSProperties}
+    >
       {coverSlot}
       {/* topBar 핀 감지용 sentinel — topBar 바로 위(자연 위치) */}
       <div ref={topBarSentinelRef} className={styles.topBarSentinel} aria-hidden />
       <div
+        ref={topBarRef}
+        data-editor-topbar={topBarHidden ? "hidden" : "shown"}
         className={`${styles.topBar}${topBarHidden ? ` ${styles.topBarHidden}` : ""}${
           topBarPinned ? ` ${styles.topBarPinned}` : ""
         }`}
@@ -1241,7 +1259,7 @@ export default function AdminEditorShell({
                 icon={<X size={14} />}
               />
             </div>
-            {sidebar}
+            {typeof sidebar === "function" ? sidebar(() => setSidebarOpen(false)) : sidebar}
           </aside>
           {sidebarOpen && <div className={styles.sidebarScrim} onClick={() => setSidebarOpen(false)} aria-hidden />}
         </div>

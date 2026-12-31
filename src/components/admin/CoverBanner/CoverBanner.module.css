@@ -278,3 +278,46 @@
   background: var(--bg-inverse);
   color: var(--text-inverse);
 }
+
+/* ── 커버가 없을 때의 작은 단추 줄(compact) — 제목 바로 위 ── */
+.compact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-8);
+}
+
+.compactActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8);
+  /* 첫 단추의 아이콘이 제목 첫 글자와 같은 선에서 시작하게 */
+  margin-left: calc(var(--spacing-8) * -1);
+}
+
+.compactBtn {
+  gap: var(--spacing-4);
+  padding: 0 var(--spacing-8);
+  font: var(--font-body-sm);
+  color: var(--text-secondary);
+}
+
+/* 손가락으로 누르는 화면에서는 줄 간격은 두고 누를 자리만 키운다 */
+@media (pointer: coarse) {
+  .compactActions .compactBtn {
+    height: var(--control-height-md);
+  }
+}
+
+@media (hover: hover) {
+  .compactBtn:hover {
+    color: var(--text-primary);
+  }
+}
+
+.compactEmoji {
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-control);
+  background: none;
+}

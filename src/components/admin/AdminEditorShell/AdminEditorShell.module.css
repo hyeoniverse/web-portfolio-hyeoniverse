@@ -1512,6 +1512,21 @@
     transition: grid-template-columns var(--duration-base) var(--ease-standard);
   }
 
+  /* 본문과 속성 사이의 세로선 — 두 열 사이 여백(48) 한가운데를 본문 끝까지 내려간다 */
+  .main {
+    position: relative;
+    align-self: stretch;
+  }
+
+  .main::after {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--spacing-24) * -1) 0 auto;
+    width: 1px;
+    /* 화면에 고정한 그라데이션 — 스크롤해도 투명한 전역 nav 와 상단 바 뒤로는 선이 지나가지 않는다 */
+    background: linear-gradient(transparent var(--editor-sticky-top), var(--border-color-light) 0) fixed;
+  }
+
   /* 넓은 도구가 열린 동안 — 속성 열을 넓히고 본문 열이 그만큼 물러난다. 닫으면 돌아온다.
      320px 열에 커버 고르기를 넣으면 탭이 잘리고 조작부가 비좁았다 */
   .layout:has(> .sidebar [data-wide-tool]) {
