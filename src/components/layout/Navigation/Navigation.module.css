@@ -16,6 +16,13 @@
   z-index: var(--z-index-nav);
   mix-blend-mode: difference;
   pointer-events: none;
+
+  /* 반전 합성을 거친 뒤 강조색으로 보이는 값. 밝은 배경에는 뒤집은 값을 넣는다(그대로 넣으면 민트색이 나와 안 읽혔다).
+     어두운 배경은 그 밝기(약 0.1)만큼 어두워지므로 그만큼 더한다 */
+  --_accent-blended: light-dark(
+    color(from var(--text-accent) srgb calc(1 - r) calc(1 - g) calc(1 - b)),
+    color(from var(--text-accent) srgb calc(r + 0.1) calc(g + 0.1) calc(b + 0.1))
+  );
 }
 
 @media (width > 768px) {
@@ -1432,7 +1439,7 @@
   width: 7px;
   height: 7px;
   border-radius: var(--radius-full);
-  background: var(--text-accent);
+  background: var(--_accent-blended);
   /* 미세한 pulse — 시선 끌되 과하지 않게 */
   animation: notifDotPulse var(--_notifDotPulse-duration) var(--ease-standard) infinite;
 }
@@ -1643,7 +1650,7 @@
   max-width: 0;
   font: var(--font-body-sm);
   font-family: var(--font-family-nav);
-  color: var(--text-white); /* 내비는 반전 합성이라 옆 단추처럼 흰색을 넣는다 */
+  color: var(--_accent-blended);
   opacity: 0;
   letter-spacing: 0.02em;
   white-space: nowrap;
