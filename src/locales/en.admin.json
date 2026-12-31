@@ -1887,7 +1887,8 @@
           }
         },
         "landing": {
-          "hero": "Opening scenes (before numbers)",
+          "hero": "Opening scenes",
+          "heroHint": "Shown before the sections",
           "sectionTitle": "Section title",
           "sectionBody": "Section description",
           "addSection": "Add section",
@@ -1895,6 +1896,7 @@
           "removeSectionConfirm": "Remove this section? Its text and scenes will be removed too.",
           "removeItemConfirm": "Remove this scene? Its media and descriptions will be removed too.",
           "addItem": "Scene",
+          "addScene": "Add scene",
           "upload": "Upload",
           "remove": "Remove",
           "moveUp": "Move up",
@@ -1928,6 +1930,7 @@
           "atLabel": "Width · position",
           "replace": "Replace",
           "noMedia": "No image yet",
+          "mediaFailed": "Couldn’t load the image",
           "rowN": "Row {{n}}",
           "videoAdd": "Upload recording",
           "videoReplace": "Replace recording",
