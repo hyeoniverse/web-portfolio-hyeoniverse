@@ -1453,6 +1453,7 @@
         "tagRemove": "Remove tag",
         "deniedTitle": "You don’t have access to this post",
         "notFoundTitle": "Post not found",
+        "loadFailedTitle": "Couldn’t load this post",
         "backToList": "Back to posts",
         "saveFailed": "Couldn’t save.",
         "relatedWorksFailed": "The post was saved, but its related works couldn’t be saved."
@@ -1722,6 +1723,7 @@
         "alreadyAdded": "Already added: {{name}}",
         "deniedTitle": "You don’t have access to this work",
         "notFoundTitle": "Work not found",
+        "loadFailedTitle": "Couldn’t load this work",
         "backToList": "Back to works",
         "techAdd": "Add tech",
         "pdfReading": "Reading {{name}}…",

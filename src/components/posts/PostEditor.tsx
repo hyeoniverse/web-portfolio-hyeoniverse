@@ -342,7 +342,7 @@ export default function PostEditor({ post }: PostEditorProps) {
     const el = document.querySelector<HTMLElement>(`[data-seo="${id}"]`);
     if (!el) return;
     el.scrollIntoView({ behavior: "smooth", block: "center" });
-    const input = el.querySelector<HTMLElement>("input, textarea, select, button");
+    const input = el.querySelector<HTMLElement>("input, textarea, select, [contenteditable], button");
     input?.focus({ preventScroll: true });
     // 이동한 필드를 상호작용 전까지 blink
     flashSeoField(el);
@@ -1003,11 +1003,15 @@ export default function PostEditor({ post }: PostEditorProps) {
 
   const koStarted = !!(form.title.trim() || form.content.trim());
   const enStarted = !!(form.title_en.trim() || form.content_en.trim());
+  /* 두 언어가 모두 비었으면 지금 보는 탭의 칸에 표시한다 — 알림은 제목 · 본문이 비었다고 하는데 칸에는 아무 표시가 없었다 */
+  const noneStarted = !koStarted && !enStarted;
   const titleFieldError = showErrors && (
+    noneStarted ||
     (editorLang === "ko" && koStarted && !form.title.trim()) ||
     (editorLang === "en" && enStarted && !form.title_en.trim())
   );
   const contentFieldError = showErrors && (
+    noneStarted ||
     (editorLang === "ko" && koStarted && !form.content.trim()) ||
     (editorLang === "en" && enStarted && !form.content_en.trim())
   );

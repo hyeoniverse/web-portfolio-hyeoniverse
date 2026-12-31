@@ -4,8 +4,9 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import WorkEditor from "@/components/works/WorkEditor";
 import AdminNotFound from "@/components/admin/AdminNotFound";
-import { SkeletonLine, SkeletonPill, SkeletonBlock } from "@/components/ui/Skeleton";
+import { SkeletonBlock, SkeletonLine } from "@/components/ui/Skeleton";
 import { adminEditorStyles as es } from "@/components/admin/AdminEditorShell";
+import EditorSkeleton from "@/components/admin/AdminEditorShell/EditorSkeleton";
 import { useLenis } from "@/providers/LenisProvider";
 import type { Work } from "@/types/work";
 import wStyles from "@/components/works/WorkEditor.module.css";
@@ -14,70 +15,21 @@ import { errorText } from "@/lib/apiError";
 import { useSiteConfig } from "@/providers/SiteConfigProvider";
 import { ensureSourceLang } from "@/lib/sourceTranslateClient";
 
+/* 부제목 · 역할과 첫 장면 · 섹션 자리 */
 function WorkEditorSkeleton() {
   return (
-    <div className={es.container} aria-busy="true">
-      {/* Top bar — title + action buttons */}
-      <div className={es.topBar}>
-        <SkeletonLine width={140} height="var(--skeleton-height-line-lg)" />
-        <div className={es.topBarActions}>
-          <SkeletonPill width={80} />
-          <SkeletonPill width={80} />
-          <SkeletonPill width={80} />
-        </div>
+    <EditorSkeleton>
+      <div className={es.row}>
+        <SkeletonBlock height={60} />
+        <SkeletonBlock height={60} />
       </div>
-
-      {/* Basic Info */}
-      <div className={wStyles.section}>
-        <SkeletonLine width={100} />
-        <SkeletonBlock height={44} />
-        <div className={wStyles.row3}>
-          <SkeletonBlock height="var(--control-height-xl)" />
-          <SkeletonBlock height="var(--control-height-xl)" />
-          <SkeletonBlock height="var(--control-height-xl)" />
-        </div>
-        <div className={es.row}>
-          <SkeletonBlock height="var(--control-height-xl)" />
-          <SkeletonBlock height="var(--control-height-xl)" />
-        </div>
-        <div className={es.row}>
-          <SkeletonBlock height="var(--control-height-xl)" />
-          <SkeletonBlock height="var(--control-height-xl)" />
-        </div>
-      </div>
-
-      {/* Description */}
-      <div className={wStyles.section}>
-        <SkeletonLine width={100} />
-        <SkeletonBlock height={80} />
-      </div>
-
-      {/* Content (editor) */}
-      <div className={wStyles.section}>
-        <div className={wStyles.sectionTitleRow}>
-          <SkeletonLine width={120} />
-          <SkeletonPill width={140} />
-        </div>
-        <SkeletonBlock height={240} />
-      </div>
-
-      {/* Tech Stack */}
       <div className={wStyles.section}>
         <SkeletonLine width={80} />
-        <SkeletonBlock height="var(--control-height-xl)" />
-        <div className={es.tags}>
-          <SkeletonPill width={60} />
-          <SkeletonPill width={80} />
-          <SkeletonPill width={50} />
-        </div>
+        <SkeletonBlock width={96} height={72} />
+        <SkeletonLine width={80} />
+        <SkeletonBlock height={88} />
       </div>
-
-      {/* Images */}
-      <div className={wStyles.section}>
-        <SkeletonLine width={60} />
-        <SkeletonBlock width={160} height={100} />
-      </div>
-    </div>
+    </EditorSkeleton>
   );
 }
 
@@ -89,6 +41,7 @@ export default function EditWorkPage() {
   const params = useParams();
   const [work, setWork] = useState<Work | null>(null);
   const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
   const [failure, setFailure] = useState<LoadFailure | null>(null);
   const { setInfinite } = useLenis();
   const defaultLanguage = useSiteConfig().metadata.defaultLanguage;
@@ -98,27 +51,26 @@ export default function EditWorkPage() {
   }, [setInfinite]);
 
   useEffect(() => {
-    async function load() {
-      /* 응답 코드를 구분한다 — 권한이 없어 403 이 온 경우를 "없는 작품" 으로 그리면 안 된다. */
-      let res = await fetch(`/api/works/${params.id}`);
-      /* 원문 칸이 지금 기본 언어가 아니면 이 작업물만 번역해 덮어쓰고 다시 불러온다(#1425) */
-      if (res.ok) {
-        const first = await res.clone().json().catch(() => null);
-        if (first?.id && await ensureSourceLang("work", first, defaultLanguage, t)) res = await fetch(`/api/works/${params.id}`);
-      }
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        setFailure({ status: res.status, body });
+    /* 응답 코드를 구분한다 — 권한이 없어 403 이 온 경우를 "없는 작품" 으로 그리면 안 된다. */
+    (async () => {
+      try {
+        const load = () => fetch(`/api/works/${params.id}`).then(async (r) => ({ res: r, body: await r.json().catch(() => ({})) }));
+        let { res, body } = await load();
+        /* 원문 칸이 지금 기본 언어가 아니면 이 작업물만 번역해 덮어쓰고 다시 불러온다(#1425) */
+        if (res.ok && body?.id && await ensureSourceLang("work", body as Work, defaultLanguage, t)) ({ res, body } = await load());
+        if (!res.ok || !body?.id) {
+          setFailure({ status: res.status, body });
+        } else {
+          setWork(body as Work);
+        }
+      } catch {
+        setFailure({ status: 0, body: null });
+      } finally {
         setLoading(false);
-        return;
       }
-      const data = await res.json();
-      setWork(data);
-      setLoading(false);
-    }
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 작업물을 처음 불러올 때 한 번만
-  }, [params.id]);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 작업물을 처음 불러올 때와 다시 시도할 때만
+  }, [params.id, attempt]);
 
   if (loading) {
     return <WorkEditorSkeleton />;
@@ -126,6 +78,18 @@ export default function EditWorkPage() {
 
   if (failure || !work) {
     const denied = failure?.status === 403;
+    /* 연결이 끊겼거나 서버가 실패했다 — 작업물이 없는 것이 아니니 다시 불러올 수 있게 한다 */
+    if (failure && (failure.status === 0 || failure.status >= 500)) {
+      return (
+        <AdminNotFound
+          variant="error"
+          title={t("admin.works.editor.loadFailedTitle")}
+          onRetry={() => { setLoading(true); setFailure(null); setAttempt((n) => n + 1); }}
+          backHref="/admin/works"
+          backLabel={t("admin.works.editor.backToList")}
+        />
+      );
+    }
     return (
       <AdminNotFound
         variant={denied ? "denied" : "notFound"}

@@ -1,9 +1,9 @@
 /* ── TagNotesEditor — 항목별 ko/en 설명 + drag-reorder ── */
-/* 너비 충분하면 multi-col grid (auto-fill minmax), 좁으면 1열 */
+/* 너비 충분하면 multi-col grid (auto-fill minmax), 좁으면 1열. 320px 보다 좁은 서랍에서는 칸 너비를 넘지 않게 100% 로 묶는다 */
 .section {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: var(--spacing-12) var(--spacing-20);
 }
 
