@@ -344,7 +344,7 @@
     "src/app/works/_components/WorksSection.module.css": 1,
     "src/components/about/ErdExplorer.module.css": 1,
     "src/components/about/ErdFlow.module.css": 6,
-    "src/components/admin/AdminEditorShell/AdminEditorShell.module.css": 3,
+    "src/components/admin/AdminEditorShell/AdminEditorShell.module.css": 2,
     "src/components/admin/AdminTable/RowActionsMenu.module.css": 1,
     "src/components/admin/ProfileSkill.module.css": 1,
     "src/components/admin/SeoChecklist.module.css": 3,
