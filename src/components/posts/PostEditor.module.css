@@ -481,11 +481,47 @@
   min-height: 50svh;
 }
 
+/* 실제 도구 막대(RichTextEditor 의 .toolbarPage)와 같은 높이 — 다르면 다 불러왔을 때 본문이 밀린다 */
 .editorSkeletonToolbar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  padding-block: var(--spacing-8);
+}
+
+.editorSkeletonToolbar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: var(--border-light);
+}
+
+.editorSkeletonTools {
   display: flex;
   align-items: center;
   gap: var(--spacing-16);
-  height: calc(var(--control-height-sm) + var(--spacing-16));
+  height: var(--control-height-sm);
+}
+
+.editorSkeletonTools + .editorSkeletonTools {
+  display: none;
+}
+
+@media (width > 480px) {
+  .editorSkeletonTools + .editorSkeletonTools {
+    display: flex;
+  }
+}
+
+@media (pointer: coarse) {
+  .editorSkeletonToolbar {
+    padding-block: var(--spacing-4);
+  }
+
+  .editorSkeletonTools {
+    height: var(--control-height-lg);
+  }
 }
 
 .editorSkeleton {

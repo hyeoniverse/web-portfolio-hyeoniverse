@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Plate, createPlateEditor } from "platejs/react";
 import { LanguageProvider } from "@/providers/LanguageProvider";
 import { EditorKit } from "@/components/posts/plate/editor-kit";
@@ -96,5 +96,37 @@ describe("글 편집 화면의 도구 막대", () => {
       expect(names(openMenu(renderBar(width), "More formatting")).filter((n) => inBar.includes(n))).toEqual([]);
       cleanup();
     }
+  });
+
+  it("Tab 으로는 한 번만 멈추고, 화살표로 옮긴 도구를 기억한다", () => {
+    const bar = renderBar(858);
+    const stops = () => [...bar.querySelectorAll<HTMLElement>("button:not(:disabled)")].filter((b) => b.tabIndex === 0);
+    expect(stops()).toHaveLength(1);
+    const first = stops()[0];
+    first.focus();
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+    expect(document.activeElement).not.toBe(first);
+    expect(stops()).toEqual([document.activeElement]);
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(first);
+  });
+
+  it("키보드로 연 메뉴는 초점을 받고, 닫으면 연 단추로 돌려준다", async () => {
+    const bar = renderBar(858);
+    const trigger = [...bar.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === "Insert")!;
+    trigger.focus();
+    fireEvent.click(trigger, { detail: 0 });
+    const body = document.querySelector("[class*='toolbarMoreBody']")!;
+    await waitFor(() => expect(body.contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
+  it("마우스로 연 메뉴는 초점을 옮기지 않는다", async () => {
+    const bar = renderBar(858);
+    const trigger = [...bar.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === "Insert")!;
+    fireEvent.click(trigger, { detail: 1 });
+    await new Promise((r) => requestAnimationFrame(r));
+    expect(document.querySelector("[class*='toolbarMoreBody']")!.contains(document.activeElement)).toBe(false);
   });
 });

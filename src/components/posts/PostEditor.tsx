@@ -80,9 +80,14 @@ const Editor = dynamic(() => import("./PlateEditor"), {
   loading: () => (
     <div className={styles.editorSkeletonFrame} aria-hidden>
       <div className={styles.editorSkeletonToolbar}>
-        <div className={styles.editorSkeletonBar} style={{ width: 112 }} />
-        <div className={styles.editorSkeletonBar} style={{ width: 56 }} />
-        <div className={styles.editorSkeletonBar} style={{ width: 56 }} />
+        {/* 둘째 줄은 도구 막대가 두 줄인 너비에서만 */}
+        {[0, 1].map((row) => (
+          <div key={row} className={styles.editorSkeletonTools}>
+            <div className={styles.editorSkeletonBar} style={{ width: 112 }} />
+            <div className={styles.editorSkeletonBar} style={{ width: 56 }} />
+            <div className={styles.editorSkeletonBar} style={{ width: 56 }} />
+          </div>
+        ))}
       </div>
       <div className={styles.editorSkeleton}>
         <div className={styles.editorSkeletonBar} style={{ width: "60%" }} />

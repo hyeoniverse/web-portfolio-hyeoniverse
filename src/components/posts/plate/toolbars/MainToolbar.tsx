@@ -121,6 +121,43 @@ function EditorFontPicker({ value, onChange, preferEn }: { value: string; onChan
   );
 }
 
+const FOCUSABLE = "button:not(:disabled), input:not(:disabled), textarea:not(:disabled)";
+
+/** 막대를 Tab 한 번으로 지나가게 한다 — 안에서는 ← → Home End 로 옮기고, 다시 들어오면 마지막에 있던 도구로 간다.
+ *  도구가 저마다 다른 컴포넌트(단추 · 셀렉트 · 메뉴)라 tabIndex 를 하나씩 넘기지 않고 그린 뒤 DOM 에서 정한다 */
+function useRovingFocus(barRef: React.RefObject<HTMLDivElement | null>, enabled: boolean) {
+  const currentRef = React.useRef<HTMLElement | null>(null);
+  const sync = useCallback(() => {
+    const bar = barRef.current;
+    if (!enabled || !bar) return [];
+    const items = [...bar.querySelectorAll<HTMLElement>(FOCUSABLE)];
+    if (!currentRef.current || !items.includes(currentRef.current)) currentRef.current = items[0] ?? null;
+    items.forEach((el) => { el.tabIndex = el === currentRef.current ? 0 : -1; });
+    return items;
+  }, [barRef, enabled]);
+  useEffect(() => { sync(); });
+
+  /* 메뉴 안의 이벤트도 portal 을 지나 올라오므로 막대 안에서 난 것만 다룬다 */
+  const onFocus = (e: React.FocusEvent) => {
+    const el = e.target as HTMLElement;
+    if (!barRef.current?.contains(el)) return;
+    currentRef.current = el;
+    sync();
+  };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const el = e.target as HTMLElement;
+    /* 글자 크기처럼 직접 적는 칸에서는 화살표가 커서를 옮긴다 */
+    if (!barRef.current?.contains(el) || el.tagName === "INPUT" || e.altKey || e.ctrlKey || e.metaKey) return;
+    const items = sync();
+    const at = items.indexOf(el);
+    const to = { ArrowRight: (at + 1) % items.length, ArrowLeft: (at - 1 + items.length) % items.length, Home: 0, End: items.length - 1 }[e.key];
+    if (at < 0 || to === undefined) return;
+    e.preventDefault();
+    items[to].focus();
+  };
+  return { onFocus, onKeyDown };
+}
+
 /** 막대에서 여는 도구 메뉴(＋ 넣기 · ⋯ 서식 · 글자색). 터치 화면에서는 아래에서 올라오는 시트로 뜬다 */
 function ToolbarMenu({ label, icon, narrow, children }: { label: string; icon: React.ReactNode; narrow?: boolean; children: (close: () => void) => React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -128,6 +165,33 @@ function ToolbarMenu({ label, icon, narrow, children }: { label: string; icon: R
      지나 올라오므로, 여기까지 올라온 클릭이면 닫지 않는다 */
   const pressedInsideRef = React.useRef(false);
   const close = () => setOpen(false);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const bodyRef = React.useRef<HTMLDivElement>(null);
+  /* 키보드로 열었을 때만 초점을 메뉴로 옮긴다 — 마우스로 열면 본문의 커서를 그대로 둔다 */
+  const byKeyboardRef = React.useRef(false);
+  useEffect(() => {
+    if (!open) return;
+    const body = bodyRef;
+    const trigger = triggerRef.current;
+    const raf = byKeyboardRef.current
+      ? requestAnimationFrame(() => body.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus())
+      : 0;
+    return () => {
+      cancelAnimationFrame(raf);
+      /* 초점이 메뉴 안에 있던 채로 닫히면 연 단추로 돌려준다 */
+      if (body.current?.contains(document.activeElement)) trigger?.focus();
+    };
+  }, [open]);
+  /* 메뉴는 body 끝에 그려져 Tab 으로 나가면 엉뚱한 곳에 선다 — 안에서 돈다 */
+  const trapTab = (e: React.KeyboardEvent) => {
+    const body = bodyRef.current;
+    if (e.key !== "Tab" || !body?.contains(e.target as Node)) return;
+    const items = [...body.querySelectorAll<HTMLElement>(FOCUSABLE)];
+    const edge = e.shiftKey ? items[0] : items[items.length - 1];
+    if (e.target !== edge) return;
+    e.preventDefault();
+    (e.shiftKey ? items[items.length - 1] : items[0]).focus();
+  };
   return (
     <Popover
       open={open}
@@ -137,7 +201,7 @@ function ToolbarMenu({ label, icon, narrow, children }: { label: string; icon: R
       sheetTitle={label}
       contentClassName={`${styles.toolbarMore}${narrow ? ` ${styles.toolbarMoreNarrow}` : ""}`}
       trigger={
-        <TBtn square active={open} aria-expanded={open} aria-haspopup="dialog" tooltip={label}>
+        <TBtn ref={triggerRef} onClick={(e) => { byKeyboardRef.current = e.detail === 0; }} square active={open} aria-expanded={open} aria-haspopup="dialog" tooltip={label}>
           {icon}
         </TBtn>
       }
@@ -145,7 +209,9 @@ function ToolbarMenu({ label, icon, narrow, children }: { label: string; icon: R
       <ControlSizeScope size="sm">
       <FieldVariantScope variant={null}>
       <div
+        ref={bodyRef}
         className={styles.toolbarMoreBody}
+        onKeyDown={trapTab}
         data-lenis-prevent
         onMouseDownCapture={() => {
           pressedInsideRef.current = true;
@@ -248,6 +314,7 @@ export default React.memo(function MainToolbar({
     ro.observe(bar);
     return () => ro.disconnect();
   }, [page]);
+  const roving = useRovingFocus(barRef, page);
   const divider = <div className={styles.divider} />;
 
   /* 도구 묶음 — 배치(box · page)가 같은 묶음을 골라 놓는다 */
@@ -995,6 +1062,7 @@ export default React.memo(function MainToolbar({
         data-editor-toolbar
         role="toolbar"
         aria-label={t("editor.toolbarLabel")}
+        {...roving}
       >
         {/* HTML 원문을 고치는 동안에는 서식 도구가 듣지 않는다 — 돌아가는 체크박스만 둔다 */}
         {!htmlMode && level === 0 && (
