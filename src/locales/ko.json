@@ -457,6 +457,7 @@
     }
   },
   "tilPage": {
+    "grass": "날짜별 기록. 방향키로 날짜를 옮겨요",
     "openPost": "글로 보기",
     "subtitle": "Today I Learned — 매일 배운 걸 한 칸씩 심는 잔디밭이에요.",
     "tagHint": "#{{tag}} 태그를 단 글이 잔디로 자라요.",
@@ -839,6 +840,7 @@
     "duplicate": "복제",
     "copyLink": "블록 링크 복사",
     "linkCopied": "링크를 복사했어요",
+    "linkCopyFailed": "링크를 복사하지 못했어요. 주소창에서 복사해 주세요",
     "deleteBlock": "블록 삭제",
     "color_default": "기본",
     "color_red": "빨강",

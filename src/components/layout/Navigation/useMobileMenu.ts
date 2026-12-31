@@ -32,6 +32,8 @@ export function useMobileMenu(
   const menuMounted = useHasMounted();
   // 드로어 clip 래퍼 ref — 마운트 후 강제 reflow 로 "닫힘" 상태를 트랜지션 시작점으로 확정하는 데 사용
   const clipWrapperRef = useRef<HTMLDivElement>(null);
+  // 서랍을 여닫는 단추 — 서랍이 사라지기 전에 초점을 돌려준다
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   const pathnameChanged = useDepsChanged([pathname]);
   if (pathnameChanged) setIsMenuOpen(false);
@@ -73,6 +75,20 @@ export function useMobileMenu(
     };
   }, [isMenuOpen]);
 
+  // ── Escape 로 닫기 — 서랍 위에 뜬 언어 목록이 있으면 그것만 닫힌다 ──
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (clipWrapperRef.current?.querySelector('[aria-haspopup][aria-expanded="true"]')) return;
+      setIsMenuOpen(false);
+      menuBtnRef.current?.focus({ preventScroll: true });
+    };
+    // 캡처 — 언어 목록이 같은 Escape 로 먼저 닫히면 열려 있었는지 알 수 없다
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, [isMenuOpen]);
+
   // ── Menu scroll lock ──
   useEffect(() => {
     if (isMenuOpen) {
@@ -92,5 +108,5 @@ export function useMobileMenu(
   }, [isMenuOpen, lenisStop, lenisStart]);
 
 
-  return { isMenuOpen, setIsMenuOpen, showMenu, menuClipOpen, menuMounted, clipWrapperRef };
+  return { isMenuOpen, setIsMenuOpen, showMenu, menuClipOpen, menuMounted, clipWrapperRef, menuBtnRef };
 }

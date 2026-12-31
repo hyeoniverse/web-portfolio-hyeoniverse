@@ -42,7 +42,7 @@
 
 /* ── Section ── */
 /* 섹션을 grid(1fr auto)로 — 헤더의 제목/액션이 각각 섹션 직속 sticky 요소라야
-   섹션 높이만큼 함께 붙는다(둘 다 sticky, 제목만 difference). 나머지 자식은 전폭 span. */
+   섹션 높이만큼 함께 붙는다(둘 다 sticky). 나머지 자식은 전폭 span. */
 .section {
   padding-bottom: var(--spacing-32);
   margin-bottom: var(--spacing-32);

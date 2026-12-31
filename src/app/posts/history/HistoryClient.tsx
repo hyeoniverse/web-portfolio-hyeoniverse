@@ -19,6 +19,8 @@ export default function HistoryClient({ posts, tilTag }: { posts: HistoryEntry[]
   const titleOf = (p: HistoryEntry) => (lang === "en" && p.title_en) || p.title;
   const monthLabel = (y: number, m: number) =>
     new Date(Date.UTC(y, m, 1, 12)).toLocaleDateString(dateLocale, { year: "numeric", month: "long", timeZone: "UTC" });
+  const shortMonthLabel = (m: number) =>
+    new Date(Date.UTC(2024, m, 1, 12)).toLocaleDateString(dateLocale, { month: "short", timeZone: "UTC" });
 
   return (
     <div className={index.container}>
@@ -40,6 +42,7 @@ export default function HistoryClient({ posts, tilTag }: { posts: HistoryEntry[]
         tilTag={tilTag}
         titleOf={titleOf}
         monthLabel={monthLabel}
+        shortMonthLabel={shortMonthLabel}
         countLabel={(n) => fillTemplate(t("historyPage.count"), { n })}
       />
     </div>

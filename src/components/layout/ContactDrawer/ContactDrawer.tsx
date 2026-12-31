@@ -127,7 +127,10 @@ export default function ContactDrawer({
   const [mounted, setMounted] = useState(false);
   const [isMobileDrawer, setIsMobileDrawer] = useState(false);
   /* <dialog>.showModal() — top layer, 뒤 화면 inert(3.10-1) */
-  const dialogRef = useDialogRef();
+  const dialogRootRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useDialogRef(dialogRootRef);
+  /* 문의 창을 연 단추 — 창이 사라지면 초점을 돌려준다 */
+  const openerRef = useRef<HTMLElement | null>(null);
   const [showDrawer, setShowDrawer] = useState(false);
   const [clipOpen, setClipOpen] = useState(false);
   const { ready: recaptchaReady } = useRecaptcha();
@@ -148,6 +151,7 @@ export default function ContactDrawer({
     let unmountTimer: ReturnType<typeof setTimeout>;
 
     if (isOpen) {
+      if (document.activeElement instanceof HTMLElement && !dialogRootRef.current) openerRef.current = document.activeElement;
       setShowDrawer(true);
       rafId = requestAnimationFrame(() => {
         rafId = requestAnimationFrame(() => {
@@ -167,6 +171,14 @@ export default function ContactDrawer({
       clearTimeout(unmountTimer);
     };
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!showDrawer) return;
+    return () => {
+      if (openerRef.current?.isConnected) openerRef.current.focus({ preventScroll: true });
+      openerRef.current = null;
+    };
+  }, [showDrawer]);
 
   useEffect(() => {
     const blurTargets = () =>

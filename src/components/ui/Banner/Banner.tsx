@@ -214,6 +214,7 @@ export default function Banner({
                   aria-label={`Go to slide ${i + 1}`}
                   data-clickable="true"
                 >
+                  <span className={styles.dotBar}>
                   {i === current && autoAdvance && (
                     <motion.div
                       key={progressKey}
@@ -226,6 +227,7 @@ export default function Banner({
                       }}
                     />
                   )}
+                  </span>
                 </Pressable>
               ))}
             </div>

@@ -372,11 +372,11 @@ export default function SearchCapsule({
   );
 
   if (!syntaxHelp) return capsule;
-  // 검색창 + 도움말 버튼을 함께 렌더 — 둘 사이 간격은 페이지 컨테이너의 flex gap 이 담당.
+  // 검색창 + 도움말 버튼 — 한 묶음이라 좁은 화면에서도 버튼만 다음 줄로 떨어지지 않는다
   return (
-    <>
+    <div className={styles.withHelp}>
       {capsule}
       <SearchSyntaxHelpButton optionsKey={key} />
-    </>
+    </div>
   );
 }

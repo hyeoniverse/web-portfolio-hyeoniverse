@@ -309,7 +309,7 @@ export default function Navigation() {
      mix-blend-mode 도 되살아난다 — 덮개(검정) · 서랍(어두움) 위에서는 difference 가 원색 그대로라 그 동안 blend 가 없어도 같다 */
   const navRef = useRef<HTMLElement>(null);
   const navOnTop = showLoadingLogo || elevatedZ;
-  const { isMenuOpen, setIsMenuOpen, showMenu, menuClipOpen, menuMounted, clipWrapperRef } =
+  const { isMenuOpen, setIsMenuOpen, showMenu, menuClipOpen, menuMounted, clipWrapperRef, menuBtnRef } =
     useMobileMenu(pathname, setNotifOpen, lenisStop, lenisStart);
   /* 서랍이 닫히면 로고 밑 배경을 다시 잰다 — 열려 있는 동안 어두운 서랍을 재 둔 값이 남아, 닫은 뒤 스크롤하기
      전까지 로고 변형이 페이지 배경과 맞지 않았다(useNavBackdropTone 은 스크롤 · 경로 · 덮개에만 다시 잰다) */
@@ -1035,6 +1035,7 @@ export default function Navigation() {
         {/* 메뉴 버튼 (≤768px) — 3×3 점 + magnetic */}
         <MagneticWrapper strength={0.5} radius={50} className={styles.menuBtnWrapper}>
           <Pressable noTapScale
+            ref={menuBtnRef}
             className={`${styles.actionBtn} ${styles.menuBtn}`}
             onClick={() => setIsMenuOpen((v) => !v)}
             aria-label={t("navMenu.ui.menu")}
@@ -1076,7 +1077,11 @@ export default function Navigation() {
         contactEmail={siteConfig.contact.email}
         showSiteLang={siteConfig.translation?.enabled !== false}
         onClose={() => setIsMenuOpen(false)}
-        onContactOpen={section.contact ? openForm : undefined}
+        /* 서랍 속 단추는 곧 사라진다 — 문의 창을 닫을 때 돌아올 자리를 메뉴 단추로 옮겨 둔다 */
+        onContactOpen={section.contact ? () => {
+          menuBtnRef.current?.focus({ preventScroll: true });
+          openForm();
+        } : undefined}
         onLogout={adminEmail ? handleLogout : undefined}
         /* 로그인 — 공개 화면에서 로그아웃 상태가 확실할 때만(쿠키가 없거나, 있어도 세션이 없다고 확인됐을 때).
            푸터의 Login 과 같은 곳으로 간다 */

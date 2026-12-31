@@ -121,6 +121,13 @@
   gap: var(--spacing-2) var(--spacing-2);
   min-width: 720px;
 }
+/* 손가락으로 누르는 화면 — 칸 22px + 틈 2px 로 옆 날짜를 잘못 누르지 않게 한다(가로로 민다) */
+@media (pointer: coarse) {
+  .grass {
+    --til-cell: 22px;
+    min-width: max-content;
+  }
+}
 .grassRow {
   display: contents;
 }

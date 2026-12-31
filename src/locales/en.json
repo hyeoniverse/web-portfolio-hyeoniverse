@@ -457,6 +457,7 @@
     }
   },
   "tilPage": {
+    "grass": "Entries by day. Use arrow keys to change the date",
     "openPost": "Open post",
     "subtitle": "Today I Learned — a garden where each day of learning grows a square.",
     "tagHint": "Posts tagged #{{tag}} grow here.",
@@ -839,6 +840,7 @@
     "duplicate": "Duplicate",
     "copyLink": "Copy link to block",
     "linkCopied": "Link copied",
+    "linkCopyFailed": "Couldn't copy the link. Copy it from the address bar",
     "deleteBlock": "Delete block",
     "color_default": "Default",
     "color_red": "Red",
