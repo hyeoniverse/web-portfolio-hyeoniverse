@@ -2456,8 +2456,22 @@
   padding-left: var(--spacing-8);
 }
 
-.toolbarPage > .divider {
-  display: none;
+/* 넓은 막대 — 윗줄은 글자와 파일, 아랫줄은 문단과 블록 */
+.wrapperPage .toolbarTwoRows {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-4);
+}
+
+.toolbarRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.toolbarRow > span:first-child .toolbarBtn {
+  justify-content: flex-start;
+  padding-left: var(--spacing-8);
 }
 
 /* 화면 맨 위에 붙는 가림막. 붙기 전 자리는 편집기 위쪽 바깥이라, 편집기 상자로 잘라 제목을 가리지 않는다 */
@@ -2527,14 +2541,6 @@
 
 .toolbarHtml {
   margin-left: var(--spacing-8);
-}
-
-/* 빈 본문 — 안내 줄 바로 아래 */
-.blankAction {
-  position: absolute;
-  top: calc(var(--spacing-24) + 1lh + var(--spacing-16));
-  left: 0;
-  font: var(--font-body-lg);
 }
 
 .wrapperPage .statusBar {
@@ -2667,16 +2673,9 @@
 }
 
 @media (width > 768px) {
-  .wrapperPage .toolbarPage {
-    gap: var(--spacing-2);
-  }
-
-  .toolbarPage > span {
-    flex: none;
-  }
-
-  .toolbarPage > .divider {
-    display: block;
+  /* 도구 막대가 두 줄이라 그만큼 더 내려 멈춘다 */
+  .wrapperPage .editorContent :global([data-slate-node="element"]) {
+    scroll-margin-top: calc(var(--editor-sticky-top, var(--header-height)) + var(--spacing-96));
   }
 
   /* 넓은 화면 — ＋ · 이동 손잡이를 페이지 여백(64)에 걸어 본문이 제목과 같은 선에서 시작한다 */

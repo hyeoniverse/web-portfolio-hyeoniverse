@@ -140,6 +140,16 @@ export function getPinnedToolbarBottom(): number {
   return cs.position === "sticky" ? (parseFloat(cs.top) || 0) + bar.offsetHeight : 0;
 }
 
+/** 상단 바가 다 펴졌을 때 도구 막대의 아래 끝. 막대는 상단 바를 따라 움직이는 중일 수 있어 지금 자리가 아니라 멈출 자리로 구한다.
+ *  shown 은 상단 바가 펴져 있는지(펴지는 중 포함) — 위로 스크롤하면 접힌 바도 펴진다 */
+export function getOpenToolbarBottom(): { bottom: number; shown: boolean } {
+  const topBar = document.querySelector<HTMLElement>("[data-editor-topbar]");
+  const bar = document.querySelector<HTMLElement>("[data-editor-toolbar]");
+  if (!topBar || !bar) return { bottom: getPinnedToolbarBottom(), shown: true };
+  const header = parseFloat(getComputedStyle(topBar).getPropertyValue("--header-height")) || 0;
+  return { bottom: header + topBar.offsetHeight + bar.offsetHeight, shown: topBar.dataset.editorTopbar === "shown" };
+}
+
 /** 본문이 실제로 보이는 영역(화면 좌표) — 지면이면 도구 막대 아래부터 화면 끝까지 */
 export function getEditorViewRect(editorEl: HTMLElement): DOMRect {
   const r = editorEl.getBoundingClientRect();

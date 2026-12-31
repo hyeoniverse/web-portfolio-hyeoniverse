@@ -24,7 +24,7 @@ import { detectCodeLanguage } from "./plate/lowlightInstance";
 import { useRecentColors } from "./plate/useRecentColors";
 import { makeColumnsFromDrop, addColumnToGroup, getIndentGroupChildIds } from "./plate/BlockDraggable";
 import NumberInput from "@/components/ui/NumberInput";
-import { _dndScrollContainer, getEditorScroller, getPinnedToolbarBottom } from "./plate/utils";
+import { _dndScrollContainer, getEditorScroller, getOpenToolbarBottom, getPinnedToolbarBottom } from "./plate/utils";
 import { useLenis } from "@/providers/LenisProvider";
 import { useTheme } from "@/providers/ThemeProvider";
 import { useLanguage } from "@/providers/LanguageProvider";
@@ -51,7 +51,6 @@ import { FloatEdgeAdjust } from "./plate/FloatEdgeAdjust";
 export type { EditorImageInfo, PlateEditorHandle } from "./plate/types";
 import { isInAncestor, getEditorText, _mathEditingSet, _imageUploadFn, _uploadErrorFn } from "./plate/utils";
 import Checkbox from "@/components/ui/Checkbox";
-import Button from "@/components/ui/Button";
 import SelectionCountTip from "./plate/toolbars/SelectionCountTip";
 import { uploadErrorText } from "./plate/uploadErrorText";
 import { columnHasContent, insertColumnAfter, removeColumnAt } from "./plate/columnOps";
@@ -83,7 +82,7 @@ import DateMentionMenu from "./plate/toolbars/DateMentionMenu";
 import PostLinkMenu from "./plate/toolbars/PostLinkMenu";
 import TBtn from "./plate/TBtn";
 import { TblTrash } from "./plate/icons";
-import { FilePlus, ListTodo, Check, ChevronUp, ChevronDown, ChevronRight, Replace, ReplaceAll, ExternalLink, Copy, Columns3, AlignHorizontalSpaceAround, CaseSensitive, CaseUpper, WholeWord, Regex, TextSelect, StretchHorizontal, Sparkles, Type, Eraser, BetweenHorizontalStart, Trash2 } from "@/components/icons";
+import { ListTodo, Check, ChevronUp, ChevronDown, ChevronRight, Replace, ReplaceAll, ExternalLink, Copy, Columns3, AlignHorizontalSpaceAround, CaseSensitive, CaseUpper, WholeWord, Regex, TextSelect, StretchHorizontal, Sparkles, Type, Eraser, BetweenHorizontalStart, Trash2 } from "@/components/icons";
 import Popover, { MenuItem, MenuDivider } from "@/components/ui/Popover";
 import Select from "@/components/ui/Select";
 import CloseButton from "@/components/ui/CloseButton";
@@ -2156,7 +2155,6 @@ function PlateEditorBody({
   const text = getEditorText(editor);
   const charCount = countSpaces ? text.length : text.replace(/\s/g, "").length;
   const wordCount = text.split(/\s+/).filter(Boolean).length;
-  const isBlank = !text && editor.children.length === 1 && editor.children[0]?.type === "p";
 
   // ── Toolbar visibility ──
   // 한 번에 floating bar 는 하나만 — 우선순위로 활성 바 하나를 정하고 나머지는 숨긴다.
@@ -3245,14 +3243,6 @@ function PlateEditorBody({
                 }
               }}
             />
-            {/* 빈 본문 — 안내 한 줄(본문의 placeholder) 아래 할 일 하나(docs/editor-ui.md 2-9) */}
-            {page && onInsertTemplate && isBlank && !slashOpen && (
-              <div className={styles.blankAction}>
-                <Button variant="outline" size="sm" soundDisabled icon={<FilePlus size={14} />} onClick={onInsertTemplate}>
-                  {t("admin.posts.editor.insertTemplate")}
-                </Button>
-              </div>
-            )}
             </>
           )}
 
@@ -3309,9 +3299,11 @@ function keepCaretBelowToolbar(range: Range) {
   const r = range.getBoundingClientRect();
   if (!r.height) return;
   const GAP = 16;
-  const top = getPinnedToolbarBottom() + GAP;
+  const open = getOpenToolbarBottom();
+  const top = (open.shown ? open.bottom : getPinnedToolbarBottom()) + GAP;
   const bottom = (window.visualViewport?.height ?? window.innerHeight) - GAP;
-  if (r.top < top) window.scrollBy(0, r.top - top);
+  /* 위로 움직이면 접힌 상단 바가 펴져 막대가 내려오므로 그 자리까지 비운다 */
+  if (r.top < top) window.scrollBy(0, r.top - open.bottom - GAP);
   else if (r.bottom > bottom) window.scrollBy(0, r.bottom - bottom);
 }
 

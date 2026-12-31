@@ -34,8 +34,13 @@ function renderBar(width: number) {
   return screen.getByRole("toolbar");
 }
 
+/* 메뉴의 도구는 그림(aria-hidden) 뒤에 이름을 적는다. 수식은 막대에서 ∑ 글자가 곧 이름이라 그대로 맞춘다 */
 const names = (root: Element) =>
-  [...root.querySelectorAll("button")].map((b) => (b.getAttribute("aria-label") ?? b.textContent ?? "").split(",")[0]);
+  [...root.querySelectorAll("button")].map((b) => {
+    const icon = b.querySelector(":scope > [aria-hidden] + span")?.previousElementSibling;
+    if (icon) return icon.textContent === "∑" ? "∑" : icon.nextElementSibling!.textContent!;
+    return (b.getAttribute("aria-label") ?? b.textContent ?? "").split(",")[0];
+  });
 
 function openMenu(bar: HTMLElement, name: string) {
   fireEvent.click([...bar.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === name)!);
@@ -48,30 +53,48 @@ afterEach(() => {
 });
 
 describe("글 편집 화면의 도구 막대", () => {
-  it("넓으면 자주 쓰는 도구를 막대에 바로 둔다", () => {
-    expect(names(renderBar(840))).toEqual(expect.arrayContaining(["Undo", "Redo", "S", "Blockquote", "Code Block"]));
+  it("넓으면 글꼴 · 정렬 · 표까지 막대에 바로 둔다", () => {
+    expect(names(renderBar(858))).toEqual(expect.arrayContaining(["Redo", "S", "H1", "Align Left", "Blockquote", "Insert Table", "Insert Callout"]));
   });
 
   it("＋ 에는 넣는 것만, ⋯ 에는 서식만 있다", () => {
-    const insert = names(openMenu(renderBar(840), "Insert"));
+    const insert = names(openMenu(renderBar(374), "Insert"));
     expect(insert).toContain("Insert Table");
     expect(insert).not.toContain("H1");
     cleanup();
-    const more = names(openMenu(renderBar(840), "More formatting"));
+    const more = names(openMenu(renderBar(374), "More formatting"));
     expect(more).toContain("H1");
     expect(more).not.toContain("Insert Table");
   });
 
-  it("좁아서 막대에서 빠진 도구는 모두 ⋯ 안에 있다", () => {
-    const wide = names(renderBar(840));
+  /* 글자색 · 배경색은 막대에서는 한 단추, 메뉴에서는 두 단추다 */
+  const everyTool = (width: number) => {
+    const bar = renderBar(width);
+    const all = [...names(bar), ...names(openMenu(bar, "Insert"))];
+    fireEvent.keyDown(document, { key: "Escape" });
     cleanup();
-    const bar = renderBar(374);
-    const inBar = names(bar);
-    const inMenu = names(openMenu(bar, "More formatting"));
-    const moved = wide.filter((n) => !inBar.includes(n));
-    expect(moved.length).toBeGreaterThan(0);
-    /* 글자색 · 배경색은 막대에서는 한 단추, 메뉴에서는 두 단추다 */
-    const missing = moved.flatMap((n) => n.split(" · ")).filter((n) => !inMenu.includes(n));
-    expect(missing).toEqual([]);
+    all.push(...names(openMenu(renderBar(width), "More formatting")));
+    cleanup();
+    return all.flatMap((n) => n.split(" · "));
+  };
+
+  it("막대 너비가 달라도 쓸 수 있는 도구는 같다", () => {
+    const full = new Set(everyTool(858));
+    for (const width of [374, 500, 700]) {
+      const tools = new Set(everyTool(width));
+      expect([...full].filter((n) => !tools.has(n))).toEqual([]);
+      expect([...tools].filter((n) => !full.has(n))).toEqual([]);
+    }
+  });
+
+  it("막대에 있는 도구를 메뉴에 또 두지 않는다", () => {
+    for (const width of [374, 500, 700, 858]) {
+      const bar = renderBar(width);
+      const inBar = names(bar);
+      expect(names(openMenu(bar, "Insert")).filter((n) => inBar.includes(n))).toEqual([]);
+      cleanup();
+      expect(names(openMenu(renderBar(width), "More formatting")).filter((n) => inBar.includes(n))).toEqual([]);
+      cleanup();
+    }
   });
 });

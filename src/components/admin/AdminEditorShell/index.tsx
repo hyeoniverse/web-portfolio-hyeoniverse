@@ -711,6 +711,7 @@ export default function AdminEditorShell({
       <div ref={topBarSentinelRef} className={styles.topBarSentinel} aria-hidden />
       <div
         ref={topBarRef}
+        data-editor-topbar={topBarHidden ? "hidden" : "shown"}
         className={`${styles.topBar}${topBarHidden ? ` ${styles.topBarHidden}` : ""}${
           topBarPinned ? ` ${styles.topBarPinned}` : ""
         }`}

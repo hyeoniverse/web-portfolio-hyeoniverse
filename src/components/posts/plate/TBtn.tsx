@@ -1,18 +1,20 @@
-import React, { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import React, { createContext, forwardRef, useContext, type ButtonHTMLAttributes, type ReactNode } from "react";
 import Tooltip from "@/components/ui/Tooltip";
 import styles from "../RichTextEditor.module.css";
 import Pressable from "@/components/ui/Pressable";
 
+/** 이 안의 도구는 아이콘 옆에 이름을 함께 적는다(＋ 메뉴의 목록) — 같은 도구가 막대에서는 아이콘만, 메뉴에서는 이름까지 보인다 */
+export const ToolLabelScope = createContext(false);
+
 // ── Toolbar button with Tooltip ──
-type TBtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { tooltip?: ReactNode; active?: boolean; square?: boolean;
-  /** 아이콘 옆에 이름을 함께 적는다(＋ 메뉴의 삽입 목록) — 이름은 tooltip 의 첫 줄이고, 툴팁은 띄우지 않는다 */
-  labeled?: boolean;
-};
+type TBtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { tooltip?: ReactNode; active?: boolean; square?: boolean };
 
 const TBtn = forwardRef<HTMLButtonElement, TBtnProps>(function TBtn(
-  { tooltip, active, square: squareProp, labeled, className, children, ...props },
+  { tooltip, active, square: squareProp, className, children, ...props },
   ref,
 ) {
+  /* 이름은 tooltip 의 첫 줄이고, 그때 툴팁은 띄우지 않는다 */
+  const labeled = useContext(ToolLabelScope);
   const label = labeled && typeof tooltip === "string" ? tooltip.split("\n")[0] : null;
   const square = squareProp && !label;
   const cls = [styles.toolbarBtn, label && styles.toolbarBtnLabeled, active && styles.toolbarBtnActive, square && styles.toolbarBtnSquare, className]
