@@ -2437,6 +2437,14 @@
   transition: top var(--duration-base) var(--ease-standard);
 }
 
+/* 도구 막대와 본문의 경계 — 제목 아래 선과 같은 길이로, 막대가 위에 붙어도 따라온다 */
+.wrapperPage .toolbarPage::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--spacing-8) 0;
+  border-bottom: var(--border-light);
+}
+
 /* 폰 — 도구 열 개가 막대 너비를 나눠 가져 누를 자리를 넓힌다. 첫 아이콘은 제목과 같은 선에서 시작한다 */
 .toolbarPage > span {
   flex: 1 1 28px;
