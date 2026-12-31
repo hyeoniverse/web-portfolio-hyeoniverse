@@ -15,7 +15,7 @@ import { errorText } from "@/lib/apiError";
 import { useSiteConfig } from "@/providers/SiteConfigProvider";
 import { ensureSourceLang } from "@/lib/sourceTranslateClient";
 
-/* 부제목 · 역할과 섹션 목록(첫 장면 줄 포함) 자리 */
+/* 부제목 · 역할과 첫 장면 · 섹션 자리 */
 function WorkEditorSkeleton() {
   return (
     <EditorSkeleton>
@@ -25,7 +25,8 @@ function WorkEditorSkeleton() {
       </div>
       <div className={wStyles.section}>
         <SkeletonLine width={80} />
-        <SkeletonBlock height={64} />
+        <SkeletonBlock width={96} height={72} />
+        <SkeletonLine width={80} />
         <SkeletonBlock height={64} />
       </div>
     </EditorSkeleton>

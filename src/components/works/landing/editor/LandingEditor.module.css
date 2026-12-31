@@ -169,14 +169,22 @@
   cursor: pointer;
 }
 
-/* 첫 장면 줄 — 손잡이 자리는 비우고, 아이콘이 섹션 번호와 같은 열에 선다 */
-.openingIcon {
-  grid-column: 2;
+/* 첫 장면 — 섹션 목록처럼 이름 아래 가는 선을 긋고 그 안에 둔다 */
+.opening {
+  padding-top: var(--spacing-16);
+  border-top: var(--border-light);
 }
 
-/* 비었으면 펼칠 것이 없다 */
-.section[data-empty] > :not(.sectionPanel) {
-  cursor: default;
+/* 한 장일 때의 줄 — 어디를 눌러도 여닫는다. 단추는 아래 섹션 줄과 같은 열에 선다 */
+.openingRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-16);
+  cursor: pointer;
+}
+
+.openingRow > .tile {
+  flex-shrink: 0;
 }
 
 .section[data-dragging] {
@@ -272,19 +280,6 @@
   align-items: center;
   gap: var(--spacing-4);
   height: var(--control-height-md);
-}
-
-/* 첫 장면은 폰에서도 그림 한 장을 보인다 — 무엇이 먼저 나오는지 펼치지 않고 안다 */
-.openingThumbs {
-  display: flex;
-}
-
-.openingThumbs > .thumb + .thumb {
-  display: none;
-}
-
-.actionGap {
-  width: var(--control-height-md);
 }
 
 .thumb {
@@ -425,12 +420,6 @@
   gap: var(--spacing-16);
   padding-top: var(--spacing-16);
   border-top: var(--border-light);
-}
-
-/* 장면 줄 없이 폼만 있으면 나눌 것이 없다 */
-.form[data-lone] {
-  padding-top: 0;
-  border-top: 0;
 }
 
 .formHead {
@@ -605,10 +594,6 @@
 @media (width > 768px) {
   .thumbs {
     display: flex;
-  }
-
-  .openingThumbs > .thumb + .thumb {
-    display: block;
   }
 
   .count {

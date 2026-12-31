@@ -15,56 +15,59 @@ function Harness({ hero }: { hero: LandingItem[] }) {
   });
   return <LanguageProvider><LandingEditor value={value} lang="ko" onUpload={vi.fn()} onChange={setValue} /></LanguageProvider>;
 }
-const firstRow = () => within(screen.getAllByRole("listitem")[0]);
+const opening = () => screen.getByRole("heading", { name: /첫 장면|landing\.hero$/ }).parentElement!.parentElement!;
+const scenes = () => within(opening());
 
 afterEach(cleanup);
 
-describe("랜딩 편집기의 첫 장면 줄", () => {
+describe("랜딩 편집기의 첫 장면", () => {
   it("비었으면 펼치기 대신 더하기 단추를 두고, 지우기 · 순서 바꾸기는 없다", () => {
     render(<Harness hero={[]} />);
-    expect(firstRow().getByRole("button", { name: /장면 추가|addScene$/ })).toBeTruthy();
-    expect(firstRow().queryByRole("button", { name: EXPAND })).toBeNull();
-    expect(firstRow().queryByRole("button", { name: /섹션 지우기|removeSection$/ })).toBeNull();
+    expect(scenes().getByRole("button", { name: /장면 추가|addScene$/ })).toBeTruthy();
+    expect(scenes().queryByRole("button", { name: EXPAND })).toBeNull();
+    expect(scenes().queryByRole("button", { name: /섹션 지우기|removeSection$/ })).toBeNull();
   });
 
   it("마지막 장면을 지우면 더하기 단추로 돌아가고 초점도 그리로 간다", () => {
     render(<Harness hero={[{ kind: "frame", at: "wide", alt: { ko: "", en: "" } }]} />);
-    fireEvent.click(firstRow().getByRole("button", { name: EXPAND }));
-    fireEvent.click(firstRow().getByRole("button", { name: /장면 지우기|removeItem$/ }));
-    expect(document.activeElement).toBe(firstRow().getByRole("button", { name: /장면 추가|addScene$/ }));
+    fireEvent.click(scenes().getByRole("button", { name: EXPAND }));
+    fireEvent.click(scenes().getByRole("button", { name: /장면 지우기|removeItem$/ }));
+    expect(document.activeElement).toBe(scenes().getByRole("button", { name: /장면 추가|addScene$/ }));
   });
 
   it("한 장이면 펼치자마자 타일 없이 그 장면의 폼만 열린다", () => {
     render(<Harness hero={[frame("/a.webp")]} />);
-    fireEvent.click(firstRow().getByRole("button", { name: EXPAND }));
-    expect(firstRow().getByRole("button", { name: /장면 지우기|removeItem$/ })).toBeTruthy();
-    expect(firstRow().queryByRole("button", { name: /^1/ })).toBeNull();
-    expect(firstRow().getByRole("button", { name: /장면 추가|addScene$/ })).toBeTruthy();
+    fireEvent.click(scenes().getByRole("button", { name: EXPAND }));
+    expect(scenes().getByRole("button", { name: /장면 지우기|removeItem$/ })).toBeTruthy();
+    expect(scenes().queryByRole("button", { name: /^1/ })).toBeNull();
+    expect(scenes().getByRole("button", { name: /장면 추가|addScene$/ })).toBeTruthy();
   });
 
-  it("한 장일 때 더하면 타일 줄로 바뀌고 새 장면이 열리며, 초점은 이 줄에 남는다", async () => {
+  it("한 장일 때 더하면 타일 줄로 바뀌고 새 장면이 열리며, 초점은 이 구획에 남는다", async () => {
     render(<Harness hero={[frame("/a.webp")]} />);
-    fireEvent.click(firstRow().getByRole("button", { name: EXPAND }));
-    fireEvent.click(firstRow().getByRole("button", { name: /장면 추가|addScene$/ }));
+    fireEvent.click(scenes().getByRole("button", { name: EXPAND }));
+    fireEvent.click(scenes().getByRole("button", { name: /장면 추가|addScene$/ }));
     fireEvent.click(await screen.findByText(/^숫자$|kind\.numbers$/));
-    expect(firstRow().queryByRole("button", { name: /장면 추가|addScene$/ })).toBeNull();
-    expect(firstRow().getByRole("button", { name: /장면 지우기|removeItem$/ })).toBeTruthy();
-    expect(screen.getAllByRole("listitem")[0].contains(document.activeElement)).toBe(true);
+    expect(scenes().queryByRole("button", { name: /장면 추가|addScene$/ })).toBeNull();
+    expect(scenes().getByRole("button", { name: /장면 지우기|removeItem$/ })).toBeTruthy();
+    expect(opening().contains(document.activeElement)).toBe(true);
   });
 
-  it("접으면 안의 단추와 입력칸은 초점을 받지 않는다", () => {
+  it("접으면 폼 안의 단추와 입력칸은 초점을 받지 않는다", () => {
     render(<Harness hero={[frame("/a.webp")]} />);
-    fireEvent.click(firstRow().getByRole("button", { name: EXPAND }));
-    const remove = firstRow().getByRole("button", { name: /장면 지우기|removeItem$/ });
-    expect(remove.closest("[inert]")).toBeNull();
-    fireEvent.click(firstRow().getByRole("button", { name: /접기|collapse$/ }));
-    expect(remove.isConnected).toBe(true);
-    expect(remove.closest("[inert]")).not.toBeNull();
+    fireEvent.click(scenes().getByRole("button", { name: EXPAND }));
+    const view = scenes().getByRole("button", { name: /크게 보기|landing\.view$/ });
+    expect(view.closest("[inert]")).toBeNull();
+    fireEvent.click(scenes().getByRole("button", { name: /접기|collapse$/ }));
+    expect(view.isConnected).toBe(true);
+    expect(view.closest("[inert]")).not.toBeNull();
   });
 
-  it("여러 장이면 고를 때까지 폼을 열지 않는다", () => {
+  it("여러 장이면 타일을 바로 늘어놓고, 고를 때까지 폼을 열지 않는다", () => {
     render(<Harness hero={[frame("/a.webp"), frame("/b.webp")]} />);
-    fireEvent.click(firstRow().getByRole("button", { name: EXPAND }));
-    expect(firstRow().queryByRole("button", { name: /장면 지우기|removeItem$/ })).toBeNull();
+    expect(scenes().queryByRole("button", { name: EXPAND })).toBeNull();
+    expect(scenes().queryByRole("button", { name: /장면 지우기|removeItem$/ })).toBeNull();
+    fireEvent.click(scenes().getByRole("button", { name: /^1/ }));
+    expect(scenes().getByRole("button", { name: /장면 지우기|removeItem$/ })).toBeTruthy();
   });
 });

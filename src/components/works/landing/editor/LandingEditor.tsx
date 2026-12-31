@@ -37,8 +37,6 @@ const KINDS: LandingItemKind[] = ["frame", "phones", "sequence", "marquee", "num
 const KIND_ICON: Record<LandingItemKind, ReactNode> = {
   frame: <ImageIcon size={14} />, phones: <Smartphone size={14} />, sequence: <Images size={14} />, marquee: <Columns3 size={14} />, numbers: <Hash size={14} />,
 };
-/** 여닫힘을 기억할 때 첫 장면 줄의 이름 — 섹션 id 와 겹치지 않게 기호를 쓴다 */
-const OPENING = "@opening";
 const ATS: LandingFrameAt[] = ["bleed", "wide", "left", "right", "center"];
 
 /** 저장된 값이 랜딩 모양이면 그대로 편집한다 — 정규화하면 막 추가한 빈 항목(그림 올리기 전)이 사라진다 */
@@ -341,17 +339,20 @@ function ItemForm({ item, lang, onUpload, onChange }: { item: LandingItem; lang:
 }
 
 /** 장면 타일 하나 — 대표 그림(숫자는 첫 값)과 종류 · 장 수 */
+function TileFace({ item }: { item: LandingItem }) {
+  if (item.kind === "numbers") return <span className={styles.tileNumber}>{item.items[0]?.value || "0"}</span>;
+  const [first] = itemThumbs(item);
+  return first ? <Thumb src={first.src} hoverVideo={first.hoverVideo} /> : <span className={styles.tileEmpty}>{KIND_ICON[item.kind]}</span>;
+}
+
 function Tile({ item, index, active, onClick }: { item: LandingItem; index: number; active: boolean; onClick: () => void }) {
   const tl = useTl();
-  const media = itemThumbs(item);
-  const count = item.kind === "numbers" ? item.items.length : media.length;
+  const count = item.kind === "numbers" ? item.items.length : itemThumbs(item).length;
   const name = tl(`kind.${item.kind}`);
   return (
     <Pressable className={styles.tile} data-active={active ? "" : undefined} onClick={onClick} aria-pressed={active} aria-label={`${index + 1} · ${name}`} title={name}>
       {/* 썸네일이 곧 고르는 단추 — 차례는 왼쪽 위, 여러 장짜리 종류만 오른쪽 아래에 종류 · 장 수 */}
-      {item.kind === "numbers"
-        ? <span className={styles.tileNumber}>{item.items[0]?.value || "0"}</span>
-        : media[0] ? <Thumb src={media[0].src} hoverVideo={media[0].hoverVideo} /> : <span className={styles.tileEmpty}>{KIND_ICON[item.kind]}</span>}
+      <TileFace item={item} />
       <span className={styles.tileNo}>{index + 1}</span>
       {item.kind !== "frame" && <span className={styles.tileKind}>{KIND_ICON[item.kind]}{count}</span>}
     </Pressable>
@@ -377,15 +378,13 @@ function AddScene({ tile, onAdd }: { tile?: boolean; onAdd: (item: LandingItem) 
   );
 }
 
-/** 장면 줄 — 타일을 누르면 그 아래에서 폼이 열리고, 끝의 "장면"으로 종류를 골라 더한다.
- * loneForm — 한 장뿐이면 고를 것이 없으니 타일 없이 폼만 보이고, 더하기는 폼 머리에 둔다(같은 그림이 두 번 나오지 않게) */
-function SceneStrip({ items, lang, onUpload, onChange, loneForm }: {
-  items: LandingItem[]; lang: Lang; onUpload: Upload; onChange: (next: LandingItem[]) => void; loneForm?: boolean;
+/** 장면 줄 — 타일을 누르면 그 아래에서 폼이 열리고, 끝의 "장면"으로 종류를 골라 더한다. initialSel — 처음부터 폼을 열어 둘 장면 */
+function SceneStrip({ items, lang, onUpload, onChange, initialSel = null }: {
+  items: LandingItem[]; lang: Lang; onUpload: Upload; onChange: (next: LandingItem[]) => void; initialSel?: number | null;
 }) {
   const tl = useTl();
-  const [sel, setSel] = useState<number | null>(null);
-  const lone = !!loneForm && items.length === 1;
-  const cur = lone ? 0 : sel !== null && sel < items.length ? sel : null;
+  const [sel, setSel] = useState<number | null>(initialSel);
+  const cur = sel !== null && sel < items.length ? sel : null;
   const confirmRemove = useConfirmRemove();
   /* 확인을 누를 때의 값으로 지운다 — 묻는 동안 올리던 그림이 끝나 값이 바뀔 수 있다 */
   const latest = useRef({ items, onChange });
@@ -394,26 +393,19 @@ function SceneStrip({ items, lang, onUpload, onChange, loneForm }: {
     latest.current.onChange(latest.current.items.filter((_, j) => j !== at));
     setSel(null);
   });
-  const add = (item: LandingItem) => { onChange([...items, item]); setSel(items.length); };
   return (
     <div className={styles.strip}>
-      {!lone && (
-        <div className={styles.tiles}>
-          {items.map((it, i) => <Tile key={i} item={it} index={i} active={cur === i} onClick={() => setSel(cur === i ? null : i)} />)}
-          <AddScene tile={items.length > 0} onAdd={add} />
-        </div>
-      )}
+      <div className={styles.tiles}>
+        {items.map((it, i) => <Tile key={i} item={it} index={i} active={cur === i} onClick={() => setSel(cur === i ? null : i)} />)}
+        <AddScene tile onAdd={(item) => { onChange([...items, item]); setSel(items.length); }} />
+      </div>
       {cur !== null && (
-        <div className={styles.form} data-lone={lone ? "" : undefined}>
+        <div className={styles.form}>
           <div className={styles.formHead}>
             <span className={styles.formTitle}>{KIND_ICON[items[cur].kind]}{tl(`kind.${items[cur].kind}`)}</span>
             <div className={styles.rowEnd}>
-              {lone ? <AddScene onAdd={add} /> : (
-                <>
-                  <IconBtn label={tl("moveLeft")} disabled={cur === 0} onClick={() => { onChange(move(items, cur, cur - 1)); setSel(cur - 1); }}><ArrowLeft size={14} /></IconBtn>
-                  <IconBtn label={tl("moveRight")} disabled={cur === items.length - 1} onClick={() => { onChange(move(items, cur, cur + 1)); setSel(cur + 1); }}><ArrowRight size={14} /></IconBtn>
-                </>
-              )}
+              <IconBtn label={tl("moveLeft")} disabled={cur === 0} onClick={() => { onChange(move(items, cur, cur - 1)); setSel(cur - 1); }}><ArrowLeft size={14} /></IconBtn>
+              <IconBtn label={tl("moveRight")} disabled={cur === items.length - 1} onClick={() => { onChange(move(items, cur, cur + 1)); setSel(cur + 1); }}><ArrowRight size={14} /></IconBtn>
               <IconBtn label={tl("removeItem")} danger onClick={() => removeAt(cur)}><Trash2 size={14} /></IconBtn>
             </div>
           </div>
@@ -443,61 +435,69 @@ function SortableSection({ id, onToggle, children }: { id: string; onToggle: () 
 }
 
 /**
- * 첫 장면 줄 — 공개 화면처럼 섹션 목록의 맨 위에 선다. 섹션과 같은 줄이고, 자리가 정해져 있어 손잡이 · 지우기가 없고 번호 자리에는 그림 아이콘이 선다.
- * 비었으면 펼칠 것이 없으니 그 자리에 더하기 단추를 둔다.
+ * 첫 장면 — 공개 화면에서 섹션보다 먼저 나오는 장면들. 번호 · 차례가 없어 섹션 목록과 따로 둔다.
+ * 대개 그림 한 장이다. 한 장이면 큰 썸네일과 설명을 한 줄로 보이고 누르면 폼을 펼친다. 여러 장이면 타일로 고른다.
  */
-function OpeningRow({ items, lang, open, mounted, onToggle, onOpen, onUpload, onChange }: {
-  items: LandingItem[]; lang: Lang; open: boolean; mounted: boolean; onToggle: () => void; onOpen: () => void;
-  onUpload: Upload; onChange: (next: LandingItem[]) => void;
+function OpeningScenes({ items, lang, onUpload, onChange }: {
+  items: LandingItem[]; lang: Lang; onUpload: Upload; onChange: (next: LandingItem[]) => void;
 }) {
   const tl = useTl();
-  const empty = items.length === 0;
-  const isOpen = open && !empty;
-  /* 빈 줄 · 한 장 · 여러 장 사이를 오가면 방금 누른 단추(장면 추가 · 장면 지우기)가 사라진다 — 초점을 이 줄의 첫 단추로 옮긴다 */
+  const [open, setOpen] = useState(false);
+  /* 폼은 처음 펼칠 때 그리고, 그 뒤로는 남겨 둔다 */
+  const [mounted, setMounted] = useState(false);
+  /* 방금 더한 장면 — 타일 줄로 바뀔 때 그 폼을 열어 둔다 */
+  const [added, setAdded] = useState<number | null>(null);
+  const confirmRemove = useConfirmRemove();
+  /* 빈 칸 · 한 장 · 여러 장 사이를 오가면 방금 누른 단추가 사라진다 — 초점을 이 구획의 첫 단추로 옮긴다 */
   const shape = Math.min(items.length, 2);
-  const rowRef = useRef<HTMLLIElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const edited = useRef(false);
   const change = (next: LandingItem[]) => { edited.current = true; onChange(next); };
   useEffect(() => {
-    if (edited.current && rowRef.current) tabStops(rowRef.current)[0]?.focus({ preventScroll: true });
+    if (edited.current && rootRef.current) tabStops(rootRef.current)[0]?.focus({ preventScroll: true });
   }, [shape]);
-  const thumbs = items.flatMap(itemThumbs).slice(0, 4);
+  /* 확인을 누를 때의 값으로 지운다 — 묻는 동안 올리던 그림이 끝나 값이 바뀔 수 있다 */
+  const latest = useRef({ items, change });
+  useSyncRef(latest, { items, change });
+  const toggle = () => { setMounted(true); setOpen(!open); };
+  const add = (item: LandingItem) => { setAdded(items.length); setMounted(true); setOpen(true); change([...items, item]); };
+
+  if (items.length !== 1) return (
+    <div ref={rootRef} className={styles.opening}>
+      {items.length === 0
+        ? <AddScene onAdd={add} />
+        : <SceneStrip items={items} lang={lang} onUpload={onUpload} onChange={change} initialSel={added} />}
+    </div>
+  );
+  const [item] = items;
+  const desc = item.kind === "frame" ? item.alt[lang]
+    : fillTemplate(tl("itemCount"), { n: item.kind === "marquee" ? item.rows.flat().length : item.items.length });
   return (
-    <li ref={rowRef} className={styles.section} data-empty={empty ? "" : undefined} onClick={(e) => { if (!empty && isRowToggleClick(e)) onToggle(); }}>
-      <span className={`${styles.no} ${styles.openingIcon}`} aria-hidden>{KIND_ICON.frame}</span>
-      <div className={styles.sectionMain}>
-        <div className={styles.sectionSummary}>
-          <span className={styles.sectionText}>
-            <span className={styles.sectionName}>{tl("hero")}</span>
-            <span className={styles.sectionDesc}>{tl("heroHint")}</span>
-          </span>
-          {!isOpen && thumbs.length > 0 && (
-            <span className={`${styles.thumbs} ${styles.openingThumbs}`} aria-hidden>
-              {thumbs.map((m, k) => <span key={k} className={styles.thumb}><Thumb src={m.src} hoverVideo={m.hoverVideo} /></span>)}
-            </span>
-          )}
-          {!isOpen && !empty && <span className={styles.count}>{fillTemplate(tl("itemCount"), { n: items.length })}</span>}
+    <div ref={rootRef} className={styles.opening}>
+      <div className={styles.openingRow} onClick={(e) => { if (isRowToggleClick(e)) toggle(); }}>
+        {/* 펼치면 폼에 큰 미리보기와 설명 칸이 나오므로 썸네일 · 설명은 접힌 동안만 */}
+        {!open && <span className={styles.tile} aria-hidden><TileFace item={item} /></span>}
+        <span className={styles.sectionText}>
+          <span className={styles.sectionName}>{tl(`kind.${item.kind}`)}</span>
+          {!open && desc && <span className={styles.sectionDesc}>{desc}</span>}
+        </span>
+        <div className={styles.sectionActions}>
+          {open && <AddScene onAdd={add} />}
+          <IconBtn label={tl(open ? "collapse" : "expand")} onClick={toggle}>
+            <ChevronRight size={14} className={`${styles.chevron}${open ? ` ${styles.chevronOpen}` : ""}`} />
+          </IconBtn>
+          <IconBtn label={tl("removeItem")} danger
+            onClick={() => confirmRemove("Item", item, () => latest.current.change(latest.current.items.slice(1)))}><Trash2 size={14} /></IconBtn>
         </div>
       </div>
-      <div className={styles.sectionActions}>
-        {empty ? <AddScene onAdd={(item) => { change([item]); onOpen(); }} /> : (
-          <>
-            <IconBtn label={tl(isOpen ? "collapse" : "expand")} onClick={onToggle}>
-              <ChevronRight size={14} className={`${styles.chevron}${isOpen ? ` ${styles.chevronOpen}` : ""}`} />
-            </IconBtn>
-            {/* 지우기 단추 자리 — 펼치기 단추가 아래 섹션들과 같은 열에 서게 */}
-            <span className={styles.actionGap} aria-hidden />
-          </>
-        )}
-      </div>
-      <ExpandablePanel open={isOpen} className={styles.sectionPanel}>
-        {mounted && !empty && (
+      <ExpandablePanel open={open} className={styles.sectionPanel}>
+        {mounted && (
           <div className={styles.sectionForm} data-section-panel="">
-            <SceneStrip items={items} lang={lang} onUpload={onUpload} onChange={change} loneForm />
+            <ItemForm item={item} lang={lang} onUpload={onUpload} onChange={(next) => change([next])} />
           </div>
         )}
       </ExpandablePanel>
-    </li>
+    </div>
   );
 }
 
@@ -551,13 +551,18 @@ export default function LandingEditor({ value, lang, onUpload, onChange }: {
     <ViewerContext.Provider value={openViewer}>
     <div className={styles.editor}>
       <div className={es.field}>
+        <div className={es.fieldLabelRow}>
+          <h2 className={es.sectionTitle}>{tl("hero")}</h2>
+          <span className={es.fieldHint}>{tl("heroHint")}</span>
+        </div>
+        <OpeningScenes items={value.hero} lang={lang} onUpload={onUpload} onChange={(hero) => onChange({ ...value, hero })} />
+      </div>
+
+      <div className={es.field}>
         <h2 className={es.sectionTitle}>{tl("sections")}</h2>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={ids} strategy={verticalListSortingStrategy}>
             <ol className={styles.sections}>
-              <OpeningRow items={value.hero} lang={lang} open={open.has(OPENING)} mounted={mounted.has(OPENING)}
-                onToggle={() => toggle(OPENING)} onOpen={() => expand(OPENING)} onUpload={onUpload}
-                onChange={(hero) => onChange({ ...value, hero })} />
               {value.sections.map((s, i) => {
                 const isOpen = open.has(s.id);
                 const thumbs = s.items.flatMap(itemThumbs).slice(0, 4);
