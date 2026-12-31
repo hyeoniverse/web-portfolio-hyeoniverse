@@ -287,7 +287,7 @@ flowchart LR
 | 2층 역할 | `--font-{속성}-{역할}-{단계}` | `--font-size-body-sm` · `--font-family-code` | 3층 묶음 · 사이트 설정 |
 | 3층 묶음 | `--font-{역할}-{단계}` | `--font-body-sm` · `--font-code-xs` | 컴포넌트 |
 
-역할은 **display · headline · title · body · label · code**, 단계는 **xs · sm · md · lg · xl** 이다.
+역할은 **display · headline · title · body · label · code**, 단계는 **xs · sm · md · lg · xl** 이다(headline 만 글 상세 제목용 **2xl** 이 더 있다).
 "코드 글꼴로 작게" → `--font-code-sm` 처럼 이름만 보고 고른다.
 역할 이름은 Material 3 의 type scale(display · headline · title · body · label)을 따른다 — **headline 은 글의 제목, title 은 틀의 제목**이다(D46).
 글 · 작업물의 제목(h1~h4, 시리즈 · 작업물 이름)은 headline, 모달 · 설정 구획 · 카드 머리 · 사람 이름처럼 UI 틀에 붙는 이름은 title.
@@ -311,7 +311,7 @@ flowchart LR
 | `--font-family-nav` | Space Grotesk | 상단 네비게이션 · 메뉴 · 알림 팝업(D29) |
 | `--font-family-accent` | Playfair Display | 일부 히어로 · 상세 제목. 제목 글꼴 설정과 상관없이 고정 |
 | `--font-size-body-xs · sm · md · lg · xl` | 12 · 13 · 14 · 16 · 18 | UI · 본문. **12 가 가장 작은 글자**다 |
-| `--font-size-headline-xs · sm · md · lg · xl` | 18 · 20 · 22 · 28 · 34 | 글의 제목 |
+| `--font-size-headline-xs · sm · md · lg · xl · 2xl` | 18 · 20 · 22 · 28 · 34 · 48 | 글의 제목 |
 | `--font-size-title-sm · md` | 18 · 20 | 틀의 제목 — 같은 눈금의 작은 두 단계만 |
 | `--font-size-display-sm · md · lg · xl` | 화면 비례(3.2-4) — 폰 24 · 32 · 44 · 67 → 데스크톱 28 · 59 · 96 · 141 | 히어로 · 대표 숫자 · 페이지 제목 |
 
@@ -329,6 +329,7 @@ Carbon(type token)이 모두 이렇게 한다.
 | 묶음 | 굵기 · 크기 / 줄간격 · 글꼴 | 쓰는 자리 |
 |---|---|---|
 | `--font-display-xl · lg · md · sm` | 400 · 화면 비례 / 1.0 · accent | 히어로 · 대표 숫자 · 페이지 제목(Typography h1 ~ h3). 글꼴은 제목 설정과 상관없이 Playfair(D34) |
+| `--font-headline-2xl` | 400 · 48 / 1.25 · headline | 글 상세의 제목 · 글 편집 화면의 제목 입력(넓은 화면) |
 | `--font-headline-xl` | 400 · 34 / 1.25 · headline | 페이지 제목 · 글 h1 |
 | `--font-headline-lg` | 400 · 28 / 1.25 · headline | 섹션 제목 · 글 h2 |
 | `--font-headline-md` | 400 · 22 / 1.25 · headline | 글 h3 · 상세 보기의 내용 제목 |
@@ -345,7 +346,7 @@ Carbon(type token)이 모두 이렇게 한다.
 | `--font-code-xl ~ xs` | 400 · 18 ~ 12 / 1.6 · code | 진짜 코드 — 코드 조각 · 단축키 · 파일 이름 |
 
 - 안 쓰는 토큰은 두지 않는다(2-4). 표의 묶음은 컴포넌트가 처음 쓸 때 같은 이름 · 같은 모양으로 `_semantic.css` 에 더한다.
-  지금은 전체 세트가 다 정의돼 있다 — `--font-display-sm ~ xl` · `--font-headline-xs ~ xl` · `--font-title-sm ~ md` · `--font-body-xs ~ xl` · `--font-label-xs ~ xl` · `--font-code-xs ~ xl`.
+  지금은 전체 세트가 다 정의돼 있다 — `--font-display-sm ~ xl` · `--font-headline-xs ~ 2xl` · `--font-title-sm ~ md` · `--font-body-xs ~ xl` · `--font-label-xs ~ xl` · `--font-code-xs ~ xl`.
 - **고정폭 지면(D63).** About · Profile 은 바깥 틀에 `data-type="mono"` 를 붙인다. 그 안에서는 title · body · label 이 코드 글꼴이 되고 body 는 Light(300)다 — 컴포넌트는 평소처럼 `--font-body-*` · `--font-label-*` 를 쓴다. 지면 안의 하단 내비 · 푸터는 `data-type="sans"` 로 평소 글꼴로 되돌린다. 지면 밖에서 한 요소만 고정폭으로 쓰지 않는다 — 코드면 code, 이름표면 label, 숫자 줄 맞춤은 `tabular-nums`. `font-family: var(--font-family-code)` 를 바로 쓰는 건 기계가 만든 값(코드 조각 · id · 경로 · 환경 변수 · HTTP 상태 · 색 hex · 이모지 이름)에만 허용한다(D64).
 - 네비게이션은 `--font-body-*` 뒤에 `font-family: var(--font-family-nav)` 를 덧쓴다(한 파일뿐이라 묶음을 따로 두지 않는다).
 - 제목 단계는 Apple(Large Title 34 · Title 1 28 · Title 2 22 · Title 3 20)을 따른다. 가장 작은 제목은 본문 16 과 구분되게 18 이다

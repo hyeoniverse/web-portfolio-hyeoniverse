@@ -293,7 +293,7 @@
 
 ## `src/styles/globals/_semantic.css`
 
-토큰 201개
+토큰 203개
 
 | 토큰 | 값 | 다크 | 조건부 |
 |---|---|---|---|
@@ -445,6 +445,7 @@
 | `--font-size-headline-md` | `var(--font-size-22)` |  |  |
 | `--font-size-headline-lg` | `var(--font-size-28)` |  |  |
 | `--font-size-headline-xl` | `var(--font-size-34)` |  |  |
+| `--font-size-headline-2xl` | `var(--font-size-48)` |  |  |
 | `--font-size-title-sm` | `var(--font-size-18)` |  |  |
 | `--font-size-title-md` | `var(--font-size-20)` |  |  |
 | `--font-size-display-sm` | `clamp(1.5rem, 0.5rem + 1.4vw, 2.5rem)` |  |  |
@@ -466,6 +467,7 @@
 | `--font-headline-md` | `var(--font-weight-regular) var(--font-size-headline-md) / var(--line-height-125) var(--font-family-headline)` |  |  |
 | `--font-headline-lg` | `var(--font-weight-regular) var(--font-size-headline-lg) / var(--line-height-125) var(--font-family-headline)` |  |  |
 | `--font-headline-xl` | `var(--font-weight-regular) var(--font-size-headline-xl) / var(--line-height-125) var(--font-family-headline)` |  |  |
+| `--font-headline-2xl` | `var(--font-weight-regular) var(--font-size-headline-2xl) / var(--line-height-125) var(--font-family-headline)` |  |  |
 | `--font-title-sm` | `var(--font-weight-semibold) var(--font-size-title-sm) / var(--line-height-125) var(--font-family-body)` |  | `[data-type="mono"]: var(--font-weight-semibold) var(--font-size-title-sm) / var(--line-height-125) var(--font-family-code)`<br>`[data-type="sans"]: var(--font-weight-semibold) var(--font-size-title-sm) / var(--line-height-125) var(--font-family-body)` |
 | `--font-title-md` | `var(--font-weight-semibold) var(--font-size-title-md) / var(--line-height-125) var(--font-family-body)` |  | `[data-type="mono"]: var(--font-weight-semibold) var(--font-size-title-md) / var(--line-height-125) var(--font-family-code)`<br>`[data-type="sans"]: var(--font-weight-semibold) var(--font-size-title-md) / var(--line-height-125) var(--font-family-body)` |
 | `--font-body-xl` | `var(--font-weight-regular) var(--font-size-body-xl) / var(--line-height-160) var(--font-family-body)` |  | `[data-type="mono"]: var(--font-weight-light) var(--font-size-body-xl) / var(--line-height-160) var(--font-family-code)`<br>`[data-type="sans"]: var(--font-weight-regular) var(--font-size-body-xl) / var(--line-height-160) var(--font-family-body)` |

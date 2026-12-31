@@ -336,6 +336,7 @@
   --font-size-headline-md: var(--font-size-22);
   --font-size-headline-lg: var(--font-size-28);
   --font-size-headline-xl: var(--font-size-34);
+  --font-size-headline-2xl: var(--font-size-48);
   /* 틀의 제목(title) — 모달 · 설정 구획 · 카드 머리 · 이름. 글의 제목과 같은 눈금에서 작은 두 단계만 쓴다(D46) */
   --font-size-title-sm: var(--font-size-18);
   --font-size-title-md: var(--font-size-20);
@@ -373,6 +374,7 @@
   --font-headline-md: var(--font-weight-regular) var(--font-size-headline-md) / var(--line-height-125) var(--font-family-headline);
   --font-headline-lg: var(--font-weight-regular) var(--font-size-headline-lg) / var(--line-height-125) var(--font-family-headline);
   --font-headline-xl: var(--font-weight-regular) var(--font-size-headline-xl) / var(--line-height-125) var(--font-family-headline);
+  --font-headline-2xl: var(--font-weight-regular) var(--font-size-headline-2xl) / var(--line-height-125) var(--font-family-headline); /* 글 상세와 글 편집 화면의 제목 */
   /* 틀의 제목 — Pretendard 600, 줄간격은 제목과 같은 125(D46) */
   --font-title-sm: var(--font-weight-semibold) var(--font-size-title-sm) / var(--line-height-125) var(--font-family-body);
   --font-title-md: var(--font-weight-semibold) var(--font-size-title-md) / var(--line-height-125) var(--font-family-body);

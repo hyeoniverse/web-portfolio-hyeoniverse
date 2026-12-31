@@ -28,7 +28,7 @@
 
 | 단계 | 쓰임 | 글자 |
 |---|---|---|
-| 제목 | 글 · 작업물 제목 입력 | `--font-headline-xl`(세리프) |
+| 제목 | 글 · 작업물 제목 입력 | 글 `--font-headline-2xl` · 작업물 `--font-headline-xl`(세리프) |
 | 구획 이름 | 본문 · 이미지 · 추가 정보 · 속성 | `--font-label-md`, `--text-secondary` |
 | 칸 이름 | 부제 · slug · 이메일 … | `--font-label-sm`, `--text-secondary` |
 
