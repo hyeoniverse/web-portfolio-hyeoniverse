@@ -1,3 +1,124 @@
+/* ── 배지 — 속성 패널 맨 아래 ── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  min-height: var(--control-height-md);
+  padding: var(--badge-padding-lg);
+  border: var(--border-light);
+  border-radius: var(--radius-full);
+  background: var(--bg-primary);
+  box-shadow: var(--shadow-floating);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .pill:hover {
+    border-color: var(--text-primary);
+  }
+}
+
+@media (pointer: coarse) {
+  .pill {
+    min-height: var(--control-height-lg);
+  }
+}
+
+.pillLabel {
+  font: var(--font-label-sm);
+  color: var(--text-secondary);
+}
+
+.pillScore {
+  display: inline-flex;
+  gap: var(--spacing-1);
+  font: var(--font-label-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+
+.pillScoreCount {
+  color: var(--text-primary);
+}
+
+.pillScoreSep {
+  color: var(--text-muted);
+}
+
+/* 통과한 만큼 채운 고리 */
+.pillRing {
+  --p: 0;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: conic-gradient(currentColor calc(var(--p) * 1%), var(--bg-tertiary) 0);
+  mask: radial-gradient(circle closest-side, transparent 40%, black 46%);
+}
+
+.toneFull .pillRing {
+  color: var(--text-success);
+}
+
+.toneOpen .pillRing {
+  color: var(--text-accent);
+}
+
+/* ── 펼친 점검 ── */
+.panel {
+  width: 320px;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-16);
+  padding: var(--spacing-16);
+  border-bottom: var(--border-light);
+}
+
+.panelHeader.toneFull {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--text-success) 8%, transparent), transparent 70%);
+}
+
+.panelHeader.toneOpen {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bg-accent-solid) 8%, transparent), transparent 70%);
+}
+
+.panelScore {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.panelScoreNum {
+  font: var(--font-headline-xl);
+  color: var(--text-primary);
+}
+
+.panelScoreTotal {
+  font: var(--font-headline-sm);
+  color: var(--text-tertiary);
+}
+
+.panelHeaderText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.panelHeaderLabel {
+  font: var(--font-body-xs);
+  color: var(--text-tertiary);
+}
+
+.panelHeaderStatus {
+  font: var(--font-label-sm);
+  color: var(--text-primary);
+}
+
 /* ── Panel list (issues — prominent) ── */
 .panelList {
   list-style: none;
@@ -7,6 +128,7 @@
 
 .panelItem {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-8);
   width: 100%;
@@ -20,8 +142,13 @@
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
+/* 패널이 둥글게 잘라 내 바깥 초점 테두리의 양옆이 안 보인다 — 안쪽에 그린다 */
+.panelItem:focus-visible {
+  outline-offset: -2px;
+}
+
 @media (hover: hover) {
-  .panelItemActive:hover {
+  .panelItem:hover {
     background: var(--bg-secondary);
   }
 }
@@ -36,12 +163,12 @@
   flex-shrink: 0;
 }
 
-.item-warn {
+.itemWarn {
   background: var(--bg-accent-light);
   color: var(--text-accent);
 }
 
-.item-fail {
+.itemFail {
   background: var(--bg-tertiary);
   color: var(--text-muted);
 }
@@ -63,11 +190,13 @@
   text-overflow: ellipsis;
 }
 
+/* 안내는 이름 아래 줄 — 한 줄에 두면 긴 안내에 밀려 이름이 잘린다 */
 .panelHint {
+  order: 1;
+  flex-basis: 100%;
+  padding-left: calc(20px + var(--spacing-8));
   font: var(--font-label-xs);
-  color: var(--text-accent);
-  white-space: nowrap;
-  flex-shrink: 0;
+  color: var(--text-secondary);
 }
 
 .panelArrow {
@@ -80,7 +209,7 @@
     transform var(--duration-fast) var(--ease-standard);
 }
 
-.panelItemActive:hover .panelArrow {
+.panelItem:hover .panelArrow {
   opacity: 1;
   transform: translateX(0);
   color: var(--text-primary);
@@ -95,8 +224,6 @@
 .panelPassedLabel {
   display: block;
   font: var(--font-label-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--text-tertiary);
   margin-bottom: var(--spacing-8);
 }
@@ -124,10 +251,6 @@
   border: var(--border-light);
   font: var(--font-body-xs);
   color: var(--text-secondary);
-}
-
-/* 완료 항목도 클릭 시 해당 영역으로 이동 — chip 형태의 버튼 */
-.panelPassedBtn {
   background: transparent;
   cursor: pointer;
   transition:
@@ -137,7 +260,7 @@
 }
 
 @media (hover: hover) {
-  .panelPassedBtn:hover {
+  .panelPassedItem:hover {
     background: var(--bg-secondary);
     border-color: var(--text-secondary);
     color: var(--text-primary);
@@ -146,60 +269,4 @@
 
 .panelPassedCheck {
   color: var(--text-success);
-}
-
-/* ── 속성 패널 안(inline) — 칸 이름 줄 + 남은 항목 + 끝낸 항목. 면 · 테두리 없이 ── */
-.inline {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-8);
-}
-
-.inlineHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-8);
-  font: var(--font-label-sm);
-  color: var(--text-secondary);
-}
-
-.inlineScore {
-  font-variant-numeric: tabular-nums;
-}
-
-.inline .panelList {
-  padding: 0;
-}
-
-.inline .panelItem {
-  flex-wrap: wrap;
-  min-height: var(--control-height-md);
-  padding: var(--spacing-4) 0;
-}
-
-.inline .panelLabel {
-  font: var(--font-body-sm);
-}
-
-/* 안내는 이름 아래 줄 — 320 열에서 이름과 한 줄에 두면 이름이 잘린다 */
-.inline .panelHint {
-  order: 1;
-  flex-basis: 100%;
-  padding-left: calc(20px + var(--spacing-8));
-  color: var(--text-secondary);
-  white-space: normal;
-}
-
-.inline .panelPassed {
-  padding: 0;
-  border-top: none;
-}
-
-.inline .panelPassedLabel {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }

@@ -70,6 +70,7 @@ export default function AdminEditorShell({
   topBarFirstRowExtra,
   coverSlot,
   sidebar,
+  sidebarFooter,
   wide,
   scheduledAt,
   onScheduledChange,
@@ -83,8 +84,9 @@ export default function AdminEditorShell({
   /* 속성 패널 스크롤 표시 — 위 · 아래로 더 있으면 그 가장자리를 흐리게(data-more-above · data-more-below).
      다시 그리지 않게 DOM 속성만 바꾼다 */
   const sidebarRef = useRef<HTMLElement>(null);
+  const sidebarBodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = sidebarRef.current;
+    const el = sidebarBodyRef.current;
     if (!el) return;
     const update = () => {
       const above = el.scrollTop > 1;
@@ -135,13 +137,15 @@ export default function AdminEditorShell({
     sidebarCloseRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as Node;
-      /* 서랍에서 연 확인 창 · 메뉴의 Esc 는 그것만 닫는다 */
-      if (e.key === "Escape" && (target === document.body || drawer?.contains(target))) setSidebarOpen(false);
+      /* 서랍에서 연 확인 창 · 메뉴의 Esc 는 그것만 닫는다. 마우스로 연 메뉴는 초점이 서랍의 단추에 남아, 펼쳐진 것이 있는지로 안다 */
+      const menuOpen = drawer?.querySelector("[aria-haspopup][aria-expanded='true']");
+      if (e.key === "Escape" && !menuOpen && (target === document.body || drawer?.contains(target))) setSidebarOpen(false);
       wrapTab(e, drawer);
     };
-    window.addEventListener("keydown", onKey);
+    /* capture — 메뉴가 같은 Esc 로 먼저 닫히기 전에 본다 */
+    window.addEventListener("keydown", onKey, true);
     return () => {
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, true);
       if (drawer?.contains(document.activeElement)) toggle?.focus({ preventScroll: true });
     };
   }, [sidebarOpen]);
@@ -1252,6 +1256,7 @@ export default function AdminEditorShell({
             aria-label={t("admin.common.editorProperties")}
             data-lenis-prevent
           >
+            <div ref={sidebarBodyRef} className={styles.sidebarBody}>
             <div className={styles.sidebarHead}>
               <span className={styles.sidebarTitle}>{t("admin.common.editorProperties")}</span>
               {/* 페이지 삭제 — 패널을 열면 바로 보이는 제목 줄 오른쪽. 패널 맨 아래는 끝까지 내려야 보여 찾기 어려웠다 */}
@@ -1278,7 +1283,9 @@ export default function AdminEditorShell({
                 icon={<X size={14} />}
               />
             </div>
-            {typeof sidebar === "function" ? sidebar(() => setSidebarOpen(false)) : sidebar}
+            {sidebar}
+            </div>
+            {sidebarFooter && <div className={styles.sidebarFoot}>{sidebarFooter(() => setSidebarOpen(false))}</div>}
           </aside>
           {sidebarOpen && <div className={styles.sidebarScrim} onClick={() => setSidebarOpen(false)} aria-hidden />}
         </div>

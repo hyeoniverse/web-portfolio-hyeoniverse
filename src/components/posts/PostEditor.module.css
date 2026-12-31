@@ -63,10 +63,6 @@
   height: calc(var(--header-height) + var(--spacing-16));
 }
 
-.seoSection {
-  margin-top: var(--spacing-24);
-}
-
 /* 속성 패널 — SEO 칸(주소 · 분류 · 요약 · 태그 · 커버)을 세로로 */
 .properties {
   display: flex;

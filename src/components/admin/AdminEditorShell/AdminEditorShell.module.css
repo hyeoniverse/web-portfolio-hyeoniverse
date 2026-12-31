@@ -1402,11 +1402,9 @@
   right: 0;
   bottom: 0;
   z-index: calc(var(--z-index-nav) + 2);
+  display: flex;
+  flex-direction: column;
   width: min(360px, 88vw);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  /* 아래 48 — 끝까지 내리면 마지막 칸이 아래 흐림(48) 위로 올라오게 */
-  padding: var(--spacing-20) var(--spacing-20) var(--spacing-48);
   background: var(--bg-primary);
   border-left: var(--border-light);
   box-shadow: var(--shadow-overlay);
@@ -1415,6 +1413,23 @@
   transition:
     transform var(--duration-base) var(--ease-standard),
     visibility 0s linear var(--duration-base);
+}
+
+/* 칸은 여기서만 스크롤된다 — 아래에 고정한 줄(sidebarFoot)이 칸을 덮지 않는다 */
+.sidebarBody {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--spacing-20) var(--spacing-20) var(--spacing-24);
+}
+
+.sidebarFoot {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding: var(--spacing-8) var(--spacing-20) var(--spacing-20);
 }
 
 .sidebarOpen {
@@ -1475,15 +1490,15 @@
 }
 
 /* 스크롤 표시 — 위 · 아래로 더 있으면 그 가장자리 48px 를 흐리게 */
-.sidebar[data-more-below] {
+.sidebarBody[data-more-below] {
   mask-image: linear-gradient(to bottom, var(--bg-primary) calc(100% - var(--spacing-48)), transparent);
 }
 
-.sidebar[data-more-above] {
+.sidebarBody[data-more-above] {
   mask-image: linear-gradient(to bottom, transparent, var(--bg-primary) var(--spacing-48));
 }
 
-.sidebar[data-more-above][data-more-below] {
+.sidebarBody[data-more-above][data-more-below] {
   mask-image: linear-gradient(
     to bottom,
     transparent,
@@ -1561,16 +1576,23 @@
       calc(100dvh - var(--header-height) - var(--spacing-80) - var(--spacing-24)),
       var(--_sidebar-room, 100dvh)
     );
-    /* 안쪽 스크롤 상자라 밖으로 그려지는 hover 링 · 초점 테두리가 잘린다 — 양옆에 여백을 두고
-       같은 만큼 바깥으로 넓혀 칸 위치는 그대로(예전엔 왼쪽 여백이 0 이라 체크박스 링 왼쪽이 잘렸다) */
-    margin-inline: calc(var(--spacing-8) * -1);
-    padding: var(--spacing-16) var(--spacing-8) var(--spacing-48);
     background: none;
     border-left: none;
     box-shadow: none;
     transform: none;
     visibility: visible;
     transition: none;
+  }
+
+  .sidebarBody {
+    /* 안쪽 스크롤 상자라 밖으로 그려지는 hover 링 · 초점 테두리가 잘린다 — 양옆에 여백을 두고
+       같은 만큼 바깥으로 넓혀 칸 위치는 그대로(예전엔 왼쪽 여백이 0 이라 체크박스 링 왼쪽이 잘렸다) */
+    margin-inline: calc(var(--spacing-8) * -1);
+    padding: var(--spacing-16) var(--spacing-8) var(--spacing-24);
+  }
+
+  .sidebarFoot {
+    padding: var(--spacing-8) 0 0;
   }
 
   .sidebarHead {

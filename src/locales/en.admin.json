@@ -13,8 +13,10 @@
       "tags": "Tags",
       "completed": "Completed",
       "statusFull": "All set",
-      "statusOne": "1 item to fix",
-      "statusMany": "items to fix",
+      "status": {
+        "one": "{{n}} item to fix",
+        "other": "{{n}} items to fix"
+      },
       "dialogLabel": "SEO details"
     },
     "comments": {

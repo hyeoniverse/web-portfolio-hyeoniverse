@@ -13,8 +13,10 @@
       "tags": "태그",
       "completed": "완료",
       "statusFull": "전부 완료",
-      "statusOne": "1개 항목 보완 필요",
-      "statusMany": "개 항목 보완 필요",
+      "status": {
+        "one": "{{n}}개 항목 보완 필요",
+        "other": "{{n}}개 항목 보완 필요"
+      },
       "dialogLabel": "SEO 상세 점검"
     },
     "comments": {

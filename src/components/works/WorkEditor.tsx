@@ -1002,10 +1002,9 @@ export default function WorkEditor({ work }: WorkEditorProps) {
     ];
   }, [form.github_url, form.live_url, form.tech, linksSection, techSection, tw]);
 
-  /* 속성 패널 — 칸 아래에 SEO 점검(글 편집기와 같은 자리). 화면 구석에 떠 있을 때는 성격 칸과 서랍을 덮었다 */
-  const { title: baseTitle, slug: seoSlug, image: seoCover, tech: seoTech } = form;
+  /* SEO 점검 배지 — 속성 패널 맨 아래. 화면 구석에 떠 있을 때는 성격 칸과 서랍을 덮었다 */
   const seoCategories = editorLang === "ko" ? form.categories_ko : form.categories_en;
-  const sidebar = useMemo(() => function renderSidebar(closeDrawer: () => void) {
+  const seoBadge = (closeDrawer: () => void) => {
     const goTo = (id: SeoCheckId) => {
       /* 제목 · 설명 · 기술은 본문 쪽에 있다 — 앞을 가리는 서랍(좁은 화면)을 닫고 간다 */
       if (id === "title" || id === "excerpt" || id === "tags") closeDrawer();
@@ -1022,23 +1021,19 @@ export default function WorkEditor({ work }: WorkEditorProps) {
       else show();
     };
     return (
-      <>
-        {propertiesSection}
-        <SeoChecklist
-          className={styles.seoSection}
-          data={{
-            title: titleValue || baseTitle,
-            slug: seoSlug,
-            excerpt: descriptionValue,
-            cover: seoCover,
-            category: seoCategories?.join(", ") ?? "",
-            tagsCount: seoTech?.length ?? 0,
-          }}
-          onItemClick={goTo}
-        />
-      </>
+      <SeoChecklist
+        data={{
+          title: titleValue || form.title,
+          slug: form.slug,
+          excerpt: descriptionValue,
+          cover: form.image,
+          category: seoCategories?.join(", ") ?? "",
+          tagsCount: form.tech?.length ?? 0,
+        }}
+        onItemClick={goTo}
+      />
     );
-  }, [descriptionValue, propertiesSection, seoCategories, seoCover, seoSlug, seoTech, baseTitle, titleValue]);
+  };
 
   return (
     <>
@@ -1087,7 +1082,8 @@ export default function WorkEditor({ work }: WorkEditorProps) {
           meta: workSnapshotMeta(form, lang),
         };
       }}
-      sidebar={sidebar}
+      sidebar={propertiesSection}
+      sidebarFooter={seoBadge}
       coverSlot={
         /* 커버 배너 + 페이지 이모지 — topBar 위 최상단(전역 nav 바로 아래) */
         <CoverBanner

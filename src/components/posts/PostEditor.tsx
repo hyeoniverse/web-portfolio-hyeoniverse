@@ -1355,28 +1355,21 @@ export default function PostEditor({ post }: PostEditorProps) {
     </div>
   ), [editorImages, handleImageUpload, setEditorImages]);
 
-  /* 속성 패널 — 칸 아래에 SEO 점검. 제목 항목은 본문 위로 가야 해, 앞을 가리는 서랍(좁은 화면)을 닫고 옮긴다.
-     메모해 두지 않으면 본문을 칠 때마다 셸이 패널 관찰자를 다시 단다 */
-  const sidebar = useMemo(() => function renderSidebar(closeDrawer: () => void) {
-    return (
-      <>
-        {propertiesSection}
-        <SeoChecklist
-          className={styles.seoSection}
-          data={{
-            title: metaForm[titleKey] || metaForm.title,
-            slug: metaForm.slug,
-            excerpt: metaForm[excerptKey] || metaForm.excerpt,
-            cover: metaForm.cover_image,
-            autoCover: true,
-            category: metaForm.category,
-            tagsCount: metaForm.tags?.length ?? 0,
-          }}
-          onItemClick={(id) => { if (id === "title") closeDrawer(); handleSeoItemClick(id); }}
-        />
-      </>
-    );
-  }, [excerptKey, handleSeoItemClick, metaForm, propertiesSection, titleKey]);
+  /* SEO 점검 배지 — 제목 항목은 본문 위로 가야 해, 앞을 가리는 서랍(좁은 화면)을 닫고 옮긴다 */
+  const seoBadge = (closeDrawer: () => void) => (
+    <SeoChecklist
+      data={{
+        title: metaForm[titleKey] || metaForm.title,
+        slug: metaForm.slug,
+        excerpt: metaForm[excerptKey] || metaForm.excerpt,
+        cover: metaForm.cover_image,
+        autoCover: true,
+        category: metaForm.category,
+        tagsCount: metaForm.tags?.length ?? 0,
+      }}
+      onItemClick={(id) => { if (id === "title") closeDrawer(); handleSeoItemClick(id); }}
+    />
+  );
 
   /* 커버 배너 + 페이지 이모지 — 커버가 있으면 topBar 위 최상단(전역 nav 바로 아래), 없으면 제목 위 작은 단추 */
   const hasCover = !!metaForm.cover_image.trim();
@@ -1465,7 +1458,8 @@ export default function PostEditor({ post }: PostEditorProps) {
           headerLabels: { title: isKo ? "제목" : "Title", excerpt: isKo ? "요약" : "Excerpt" },
         };
       }}
-      sidebar={sidebar}
+      sidebar={propertiesSection}
+      sidebarFooter={seoBadge}
       wide={
         /* 추가 정보는 넓어야 편해 속성 패널 옆이 아니라 2단 아래 전체 폭에 둔다(작업물 편집기와 같다) */
         <div className={styles.extraSections}>

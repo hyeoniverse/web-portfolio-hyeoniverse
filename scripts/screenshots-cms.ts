@@ -703,13 +703,12 @@ const SCENES: Scene[] = [
   {
     n: 16,
     name: "seo-checklist",
-    // 16. SEO 점검 패널
+    // 16. SEO 점검 — 속성 패널 맨 아래 배지를 눌러 펼친 모습
     run: async (browser) => {
       const ctx = await newContext(browser);
       const page = await ctx.newPage();
       await open(page, `/admin/works/${need(WORK_ID, "work")}/edit`, 2000);
-      /* 속성 패널의 칸 아래에 있다 — 패널을 끝까지 내려 보이게 한다 */
-      await page.getByRole("region", { name: "SEO 체크" }).scrollIntoViewIfNeeded();
+      await page.getByRole("button", { name: /^SEO 체크/ }).click();
       await wait(800);
       await shot(page, "16-seo-checklist");
       await ctx.close();
