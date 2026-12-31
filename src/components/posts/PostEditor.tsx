@@ -1033,8 +1033,22 @@ export default function PostEditor({ post }: PostEditorProps) {
           countFrom={TITLE_COUNT_FROM}
         />
       </div>
+
+      {/* AI 요약 — 공개 글처럼 제목과 본문 사이에 둔다. 요약(excerpt)과 다른 값이고, 손으로 쓰지 않고 다시 만들기로만 바뀐다. 저장한 글에서만 만들 수 있어 그 전에는 두지 않는다 */}
+      {(isEdit || hasSavedId) && (
+        <AiSummaryField
+          value={editorLang === "ko" ? savedSummary.ko : savedSummary.en}
+          lang={editorLang}
+          onRegenerate={serviceStatus.aiSummary ? handleGenerateSummary : undefined}
+          busy={generatingSummary}
+          unavailable={!serviceStatus.loading && !serviceStatus.aiSummary ? te("generateSummaryDisabled") : undefined}
+        />
+      )}
     </div>
-  ), [te, titleFieldError, titleKey, titleValue, updateField]);
+  ), [
+    te, titleFieldError, titleKey, titleValue, updateField,
+    editorLang, savedSummary, isEdit, hasSavedId, serviceStatus.aiSummary, serviceStatus.loading, handleGenerateSummary, generatingSummary,
+  ]);
 
   /* 상단 고정 — 속성 패널 맨 위에 선다 */
   const pinToggle = useMemo(() => (
@@ -1047,7 +1061,7 @@ export default function PostEditor({ post }: PostEditorProps) {
   ), [metaForm.is_pinned, te, updateField]);
 
   /* 속성 패널 — 검색 · 공유에 쓰이는 칸만(SEO 점검 항목: 주소 · 분류 · 요약 · 태그 · 커버). 본문 옆 열(넓은 화면) 또는 서랍(좁은 화면).
-     AI 요약은 요약과 견줘 볼 수 있게 같은 패널 끝에 둔다. 그 밖(작성자 · 시리즈 · 관련 프로젝트 · GitHub)은 본문 아래 추가 정보 */
+     그 밖(작성자 · 시리즈 · 관련 프로젝트 · GitHub)은 본문 아래 추가 정보 */
   const propertiesSection = useMemo(() => (
     <div className={styles.properties}>
       {/* 상단 고정 — 목록 노출 설정이라 속성 패널 맨 위에 */}
@@ -1135,22 +1149,10 @@ export default function PostEditor({ post }: PostEditorProps) {
         excerptKey={excerptKey}
         tag={tag}
       />
-
-      {/* AI 요약 — 요약(excerpt)과 다른 값이고, 손으로 쓰지 않고 다시 만들기로만 바뀐다. 저장한 글에서만 만들 수 있어 그 전에는 두지 않는다 */}
-      {(isEdit || hasSavedId) && (
-        <AiSummaryField
-          value={editorLang === "ko" ? savedSummary.ko : savedSummary.en}
-          lang={editorLang}
-          onRegenerate={serviceStatus.aiSummary ? handleGenerateSummary : undefined}
-          busy={generatingSummary}
-          unavailable={!serviceStatus.loading && !serviceStatus.aiSummary ? te("generateSummaryDisabled") : undefined}
-        />
-      )}
     </div>
   ), [
     allTagSuggestions, categories, categoryCustomMode, excerptKey, firstLeafKo, handleCoverUpload,
     isManagedCat, language, metaForm, pinToggle, setForm, showErrors, tag, tagDescriptions, te, updateField,
-    editorLang, savedSummary, isEdit, hasSavedId, serviceStatus.aiSummary, serviceStatus.loading, handleGenerateSummary, generatingSummary,
   ]);
 
   /* 본문 아래 "추가 정보" — 작업물 편집기와 같은 요약 카드(ExtraSummary). 카드를 누르면 그 편집기가 아래에 펼쳐진다.
