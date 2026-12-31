@@ -290,8 +290,10 @@
     background var(--duration-base) var(--ease-standard);
 }
 
-.row:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .row:hover {
+    color: var(--text-primary);
+  }
 }
 
 .row[data-past] {

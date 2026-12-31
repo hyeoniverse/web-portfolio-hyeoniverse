@@ -18,8 +18,10 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.label:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .label:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* 화살표 — label 오른쪽 끝으로 push, hover 시 살짝 오른쪽으로 이동 */
@@ -29,9 +31,11 @@
   transition: transform var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
-.label:hover .labelArrow {
-  color: var(--text-primary);
-  transform: translateX(2px);
+@media (hover: hover) {
+  .label:hover .labelArrow {
+    color: var(--text-primary);
+    transform: translateX(2px);
+  }
 }
 
 /* sphere container — perspective 로 3D depth 표현. height 는 inline style. */
@@ -73,8 +77,10 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.tag:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .tag:hover {
+    color: var(--text-accent);
+  }
 }
 
 .tagActive {
@@ -101,9 +107,11 @@
   color: var(--text-secondary);
   cursor: pointer;
 }
-.chips .chip:hover {
-  background: var(--bg-accent-light);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .chips .chip:hover {
+    background: var(--bg-accent-light);
+    color: var(--text-accent);
+  }
 }
 .chips .chipActive,
 .chips .chipActive:hover {

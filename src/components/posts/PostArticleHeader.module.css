@@ -111,8 +111,10 @@
   color: inherit;
   cursor: pointer;
 }
-.authorChip:hover {
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .authorChip:hover {
+    background: var(--bg-secondary);
+  }
 }
 .authorChipAvatar,
 .authorChipAvatarFallback {
@@ -134,8 +136,10 @@
   font: var(--font-body-lg);
   font-weight: var(--font-weight-semibold);
 }
-.authorChip:hover .authorChipAvatarFallback {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .authorChip:hover .authorChipAvatarFallback {
+    background: var(--bg-tertiary);
+  }
 }
 .authorChipMeta {
   display: inline-flex;
@@ -176,11 +180,13 @@
   background: var(--text-primary);
   transition: width var(--duration-base) var(--ease-standard);
 }
-.tag:hover {
-  color: var(--text-primary);
-}
-.tag:hover::after {
-  width: 100%;
+@media (hover: hover) {
+  .tag:hover {
+    color: var(--text-primary);
+  }
+  .tag:hover::after {
+    width: 100%;
+  }
 }
 .tagHash {
   opacity: 0.5;

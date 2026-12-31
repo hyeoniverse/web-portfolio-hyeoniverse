@@ -193,11 +193,13 @@
   text-decoration: none;
   transition: padding var(--duration-fast) var(--ease-standard);
 }
-.trailPost:hover {
-  padding-left: var(--spacing-8);
-}
-.trailPost:hover .postTitle {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .trailPost:hover {
+    padding-left: var(--spacing-8);
+  }
+  .trailPost:hover .postTitle {
+    color: var(--text-accent);
+  }
 }
 .trailPost .tilTag,
 .trailPost .postCat {

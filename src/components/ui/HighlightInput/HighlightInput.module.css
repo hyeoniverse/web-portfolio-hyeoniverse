@@ -154,9 +154,11 @@
   transition: opacity var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
 }
 
-.clearBtn:hover {
-  opacity: 1;
-  color: var(--text-primary);
+@media (hover: hover) {
+  .clearBtn:hover {
+    opacity: 1;
+    color: var(--text-primary);
+  }
 }
 
 /* counter — flex child (clear 우측, 가장 우측). inline-flex 로 vertical center 정확히. */

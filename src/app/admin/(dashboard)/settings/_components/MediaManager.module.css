@@ -104,8 +104,10 @@
   cursor: pointer;
 }
 
-.rowAction:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .rowAction:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* 좁은 화면 — 크기·날짜 열을 접는다(이름·쓰는 곳·단추만) */

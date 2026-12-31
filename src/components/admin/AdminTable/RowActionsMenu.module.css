@@ -24,9 +24,14 @@
   }
 }
 
-.trigger:hover,
 .triggerOpen {
   color: var(--text-accent);
+}
+
+@media (hover: hover) {
+  .trigger:hover {
+    color: var(--text-accent);
+  }
 }
 
 /* dropdown / sheet 안쪽 body — radius-2xl 에 맞춰 padding 2xs */
@@ -87,9 +92,11 @@
   cursor: pointer;
 }
 
-.moveBody .quickBtn:hover {
-  border-color: var(--border-color-strong);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .moveBody .quickBtn:hover {
+    border-color: var(--border-color-strong);
+    color: var(--text-primary);
+  }
 }
 
 .posRow {

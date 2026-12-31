@@ -177,9 +177,14 @@
 
 /* 올리거나 초점이 오면 그림을 살짝 키운다 — 어둡게 하는 건 위의 겹(.galleryOverlay)이 맡는다.
    (예전엔 hover 쪽 선택자가 사이에 끼어든 .galleryDoc 규칙과 쉼표로 이어져, 올렸을 때 이 효과가 걸리지 않았다) */
-.galleryItem:hover .galleryImg,
 .galleryItem:focus-within .galleryImg {
   transform: scale(1.03);
+}
+
+@media (hover: hover) {
+  .galleryItem:hover .galleryImg {
+    transform: scale(1.03);
+  }
 }
 
 /* "현재 메인" 배지 — 좌상단 (항상 표시). actions 와 동일 top 오프셋 + 동일 높이로 수직 중심 일치 */
@@ -370,7 +375,9 @@
     border-color var(--duration-fast) var(--ease-standard);
 }
 
-.galleryAddTile:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .galleryAddTile:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }

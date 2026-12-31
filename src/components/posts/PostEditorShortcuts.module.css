@@ -18,8 +18,10 @@
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
 
-.helpTab:hover {
-  color: var(--text-secondary);
+@media (hover: hover) {
+  .helpTab:hover {
+    color: var(--text-secondary);
+  }
 }
 
 .helpTabActive {

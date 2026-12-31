@@ -241,9 +241,11 @@
     color var(--duration-fast);
 }
 
-.scheduleClearBtn:hover {
-  border-color: var(--text-accent);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .scheduleClearBtn:hover {
+    border-color: var(--text-accent);
+    color: var(--text-accent);
+  }
 }
 
 /* ── Action Group (icon buttons grouped together) ── */
@@ -376,9 +378,11 @@
   padding: 0;
 }
 
-.revisionHeader .revisionSelectToggle:hover {
-  color: var(--text-primary);
-  text-decoration: underline;
+@media (hover: hover) {
+  .revisionHeader .revisionSelectToggle:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+  }
 }
 
 .revisionSelectAll {
@@ -405,9 +409,11 @@
   letter-spacing: 0;
 }
 
-.revisionSelectActions .revisionDeleteSelectedBtn:hover {
-  color: var(--text-primary);
-  text-decoration: underline;
+@media (hover: hover) {
+  .revisionSelectActions .revisionDeleteSelectedBtn:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+  }
 }
 
 .revisionSelectCancel {
@@ -420,9 +426,11 @@
   letter-spacing: 0;
 }
 
-.revisionSelectActions .revisionSelectCancel:hover {
-  color: var(--text-primary);
-  text-decoration: underline;
+@media (hover: hover) {
+  .revisionSelectActions .revisionSelectCancel:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+  }
 }
 
 .revisionItemSelected {
@@ -452,8 +460,10 @@
   border-bottom: none;
 }
 
-.revisionDropdown .revisionItem:hover {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .revisionDropdown .revisionItem:hover {
+    background: var(--bg-tertiary);
+  }
 }
 
 .revisionTime {
@@ -496,8 +506,10 @@
   cursor: pointer;
 }
 
-.revisionDetailActions .revisionIconBtn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .revisionDetailActions .revisionIconBtn:hover {
+    color: var(--text-primary);
+  }
 }
 
 .revisionItemDelete {
@@ -521,8 +533,10 @@
   opacity: 1;
 }
 
-.revisionItem .revisionItemDelete:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .revisionItem .revisionItemDelete:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* ── Revision Detail View ── */
@@ -601,8 +615,10 @@
   flex-shrink: 0;
 }
 
-.revisionDetail .revisionBackBtn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .revisionDetail .revisionBackBtn:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* Title + 부제목 + 설명 — label | value grid (meta groups 와 동일 패턴 + 위계 클래스 유지) */
@@ -768,8 +784,10 @@
   transition: opacity var(--duration-fast);
 }
 
-.revisionMetaImgLink:hover {
-  opacity: 0.85;
+@media (hover: hover) {
+  .revisionMetaImgLink:hover {
+    opacity: 0.85;
+  }
 }
 
 .revisionMetaImg {
@@ -794,9 +812,11 @@
     text-decoration-color var(--duration-fast);
 }
 
-.revisionMetaLink:hover {
-  color: var(--text-accent);
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  .revisionMetaLink:hover {
+    color: var(--text-accent);
+    text-decoration-color: currentColor;
+  }
 }
 
 /* multi-line 값 — ul 로 구분감, 각 줄 li */
@@ -1029,9 +1049,11 @@
   --close-size: 10px;
 }
 
-.scheduledClearBtn:hover {
-  border-color: var(--border-color-strong);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .scheduledClearBtn:hover {
+    border-color: var(--border-color-strong);
+    color: var(--text-primary);
+  }
 }
 
 /* ── Tags ── */
@@ -1083,9 +1105,11 @@
   }
 }
 
-.tagMore:hover {
-  color: var(--text-primary);
-  border-color: var(--text-primary);
+@media (hover: hover) {
+  .tagMore:hover {
+    color: var(--text-primary);
+    border-color: var(--text-primary);
+  }
 }
 
 .tag {
@@ -1114,16 +1138,18 @@
   cursor: pointer;
 }
 
-.tags .tagRemove:hover {
-  color: var(--text-accent);
-}
+@media (hover: hover) {
+  .tags .tagRemove:hover {
+    color: var(--text-accent);
+  }
 
-/* tagRemove 에 hover 하면 chip 라벨에 취소선 + accent 배경 (제거 의도 시각 단서) */
-.tag:has(.tagRemove:hover) {
-  background: var(--bg-accent-subtle);
-  text-decoration: line-through;
-  text-decoration-color: var(--text-accent);
-  text-decoration-thickness: 1px;
+  /* tagRemove 에 hover 하면 chip 라벨에 취소선 + accent 배경 (제거 의도 시각 단서) */
+  .tag:has(.tagRemove:hover) {
+    background: var(--bg-accent-subtle);
+    text-decoration: line-through;
+    text-decoration-color: var(--text-accent);
+    text-decoration-thickness: 1px;
+  }
 }
 
 /* ── Upload Button ── */
@@ -1141,9 +1167,11 @@
   cursor: pointer;
 }
 
-.field .uploadBtn:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .field .uploadBtn:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 /* ── Retranslate ── */
@@ -1168,8 +1196,10 @@
   text-align: left;
 }
 
-.retranslateDropdown .retranslateItem:hover {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .retranslateDropdown .retranslateItem:hover {
+    background: var(--bg-tertiary);
+  }
 }
 
 .retranslateItem:first-child {
@@ -1198,14 +1228,16 @@
   backdrop-filter: none;
 }
 
-.toolBtn:hover:not(:disabled) {
-  border-color: var(--border-color-control);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-}
+@media (hover: hover) {
+  .toolBtn:hover:not(:disabled) {
+    border-color: var(--border-color-control);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+  }
 
-.toolBtnDanger:hover:not(:disabled) {
-  color: var(--text-accent);
+  .toolBtnDanger:hover:not(:disabled) {
+    color: var(--text-accent);
+  }
 }
 
 /* 본문 편집기 높이 손잡이 — 편집기 바로 아래 붙는다(구획 안 칸 사이 24 를 거둬 편집기 테두리에 닿게) */
@@ -1369,10 +1401,12 @@
   color: var(--text-accent);
 }
 
-.sidebarDelete:hover:not(:disabled) {
-  border-color: var(--text-accent);
-  background: var(--bg-accent-subtle);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .sidebarDelete:hover:not(:disabled) {
+    border-color: var(--text-accent);
+    background: var(--bg-accent-subtle);
+    color: var(--text-accent);
+  }
 }
 
 /* 속성 패널 안의 칸 — 좁은 열이라 한 칸이 한 줄을 다 쓰고, 칸 사이를 조금 좁힌다 */

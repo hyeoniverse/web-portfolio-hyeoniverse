@@ -64,9 +64,11 @@
   font: var(--font-body-sm);
   cursor: pointer;
 }
-.focusBtn:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .focusBtn:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-accent);
+  }
 }
 
 /* ── 설계 노트 — 다이어그램 안, 포커스한 테이블 옆 ── */
@@ -131,8 +133,10 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.viewBtn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .viewBtn:hover {
+    color: var(--text-primary);
+  }
 }
 .viewBtnOn,
 .viewBtnOn:hover {

@@ -11,8 +11,10 @@
   white-space: nowrap;
 }
 
-.link:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .link:hover {
+    color: var(--text-primary);
+  }
 }
 
 .link .arrow {
@@ -20,7 +22,9 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.link:hover .arrow {
-  transform: translateX(-3px);
+@media (hover: hover) {
+  .link:hover .arrow {
+    transform: translateX(-3px);
+  }
 }
 }

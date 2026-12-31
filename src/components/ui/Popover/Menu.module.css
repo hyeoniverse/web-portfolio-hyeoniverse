@@ -17,9 +17,14 @@
   cursor: pointer;
 }
 
-.item:hover,
 .itemActive {
   background: var(--bg-tertiary);
+}
+
+@media (hover: hover) {
+  .item:hover {
+    background: var(--bg-tertiary);
+  }
 }
 
 .item.itemDanger,
@@ -32,8 +37,10 @@
   cursor: default;
 }
 
-.item:disabled:hover {
-  background: transparent;
+@media (hover: hover) {
+  .item:disabled:hover {
+    background: transparent;
+  }
 }
 
 .itemIcon {
@@ -44,9 +51,14 @@
   color: var(--text-tertiary);
 }
 
-.item:hover .itemIcon,
 .itemActive .itemIcon {
   color: var(--text-primary);
+}
+
+@media (hover: hover) {
+  .item:hover .itemIcon {
+    color: var(--text-primary);
+  }
 }
 
 .itemLabel {

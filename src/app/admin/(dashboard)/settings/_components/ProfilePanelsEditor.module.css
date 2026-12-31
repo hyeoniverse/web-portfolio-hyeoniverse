@@ -166,7 +166,9 @@
   color: var(--text-tertiary);
 }
 
-.line .removeBtn:hover,
-.storyRow .removeBtn:hover {
-  color: var(--text-error-strong);
+@media (hover: hover) {
+  .line .removeBtn:hover,
+  .storyRow .removeBtn:hover {
+    color: var(--text-error-strong);
+  }
 }

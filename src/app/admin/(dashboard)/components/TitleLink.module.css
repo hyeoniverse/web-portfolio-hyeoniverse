@@ -9,8 +9,10 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.link:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .link:hover {
+    color: var(--text-primary);
+  }
 }
 
 .chevron {

@@ -295,8 +295,10 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.rawToggle:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .rawToggle:hover {
+    color: var(--text-primary);
+  }
 }
 
 .rawChev {

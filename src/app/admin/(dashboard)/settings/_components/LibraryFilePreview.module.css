@@ -102,6 +102,8 @@
   text-decoration: none;
 }
 
-.open:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .open:hover {
+    color: var(--text-primary);
+  }
 }

@@ -43,19 +43,21 @@
   color: var(--text-primary);
 }
 
-.group > *:not(:last-child):hover:not(:disabled) {
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
-}
+@media (hover: hover) {
+  .group > *:not(:last-child):hover:not(:disabled) {
+    background: var(--bg-inverse);
+    color: var(--text-inverse);
+  }
 
-.group > *:not(:last-child):hover + * {
-  border-left-color: var(--border-color-white);
-}
+  .group > *:not(:last-child):hover + * {
+    border-left-color: var(--border-color-white);
+  }
 
-/* 마지막: primary filled → hover 시 invert */
-.group > *:last-child:hover:not(:disabled) {
-  background: transparent;
-  color: var(--text-primary);
+  /* 마지막: primary filled → hover 시 invert */
+  .group > *:last-child:hover:not(:disabled) {
+    background: transparent;
+    color: var(--text-primary);
+  }
 }
 
 /* ── neutral 변형 — CTA 색 없이 중립 세그먼트(색 입력 + 아이콘 도구 결합용).
@@ -77,14 +79,16 @@
   color: inherit;
 }
 
-.neutral > *:not(:last-child):hover:not(:disabled),
-.neutral > *:last-child:hover:not(:disabled) {
-  background: transparent;
-  color: inherit;
-}
+@media (hover: hover) {
+  .neutral > *:not(:last-child):hover:not(:disabled),
+  .neutral > *:last-child:hover:not(:disabled) {
+    background: transparent;
+    color: inherit;
+  }
 
-.neutral > *:not(:last-child):hover + * {
-  border-left-color: var(--border-color-light);
+  .neutral > *:not(:last-child):hover + * {
+    border-left-color: var(--border-color-light);
+  }
 }
 
 /* 버튼 세그먼트만 도구 색 + 은은한 hover */
@@ -94,15 +98,17 @@
 }
 
 /* 버튼 hover 는 cta 와 같은 반전 언어 — 입력(비버튼)만 반전에서 제외된다 */
-.neutral > button:not(:last-child):hover:not(:disabled),
-.neutral > button:last-child:hover:not(:disabled) {
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
-}
+@media (hover: hover) {
+  .neutral > button:not(:last-child):hover:not(:disabled),
+  .neutral > button:last-child:hover:not(:disabled) {
+    background: var(--bg-inverse);
+    color: var(--text-inverse);
+  }
 
-/* 반전된 버튼 옆 구분선은 흰 계열로 (cta 와 동일) */
-.neutral > button:not(:last-child):hover:not(:disabled) + * {
-  border-left-color: var(--border-color-white);
+  /* 반전된 버튼 옆 구분선은 흰 계열로 (cta 와 동일) */
+  .neutral > button:not(:last-child):hover:not(:disabled) + * {
+    border-left-color: var(--border-color-white);
+  }
 }
 
 /* ── neutral 필드 그룹 공통 규칙 — 어느 사용처에서든 같은 모양이 되도록 여기서 정한다 ── */

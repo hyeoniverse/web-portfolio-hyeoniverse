@@ -190,8 +190,10 @@
     border-color var(--duration-fast) var(--ease-standard);
 }
 
-.thumb:hover {
-  opacity: 0.85;
+@media (hover: hover) {
+  .thumb:hover {
+    opacity: 0.85;
+  }
 }
 
 .thumb[aria-current] {

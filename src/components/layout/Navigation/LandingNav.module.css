@@ -47,9 +47,14 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.link:hover,
 .link:focus-visible {
   color: var(--text-accent);
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--text-accent);
+  }
 }
 
 .linkButton {

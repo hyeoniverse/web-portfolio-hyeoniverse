@@ -133,9 +133,11 @@
   border-color: var(--text-error);
 }
 
-.imagePanelActionDanger:hover {
-  background: var(--bg-error);
-  border-color: var(--text-error);
+@media (hover: hover) {
+  .imagePanelActionDanger:hover {
+    background: var(--bg-error);
+    border-color: var(--text-error);
+  }
 }
 
 .imagePanelList {
@@ -162,8 +164,10 @@
   transition: background-color var(--duration-fast);
 }
 
-.imagePanelItem:hover {
-  background: var(--bg-tertiary-alt);
+@media (hover: hover) {
+  .imagePanelItem:hover {
+    background: var(--bg-tertiary-alt);
+  }
 }
 
 .imagePanelRemove {
@@ -219,8 +223,10 @@
   white-space: nowrap;
 }
 
-.imagePanelItem .imagePanelRemove:hover {
-  background: var(--bg-overlay);
+@media (hover: hover) {
+  .imagePanelItem .imagePanelRemove:hover {
+    background: var(--bg-overlay);
+  }
 }
 
 /* 그림 자체는 모서리를 깎지 않는다 — 원본 비율과 가장자리를 그대로 보여 주는 자리다 */
@@ -317,9 +323,11 @@
   transition: opacity var(--duration-fast) var(--ease-standard);
 }
 
-.imgMoveHandle:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .imgMoveHandle:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
 }
 
 /* 이미지 영역 hover(자손 hover 포함) 또는 선택(active) 시 핸들 표시 */

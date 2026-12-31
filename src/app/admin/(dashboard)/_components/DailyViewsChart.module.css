@@ -316,8 +316,10 @@
   z-index: 1; /* indicator 위에 텍스트 */
 }
 
-.areaDay:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .areaDay:hover {
+    color: var(--text-primary);
+  }
 }
 
 .areaDaySelected {

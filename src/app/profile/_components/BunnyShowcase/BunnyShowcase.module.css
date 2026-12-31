@@ -118,8 +118,10 @@
 }
 
 /* hover 는 움직임으로만 반응한다 — 색까지 바꾸면 지금 고른 표정과 구분이 안 된다. */
-.exprCard:hover .exprStar {
-  transform: scale(1.04) rotate(-4deg);
+@media (hover: hover) {
+  .exprCard:hover .exprStar {
+    transform: scale(1.04) rotate(-4deg);
+  }
 }
 
 /* 고른 표정 — 선이 accent 로 바뀌고 조금 굵어진다 */
@@ -131,8 +133,10 @@
 
 /* 고른 표정에 커서를 올렸을 때 — 위 규칙이 transform 을 통째로 덮어써서 기울기가 사라진다.
    확대는 선택 상태를 유지한 채 기울기만 얹는다. */
-.exprBar .exprCard[data-active]:hover .exprStar {
-  transform: scale(1.08) rotate(-4deg);
+@media (hover: hover) {
+  .exprBar .exprCard[data-active]:hover .exprStar {
+    transform: scale(1.08) rotate(-4deg);
+  }
 }
 
 /* 얼굴은 별 위에 — 별과 같은 상자 안에서 겹친다 */

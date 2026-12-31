@@ -104,9 +104,11 @@
   color: var(--text-secondary);
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
-.profileLink:hover {
-  color: var(--text-accent);
-  border-color: var(--text-accent);
+@media (hover: hover) {
+  .profileLink:hover {
+    color: var(--text-accent);
+    border-color: var(--text-accent);
+  }
 }
 .profileLinkIcon {
   width: 16px;
@@ -180,10 +182,16 @@
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
-.calMarkedDay:hover,
 .calMarkedDayActive {
   background: var(--text-accent);
   color: var(--bg-primary);
+}
+
+@media (hover: hover) {
+  .calMarkedDay:hover {
+    background: var(--text-accent);
+    color: var(--bg-primary);
+  }
 }
 .calMarkedCount {
   position: absolute;

@@ -158,9 +158,11 @@
   opacity: 0.55;
 }
 
-.seg:hover {
-  height: 6px;
-  opacity: 0.8;
+@media (hover: hover) {
+  .seg:hover {
+    height: 6px;
+    opacity: 0.8;
+  }
 }
 
 /* 지금 장 — 칸이 부풀어 오르고 강조색이 찬다 */
@@ -368,8 +370,10 @@
   }
 }
 
-.coverPlay:hover {
-  transform: scale(1.06);
+@media (hover: hover) {
+  .coverPlay:hover {
+    transform: scale(1.06);
+  }
 }
 
 .coverPlay:focus-visible {

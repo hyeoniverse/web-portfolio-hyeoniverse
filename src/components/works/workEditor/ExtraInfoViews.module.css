@@ -36,8 +36,10 @@
   transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
-.summaryCard:hover {
-  border-top-color: var(--border-color-control);
+@media (hover: hover) {
+  .summaryCard:hover {
+    border-top-color: var(--border-color-control);
+  }
 }
 
 .summaryCardActive,
@@ -136,7 +138,9 @@
   color: var(--text-tertiary);
 }
 
-.chipRemove:hover {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .chipRemove:hover {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+  }
 }

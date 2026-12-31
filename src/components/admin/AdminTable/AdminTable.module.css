@@ -180,8 +180,10 @@
   transition: none;
 }
 
-.table .row:hover {
-  background: transparent;
+@media (hover: hover) {
+  .table .row:hover {
+    background: transparent;
+  }
 }
 
 /* Title column — accent on row hover */
@@ -194,8 +196,10 @@
   min-width: 0;
 }
 
-.table .row:hover .colTitle {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .table .row:hover .colTitle {
+    color: var(--text-accent);
+  }
 }
 
 /* ── Checkbox column ── */
@@ -315,8 +319,10 @@
   /* 전환 없음 — 위 .table .row 주석(Safari 단추 잘림) */
 }
 
-.viewBtn:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .viewBtn:hover {
+    color: var(--text-accent);
+  }
 }
 
 /* ── Drag & Drop — 표 바깥(왼쪽)에 absolute 로 배치, 체크박스 더 왼쪽 ── */
@@ -385,8 +391,10 @@
   /* 전환 없음 — 위 .table .row 주석(Safari 단추 잘림) */
 }
 
-.rowNumText:hover {
-  opacity: 0.7;
+@media (hover: hover) {
+  .rowNumText:hover {
+    opacity: 0.7;
+  }
 }
 
 /* 정적(비편집) 행 번호 — posts/휴지통. 편집 가능처럼 보이지 않게 점선 밑줄·포인터 제거. */
@@ -394,8 +402,10 @@
   border-bottom-color: transparent;
   cursor: default;
 }
-.rowNumStatic:hover {
-  opacity: 1;
+@media (hover: hover) {
+  .rowNumStatic:hover {
+    opacity: 1;
+  }
 }
 
 /* 인라인 편집 — text 와 동일 크기. border 만 사방으로. radius 없음 */

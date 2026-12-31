@@ -77,6 +77,8 @@
   flex-shrink: 0;
 }
 
-.clearBtn:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .clearBtn:hover {
+    color: var(--text-accent);
+  }
 }

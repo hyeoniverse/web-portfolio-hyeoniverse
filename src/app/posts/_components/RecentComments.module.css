@@ -33,8 +33,10 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.section .item:hover {
-  transform: translateX(var(--spacing-4));
+@media (hover: hover) {
+  .section .item:hover {
+    transform: translateX(var(--spacing-4));
+  }
 }
 
 /* hover indent 는 item 전체를 오른쪽으로 미는데, .time 은 itemTop 의 우측 끝(space-between)이라
@@ -44,12 +46,14 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.section .item:hover .time {
-  transform: translateX(calc(-1 * var(--spacing-4)));
-}
+@media (hover: hover) {
+  .section .item:hover .time {
+    transform: translateX(calc(-1 * var(--spacing-4)));
+  }
 
-.section .item:hover .content {
-  color: var(--text-primary);
+  .section .item:hover .content {
+    color: var(--text-primary);
+  }
 }
 
 .itemTop {

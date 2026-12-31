@@ -29,9 +29,11 @@
   opacity: 0.82;
 }
 
-.credits .designSystemLink:hover {
-  opacity: 1;
-  color: var(--text-secondary);
+@media (hover: hover) {
+  .credits .designSystemLink:hover {
+    opacity: 1;
+    color: var(--text-secondary);
+  }
 }
 
 /* ── Variant: panel (전체화면 패널) ── */

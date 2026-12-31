@@ -111,16 +111,27 @@
   word-break: keep-all;
 }
 
-.label:hover::before,
 .label:focus-visible::before {
   background: color-mix(in oklab, var(--text-accent) 12%, transparent);
 }
 
-.label:hover .labelText,
+@media (hover: hover) {
+  .label:hover::before {
+    background: color-mix(in oklab, var(--text-accent) 12%, transparent);
+  }
+}
+
 .label:focus-visible .labelText,
 .label[data-focus] .labelText {
   color: var(--text-primary);
   background: color-mix(in oklab, var(--text-accent) 14%, transparent);
+}
+
+@media (hover: hover) {
+  .label:hover .labelText {
+    color: var(--text-primary);
+    background: color-mix(in oklab, var(--text-accent) 14%, transparent);
+  }
 }
 
 .no {

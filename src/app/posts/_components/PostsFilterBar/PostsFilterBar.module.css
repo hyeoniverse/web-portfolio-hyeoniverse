@@ -118,10 +118,12 @@
   transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
-.filterBar .tagToggleBtn:hover {
-  background: transparent;
-  color: var(--text-primary);
-  border: var(--border-strong);
+@media (hover: hover) {
+  .filterBar .tagToggleBtn:hover {
+    background: transparent;
+    color: var(--text-primary);
+    border: var(--border-strong);
+  }
 }
 
 /* 열림(active) 상태 — difference blend: bg-primary → 검정, 텍스트 bg-inverse → 밝게 */

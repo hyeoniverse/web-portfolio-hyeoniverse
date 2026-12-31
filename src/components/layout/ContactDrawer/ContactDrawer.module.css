@@ -194,9 +194,11 @@
   transform: scale(1);
 }
 
-.fileBtn:hover {
-  background: var(--text-black);
-  color: var(--bg-white);
+@media (hover: hover) {
+  .fileBtn:hover {
+    background: var(--text-black);
+    color: var(--bg-white);
+  }
 }
 
 .fileBtnActive {
@@ -205,9 +207,11 @@
   transform: scale(0.98);
 }
 
-.fileBtnActive:hover {
-  background: var(--text-black);
-  color: var(--bg-white);
+@media (hover: hover) {
+  .fileBtnActive:hover {
+    background: var(--text-black);
+    color: var(--bg-white);
+  }
 }
 
 .fileWrapper {
@@ -247,9 +251,11 @@
   }
 }
 
-.fileCancelBtn:hover {
-  background: var(--text-black);
-  color: var(--bg-white);
+@media (hover: hover) {
+  .fileCancelBtn:hover {
+    background: var(--text-black);
+    color: var(--bg-white);
+  }
 }
 
 .fileCancelBtn svg {
@@ -386,8 +392,10 @@
   text-underline-offset: 2px;
 }
 
-.privacy a:hover {
-  opacity: 0.8;
+@media (hover: hover) {
+  .privacy a:hover {
+    opacity: 0.8;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -410,9 +418,11 @@
   border-radius: var(--radius-control);
 }
 
-.submitBtn:hover {
-  background: transparent;
-  color: var(--text-black);
+@media (hover: hover) {
+  .submitBtn:hover {
+    background: transparent;
+    color: var(--text-black);
+  }
 }
 
 .submitBtn:active {
@@ -589,9 +599,11 @@
   border-radius: var(--radius-control);
 }
 
-.successBtn:hover {
-  background: var(--text-black);
-  color: var(--bg-white);
+@media (hover: hover) {
+  .successBtn:hover {
+    background: var(--text-black);
+    color: var(--bg-white);
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -682,8 +694,10 @@
   border-radius: var(--radius-control);
 }
 
-.emailAddress:hover {
-  outline: var(--border-strong);
+@media (hover: hover) {
+  .emailAddress:hover {
+    outline: var(--border-strong);
+  }
 }
 
 .emailAddressCopied,
@@ -812,10 +826,12 @@
   border-radius: var(--radius-full);
 }
 
-.socialIcon:hover {
-  border-color: var(--text-black);
-  background: transparent;
-  color: var(--text-black);
+@media (hover: hover) {
+  .socialIcon:hover {
+    border-color: var(--text-black);
+    background: transparent;
+    color: var(--text-black);
+  }
 }
 
 .socialIcon svg {

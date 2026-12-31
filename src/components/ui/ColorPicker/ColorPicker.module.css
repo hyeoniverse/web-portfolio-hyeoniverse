@@ -491,8 +491,10 @@
   cursor: help;
 }
 
-.infoButton:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .infoButton:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
 }
 }

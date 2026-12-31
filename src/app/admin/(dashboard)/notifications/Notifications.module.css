@@ -101,8 +101,10 @@
   cursor: pointer;
 }
 
-.item:hover {
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .item:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 /* 미읽음은 우측 dot 으로만 구분 — 배경색은 사용 안 함.
@@ -193,8 +195,10 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.item:hover .itemLink {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .item:hover .itemLink {
+    color: var(--text-accent);
+  }
 }
 
 .dot {

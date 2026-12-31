@@ -55,7 +55,9 @@
   cursor: help;
 }
 
-.fieldHelp:hover {
-  color: var(--text-secondary);
+@media (hover: hover) {
+  .fieldHelp:hover {
+    color: var(--text-secondary);
+  }
 }
 }

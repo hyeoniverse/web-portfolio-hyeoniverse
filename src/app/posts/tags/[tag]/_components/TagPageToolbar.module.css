@@ -9,8 +9,10 @@
 .backBtn.backBtn svg {
   transition: transform var(--duration-fast) var(--ease-standard);
 }
-.backBtn:hover svg {
-  transform: translateX(-3px);
+@media (hover: hover) {
+  .backBtn:hover svg {
+    transform: translateX(-3px);
+  }
 }
 
 /* Top row — TAG badge · 검색 · toolbar 한 줄. sticky 로 스크롤 시 filter bar 효과.
@@ -85,8 +87,10 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.heroBadge:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .heroBadge:hover {
+    color: var(--text-accent);
+  }
 }
 
 /* ── Toolbar — sort 왼쪽, 검색 + perPage 오른쪽 끝 ── */

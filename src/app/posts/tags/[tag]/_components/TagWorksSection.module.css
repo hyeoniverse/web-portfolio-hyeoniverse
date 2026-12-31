@@ -54,11 +54,13 @@
   transition: padding var(--duration-base) var(--ease-enter) var(--duration-fast);
 }
 /* IN(hover): 즉시 들여쓰기 (delay 없음, 0,2,1 로 위 규칙 이김) */
-.worksTable .workRow:hover {
-  transition: padding var(--duration-base) var(--ease-enter);
-}
-.workRow:hover {
-  padding-left: var(--spacing-32);
+@media (hover: hover) {
+  .worksTable .workRow:hover {
+    transition: padding var(--duration-base) var(--ease-enter);
+  }
+  .workRow:hover {
+    padding-left: var(--spacing-32);
+  }
 }
 
 /* hover 시 우측에 썸네일 ghost.
@@ -110,8 +112,10 @@
 .workRow .workRowTitle {
   transition: color var(--duration-fast) var(--ease-standard);
 }
-.workRow:hover .workRowTitle {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .workRow:hover .workRowTitle {
+    color: var(--text-accent);
+  }
 }
 .workRowSubtitle {
   display: none; /* 좁은 화면은 부제 숨기고 제목을 줄여 줄바꿈 허용 */

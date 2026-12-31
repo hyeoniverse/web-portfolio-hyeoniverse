@@ -40,9 +40,11 @@
   cursor: pointer;
 }
 
-.sheetClose:hover {
-  color: var(--text-primary);
-  background: var(--bg-tertiary-alt);
+@media (hover: hover) {
+  .sheetClose:hover {
+    color: var(--text-primary);
+    background: var(--bg-tertiary-alt);
+  }
 }
 
 /* 손잡이는 시트 맨 위에 붙인다 — 시트 안쪽 여백(위 24)을 거슬러 올라가고, 아래 간격도 조금 당긴다 */
@@ -90,6 +92,8 @@
   transition: gap var(--duration-fast) var(--ease-standard);
 }
 
-.sheetCta:hover {
-  gap: var(--spacing-8);
+@media (hover: hover) {
+  .sheetCta:hover {
+    gap: var(--spacing-8);
+  }
 }

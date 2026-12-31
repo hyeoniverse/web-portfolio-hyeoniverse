@@ -351,8 +351,10 @@
   }
 }
 /* hover 시 카드를 위로 올려 프리뷰가 이웃 카드에 안 가리게 */
-.gridTimeline .gridItem:hover {
-  z-index: 2;
+@media (hover: hover) {
+  .gridTimeline .gridItem:hover {
+    z-index: 2;
+  }
 }
 
 /* 엔트리 dot — 중앙 축(카드 안쪽 가장자리), 첫 줄(eyebrow) 높이 */
@@ -393,10 +395,12 @@
   .gridTimeline .gridItemTlRight::after { left: 6px; }
 }
 /* hover — dot accent */
-.gridTimeline .gridItem:hover::before {
-  background: var(--bg-accent-solid);
-  outline: var(--border-width-4) solid color-mix(in srgb, var(--border-color-accent-strong) 18%, transparent);
-  outline-offset: var(--border-width-2);
+@media (hover: hover) {
+  .gridTimeline .gridItem:hover::before {
+    background: var(--bg-accent-solid);
+    outline: var(--border-width-4) solid color-mix(in srgb, var(--border-color-accent-strong) 18%, transparent);
+    outline-offset: var(--border-width-2);
+  }
 }
 
 /* grid wrapper — 기본은 layout 무영향(contents), timeline 일 때만 [연월 인덱스 | 타임라인] 2단 */

@@ -60,9 +60,11 @@
     color var(--duration-base) var(--ease-standard);
 }
 
-.presetCardAddBtn:hover {
-  border-color: var(--text-accent);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .presetCardAddBtn:hover {
+    border-color: var(--text-accent);
+    color: var(--text-accent);
+  }
 }
 
 /* 현재 색이 이미 프리셋에 있을 때 — 누를 수는 있지만(방법 안내) 흐리게 */
@@ -129,9 +131,11 @@
   opacity: 1;
 }
 
-.logoColorPresetRemove:hover {
-  color: var(--text-accent);
-  border-color: var(--border-color-accent-strong);
+@media (hover: hover) {
+  .logoColorPresetRemove:hover {
+    color: var(--text-accent);
+    border-color: var(--border-color-accent-strong);
+  }
 }
 /* + 점선 버튼 — preset 그리드 끝에 추가 (canAddPreset 일 때만 노출) */
 .logoColorPresetAddBtn {
@@ -151,9 +155,11 @@
     border-color var(--duration-base) var(--ease-standard);
 }
 
-.logoColorPresetAddBtn:hover {
-  color: var(--text-primary);
-  border-color: var(--text-primary);
+@media (hover: hover) {
+  .logoColorPresetAddBtn:hover {
+    color: var(--text-primary);
+    border-color: var(--text-primary);
+  }
 }
 /* + 버튼 클릭 시 펼쳐지는 이름 input 인라인 row.
    AnimatePresence motion wrapper 가 height/opacity 애니메이션 — 이 inner 는 위 구분선 + padding 만 담당 */
@@ -336,9 +342,11 @@
   cursor: pointer;
 }
 
-.faviconColorTool:hover {
-  color: var(--text-secondary);
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .faviconColorTool:hover {
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+  }
 }
 .faviconColorCaption {
   font: var(--font-body-xs);
@@ -591,8 +599,10 @@
   cursor: pointer;
 }
 
-.shadowEdit:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .shadowEdit:hover {
+    color: var(--text-accent);
+  }
 }
 
 
@@ -823,7 +833,9 @@
     color var(--duration-base) var(--ease-standard),
     background-color var(--duration-base) var(--ease-standard);
 }
-.customFontRemove:hover {
-  color: var(--text-error-strong);
-  background: var(--bg-error-soft);
+@media (hover: hover) {
+  .customFontRemove:hover {
+    color: var(--text-error-strong);
+    background: var(--bg-error-soft);
+  }
 }

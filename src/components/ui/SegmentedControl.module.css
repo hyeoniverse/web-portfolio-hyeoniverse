@@ -66,8 +66,10 @@
   gap: 0;
 }
 
-.btn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .btn:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* active & indicator 가 그 위에 있을 때 — text-inverse (compound 0,2,0 으로 .btn (0,1,0) override) */

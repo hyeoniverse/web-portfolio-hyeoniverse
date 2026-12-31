@@ -35,9 +35,11 @@
   transition: color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
 
-.shuffleBtn:hover {
-  color: var(--text-primary);
-  transform: rotate(180deg);
+@media (hover: hover) {
+  .shuffleBtn:hover {
+    color: var(--text-primary);
+    transform: rotate(180deg);
+  }
 }
 
 /* metric selector — label 아래 줄. slim capsule (위아래 padding 작게, font 적당) */
@@ -77,12 +79,14 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.section .item:hover {
-  transform: translateX(var(--spacing-4));
-}
+@media (hover: hover) {
+  .section .item:hover {
+    transform: translateX(var(--spacing-4));
+  }
 
-.section .item:hover .itemTitle {
-  color: var(--text-accent);
+  .section .item:hover .itemTitle {
+    color: var(--text-accent);
+  }
 }
 
 .rank {

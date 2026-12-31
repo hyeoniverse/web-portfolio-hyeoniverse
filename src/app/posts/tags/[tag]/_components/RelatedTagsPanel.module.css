@@ -81,9 +81,11 @@
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
-.relatedPill:hover {
-  background: var(--bg-accent-light);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .relatedPill:hover {
+    background: var(--bg-accent-light);
+    color: var(--text-accent);
+  }
 }
 
 /* selectMode 켰을 때 — 실선 border + 배경 없이 (선택 가능 outline chip) */
@@ -95,10 +97,12 @@
 }
 
 /* selectable hover — accent 대신 border·텍스트를 검정으로 강조 (배경 없음) */
-.relatedPillSelectable:hover {
-  background: transparent;
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .relatedPillSelectable:hover {
+    background: transparent;
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 .relatedPillActive {
@@ -107,9 +111,11 @@
   border-color: transparent;
 }
 
-.relatedPillActive:hover {
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
+@media (hover: hover) {
+  .relatedPillActive:hover {
+    background: var(--bg-inverse);
+    color: var(--text-inverse);
+  }
 }
 
 .relatedPillCount {

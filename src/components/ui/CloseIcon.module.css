@@ -36,9 +36,14 @@
 }
 
 /* Hover on any ancestor with data-close-trigger → X 로 morph */
-[data-close-trigger]:hover .line:first-child,
 .root[data-active] .line:first-child {
   transform: rotate(45deg);
+}
+
+@media (hover: hover) {
+  [data-close-trigger]:hover .line:first-child {
+    transform: rotate(45deg);
+  }
 }
 
 [data-close-trigger]:hover .line:last-child,

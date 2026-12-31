@@ -140,9 +140,11 @@
   transition: width var(--duration-base) var(--ease-standard), border-radius var(--duration-base) var(--ease-standard), border-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
 }
 
-.orgAdd:hover {
-  color: var(--text-primary);
-  border-color: var(--text-primary);
+@media (hover: hover) {
+  .orgAdd:hover {
+    color: var(--text-primary);
+    border-color: var(--text-primary);
+  }
 }
 
 .orgAddOpen {
@@ -228,8 +230,10 @@
   transition: background-color var(--duration-fast);
 }
 
-.pickedItem:hover {
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .pickedItem:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 /* 끌고 있는 줄은 들린 것처럼 — 어느 것을 쥐고 있는지 보이게. 바탕이 없으면 지나가는 줄과 겹쳐 글자가 섞인다 */
@@ -310,8 +314,10 @@
   min-height: var(--_line);
 }
 
-.item:hover {
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .item:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 /* 행 어디를 눌러도 선택되도록 — 체크박스만 누르게 하면 표적이 너무 작다 */
@@ -368,8 +374,10 @@
   color: var(--text-tertiary);
 }
 
-.pickedActions .removeBtn:hover {
-  color: var(--text-error-strong);
+@media (hover: hover) {
+  .pickedActions .removeBtn:hover {
+    color: var(--text-error-strong);
+  }
 }
 
 /* 조직 조회 실패 안내 — 조용히 비어 있으면 원인을 알 수 없다 */

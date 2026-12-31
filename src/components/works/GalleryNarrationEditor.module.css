@@ -156,8 +156,10 @@
   transition: text-decoration-color var(--duration-fast) var(--ease-standard);
 }
 
-.lyricWord:hover {
-  text-decoration-color: var(--text-accent);
+@media (hover: hover) {
+  .lyricWord:hover {
+    text-decoration-color: var(--text-accent);
+  }
 }
 
 .lyricLine[data-state="past"] {
@@ -404,9 +406,14 @@
   border-left: var(--border-width-1) solid color-mix(in srgb, var(--text-inverse) 28%, transparent);
 }
 
-.generateSplit .generateToggle:hover:not(:disabled),
 .generateSplit .generateToggle[data-open] {
   box-shadow: none;
+}
+
+@media (hover: hover) {
+  .generateSplit .generateToggle:hover:not(:disabled) {
+    box-shadow: none;
+  }
 }
 
 /* 메뉴가 열린 동안 ▾ 는 눌린 모양(뒤집은 색)으로 */
@@ -458,8 +465,10 @@
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.generateItem:hover:not(:disabled) {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .generateItem:hover:not(:disabled) {
+    background: var(--bg-tertiary);
+  }
 }
 
 .generateItem:disabled {
@@ -480,9 +489,11 @@
   color: var(--text-secondary);
 }
 
-.generateItem:hover:not(:disabled) .generateItemIcon {
-  background: var(--bg-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .generateItem:hover:not(:disabled) .generateItemIcon {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+  }
 }
 
 .generateItemText {

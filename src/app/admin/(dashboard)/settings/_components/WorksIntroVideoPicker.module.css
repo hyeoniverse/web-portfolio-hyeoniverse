@@ -24,9 +24,11 @@
   transition: outline var(--duration-fast) var(--ease-standard);
 }
 
-.worksIntroPreview:hover {
-  outline: 2px solid var(--text-primary);
-  outline-offset: -1px;
+@media (hover: hover) {
+  .worksIntroPreview:hover {
+    outline: 2px solid var(--text-primary);
+    outline-offset: -1px;
+  }
 }
 
 .worksIntroPreviewThumb {

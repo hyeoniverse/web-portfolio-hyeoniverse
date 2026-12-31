@@ -55,8 +55,10 @@
   appearance: none;
   transition: filter var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard);
 }
-.btn:hover {
-  filter: brightness(1.12);
+@media (hover: hover) {
+  .btn:hover {
+    filter: brightness(1.12);
+  }
 }
 .btn:active {
   transform: scale(0.94);

@@ -19,8 +19,10 @@
   margin-bottom: var(--spacing-12);
 }
 
-.seriesBox .seriesHeader:hover .seriesTitle {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .seriesBox .seriesHeader:hover .seriesTitle {
+    color: var(--text-accent);
+  }
 }
 
 .seriesLabel {
@@ -99,8 +101,10 @@
   min-width: 0;
 }
 
-.seriesItem a:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .seriesItem a:hover {
+    color: var(--text-accent);
+  }
 }
 
 .seriesItemCurrent {
@@ -204,20 +208,22 @@
   white-space: nowrap;
 }
 
-.seriesNav .seriesNavLink:hover {
-  color: var(--text-accent);
-}
+@media (hover: hover) {
+  .seriesNav .seriesNavLink:hover {
+    color: var(--text-accent);
+  }
 
-.seriesNav .seriesNavLink:hover .seriesNavArrow {
-  transform: translateX(-3px);
-}
+  .seriesNav .seriesNavLink:hover .seriesNavArrow {
+    transform: translateX(-3px);
+  }
 
-.seriesNav .seriesNavRight:hover .seriesNavArrow {
-  transform: translateX(3px);
-}
+  .seriesNav .seriesNavRight:hover .seriesNavArrow {
+    transform: translateX(3px);
+  }
 
-.seriesNav .seriesNavLink:hover .seriesNavBadge {
-  border-color: var(--border-color-accent);
+  .seriesNav .seriesNavLink:hover .seriesNavBadge {
+    border-color: var(--border-color-accent);
+  }
 }
 
 .seriesNavRight {

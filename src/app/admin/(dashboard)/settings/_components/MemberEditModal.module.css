@@ -25,8 +25,10 @@
   overflow: visible;
   transition: border-color var(--duration-fast);
 }
-.authorAvatarUpload:hover {
-  border-color: var(--text-tertiary);
+@media (hover: hover) {
+  .authorAvatarUpload:hover {
+    border-color: var(--text-tertiary);
+  }
 }
 .authorAvatarImg,
 .authorAvatarInitial {
@@ -177,8 +179,10 @@
   text-align: left;
 }
 
-.ghCompareOption:hover {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .ghCompareOption:hover {
+    background: var(--bg-tertiary);
+  }
 }
 
 .ghCompareOption.ghCompareOptionOn {

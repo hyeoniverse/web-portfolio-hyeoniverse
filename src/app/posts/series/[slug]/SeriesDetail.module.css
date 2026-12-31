@@ -17,8 +17,10 @@
   text-decoration: none;
   transition: color var(--duration-fast) var(--ease-standard);
 }
-.back:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .back:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* 헤더 — 표지 + 텍스트 (좁으면 세로 스택, 넓으면 나란히) */
@@ -166,8 +168,10 @@
   object-fit: cover;
   transition: transform var(--duration-base) var(--ease-standard);
 }
-.epLink:hover .epThumbImg {
-  transform: scale(1.05);
+@media (hover: hover) {
+  .epLink:hover .epThumbImg {
+    transform: scale(1.05);
+  }
 }
 /* 커버 없을 때 — /posts 카드와 동일한 seeded 그라디언트(getFallbackCoverGradient) + 있으면 이모지 */
 .epThumbFallback {
@@ -203,8 +207,10 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.epLink:hover .epTitle {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .epLink:hover .epTitle {
+    color: var(--text-accent);
+  }
 }
 
 .epExcerpt {

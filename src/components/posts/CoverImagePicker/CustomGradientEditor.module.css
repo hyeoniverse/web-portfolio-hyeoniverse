@@ -152,9 +152,11 @@
     border-color var(--duration-fast) var(--ease-standard);
 }
 
-.schemeChips .schemeChip:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .schemeChips .schemeChip:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 .schemeChipActive {
@@ -184,10 +186,12 @@
     border-color var(--duration-fast) var(--ease-standard);
 }
 
-.schemeRow .schemeImageBtn:hover:not(:disabled) {
-  background: var(--text-primary);
-  border-color: var(--text-primary);
-  color: var(--bg-primary);
+@media (hover: hover) {
+  .schemeRow .schemeImageBtn:hover:not(:disabled) {
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+    color: var(--bg-primary);
+  }
 }
 
 .schemeImageBtn:disabled {
@@ -222,8 +226,10 @@
   transition: transform var(--duration-fast) var(--ease-standard);
 }
 
-.extractedRow .extractedSwatch:hover {
-  transform: scale(1.15);
+@media (hover: hover) {
+  .extractedRow .extractedSwatch:hover {
+    transform: scale(1.15);
+  }
 }
 
 /* ── Gradient stop bar — 가로 그라데이션 + 위치 조정 가능한 handle ── */
@@ -301,9 +307,11 @@
   pointer-events: auto;
 }
 
-.stopHandle .stopHandleRemove:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .stopHandle .stopHandleRemove:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
 }
 
 /* 위쪽 화살표 — handle 이 bar 아래에 있으므로 화살표는 위(bar 쪽)를 가리킴 */
@@ -373,10 +381,12 @@
     border-color var(--duration-fast) var(--ease-standard);
 }
 
-.stopBarWrap .stopAddBtn:hover:not(:disabled) {
-  background: var(--text-primary);
-  border-color: var(--text-primary);
-  color: var(--bg-primary);
+@media (hover: hover) {
+  .stopBarWrap .stopAddBtn:hover:not(:disabled) {
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+    color: var(--bg-primary);
+  }
 }
 
 .stopAddBtn:disabled {
@@ -490,10 +500,12 @@
     transform var(--duration-fast) var(--ease-standard);
 }
 
-.customGradient .customRandomBtn:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
-  transform: rotate(180deg);
+@media (hover: hover) {
+  .customGradient .customRandomBtn:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+    transform: rotate(180deg);
+  }
 }
 
 .customApplyBtn {

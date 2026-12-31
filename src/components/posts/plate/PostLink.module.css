@@ -18,9 +18,11 @@
   vertical-align: middle;
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
-.pill:hover {
-  background: var(--bg-accent);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .pill:hover {
+    background: var(--bg-accent);
+    color: var(--text-accent);
+  }
 }
 .pill svg {
   flex-shrink: 0;
@@ -96,10 +98,12 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.menuItem:hover {
-  color: var(--text-primary);
-  background: var(--bg-secondary);
-}
-.menuItemDanger:hover {
-  color: var(--text-error-strong);
+@media (hover: hover) {
+  .menuItem:hover {
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+  }
+  .menuItemDanger:hover {
+    color: var(--text-error-strong);
+  }
 }

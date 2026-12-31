@@ -81,8 +81,10 @@
   pointer-events: none;
 }
 
-.card:hover .thumb::before {
-  backdrop-filter: blur(10px);
+@media (hover: hover) {
+  .card:hover .thumb::before {
+    backdrop-filter: blur(10px);
+  }
 }
 
 @media (width > 768px) {
@@ -110,9 +112,11 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.card:hover .thumbImg,
-.card:hover .placeholder {
-  transform: scale(1.08);
+@media (hover: hover) {
+  .card:hover .thumbImg,
+  .card:hover .placeholder {
+    transform: scale(1.08);
+  }
 }
 
 .placeholder {
@@ -173,12 +177,14 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.card:hover .arrow {
-  transform: translateX(-3px);
-}
+@media (hover: hover) {
+  .card:hover .arrow {
+    transform: translateX(-3px);
+  }
 
-.cardNext:hover .arrow {
-  transform: translateX(3px);
+  .cardNext:hover .arrow {
+    transform: translateX(3px);
+  }
 }
 
 .title {
@@ -205,7 +211,9 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.nav .card:hover .title {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .nav .card:hover .title {
+    color: var(--text-accent);
+  }
 }
 }

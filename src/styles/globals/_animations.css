@@ -121,9 +121,11 @@
 .glitch {
   animation: glitch var(--duration-slower) infinite alternate;
 }
-.glith-on-hover:hover {
-  animation: glitch var(--duration-slower) infinite alternate;
-  z-index: 1;
+@media (hover: hover) {
+  .glith-on-hover:hover {
+    animation: glitch var(--duration-slower) infinite alternate;
+    z-index: 1;
+  }
 }
 
 @keyframes glitch {
@@ -185,8 +187,10 @@
   animation-play-state: running;
 }
 
-.orbit-hover-pause:hover {
-  animation-play-state: paused;
+@media (hover: hover) {
+  .orbit-hover-pause:hover {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes orbit {
@@ -203,8 +207,10 @@
   animation: marquee var(--_marquee-duration) linear infinite;
 }
 
-.marquee:hover {
-  animation-play-state: paused;
+@media (hover: hover) {
+  .marquee:hover {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes marquee {

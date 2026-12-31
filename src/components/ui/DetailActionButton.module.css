@@ -29,9 +29,11 @@
     color var(--duration-base) var(--ease-standard);
 }
 
-.btn:hover {
-  border-color: var(--text-accent);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .btn:hover {
+    border-color: var(--text-accent);
+    color: var(--text-accent);
+  }
 }
 
 /* 켜진 상태 — 좋아요는 "좋아요 누름", 공유는 "복사됨". 둘 다 accent 로 같다. */

@@ -63,9 +63,11 @@
   text-transform: none;
 }
 
-.liveLink:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+@media (hover: hover) {
+  .liveLink:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 /* ── 한눈에 보기 — 프레임 하나에 머리 + 숫자 두 줄. 단계(data-step)마다 한 줄씩 들어온다 ── */

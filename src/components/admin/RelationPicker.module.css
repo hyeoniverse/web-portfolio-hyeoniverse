@@ -19,8 +19,10 @@
   transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
-.inputArea:hover {
-  border-color: var(--border-color-strong);
+@media (hover: hover) {
+  .inputArea:hover {
+    border-color: var(--border-color-strong);
+  }
 }
 
 .inputArea.inputAreaOpen {
@@ -117,9 +119,11 @@
   transition: transform var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
-.triggerArrow:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .triggerArrow:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
 }
 
 /* 열림 시 화살표를 시계 방향 90° 회전 → 아래쪽 가리킴 */
@@ -157,13 +161,15 @@
 }
 
 /* X 버튼 hover 시 — \"지워질 것\" 시각 예고: 옅은 accent 배경 + label 취소선 */
-.chip:has([data-close-trigger]:hover) {
-  background: var(--bg-accent-light);
-}
+@media (hover: hover) {
+  .chip:has([data-close-trigger]:hover) {
+    background: var(--bg-accent-light);
+  }
 
-.chip:has([data-close-trigger]:hover) .chipLabelText {
-  text-decoration: line-through;
-  text-decoration-color: var(--text-accent);
+  .chip:has([data-close-trigger]:hover) .chipLabelText {
+    text-decoration: line-through;
+    text-decoration-color: var(--text-accent);
+  }
 }
 
 /* 드래그 중 — 본인은 살짝 흐릿하게 */
@@ -205,8 +211,10 @@
   flex-shrink: 0;
 }
 
-.chipHandle:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .chipHandle:hover {
+    color: var(--text-primary);
+  }
 }
 
 .chipDraft {
@@ -273,9 +281,11 @@
   flex-shrink: 0;
 }
 
-.chipRemove:hover {
-  background: var(--bg-tertiary-alt);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .chipRemove:hover {
+    background: var(--bg-tertiary-alt);
+    color: var(--text-primary);
+  }
 }
 
 /* ── Expanded dropdown contents (inside inputArea) — 스크롤은 부모 .inputAreaExpand 에서 ── */
@@ -299,9 +309,14 @@
   text-align: left;
 }
 
-.option:hover,
 .option:focus-visible {
   background: var(--bg-tertiary);
+}
+
+@media (hover: hover) {
+  .option:hover {
+    background: var(--bg-tertiary);
+  }
 }
 
 .optionThumb {

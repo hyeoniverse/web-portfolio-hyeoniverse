@@ -128,12 +128,14 @@
   text-decoration: none;
 }
 
-.home:hover {
-  color: var(--text-primary);
-}
+@media (hover: hover) {
+  .home:hover {
+    color: var(--text-primary);
+  }
 
-.home:hover {
-  gap: var(--spacing-8);
+  .home:hover {
+    gap: var(--spacing-8);
+  }
 }
 
 @media (width > 768px) {

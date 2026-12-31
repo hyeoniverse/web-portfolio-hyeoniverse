@@ -197,9 +197,11 @@
   cursor: pointer;
 }
 
-.resetBtn:hover {
-  border-color: var(--text-accent);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .resetBtn:hover {
+    border-color: var(--text-accent);
+    color: var(--text-accent);
+  }
 }
 
 /* 규칙 고르기 줄 — 세그먼트 + 규칙 설명. 좁은 화면에서 세그먼트가 넘치면 옆으로 민다 */
@@ -259,8 +261,10 @@
   cursor: pointer;
 }
 
-.card:hover .cardName {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .card:hover .cardName {
+    color: var(--text-accent);
+  }
 }
 
 .swatches {
@@ -315,10 +319,16 @@
   cursor: pointer;
 }
 
-.drop:hover,
 .dropActive {
   border-color: var(--text-accent);
   color: var(--text-accent);
+}
+
+@media (hover: hover) {
+  .drop:hover {
+    border-color: var(--text-accent);
+    color: var(--text-accent);
+  }
 }
 
 .drop img {

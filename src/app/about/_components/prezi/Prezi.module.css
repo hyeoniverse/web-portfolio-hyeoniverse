@@ -296,9 +296,14 @@
   animation: dockSpin var(--_spin) linear infinite;
 }
 
-.dockArrow:hover .dockTrail,
 .dockArrow:focus-visible .dockTrail {
   border-top-color: var(--text-accent);
+}
+
+@media (hover: hover) {
+  .dockArrow:hover .dockTrail {
+    border-top-color: var(--text-accent);
+  }
 }
 
 @keyframes dockSpin {
@@ -318,7 +323,12 @@
   color: var(--text-accent);
 }
 
-.dockBtn:hover,
 .dockBtn:focus-visible {
   color: var(--text-primary);
+}
+
+@media (hover: hover) {
+  .dockBtn:hover {
+    color: var(--text-primary);
+  }
 }

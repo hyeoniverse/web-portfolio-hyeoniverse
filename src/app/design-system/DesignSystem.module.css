@@ -34,8 +34,10 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.header .backLink:hover svg {
-  transform: translateX(-4px);
+@media (hover: hover) {
+  .header .backLink:hover svg {
+    transform: translateX(-4px);
+  }
 }
 
 .title {
@@ -72,8 +74,10 @@
   transition: border-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
 
-.presetSwatch:hover {
-  transform: scale(1.15);
+@media (hover: hover) {
+  .presetSwatch:hover {
+    transform: scale(1.15);
+  }
 }
 
 .presetSwatchInner {
@@ -246,8 +250,10 @@
   transition: background var(--duration-base) var(--ease-standard);
 }
 
-.spacingBar:hover {
-  background: var(--bg-accent-strong);
+@media (hover: hover) {
+  .spacingBar:hover {
+    background: var(--bg-accent-strong);
+  }
 }
 
 .spacingLabel {
@@ -365,8 +371,10 @@
   transform: scaleX(0);
 }
 
-.motionItem:hover .motionBar {
-  transform: scaleX(1);
+@media (hover: hover) {
+  .motionItem:hover .motionBar {
+    transform: scaleX(1);
+  }
 }
 
 /* 터치 전용: hover 불가 환경에서 순차 자동 재생 */
@@ -623,10 +631,12 @@
   transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
-.replayBtn:hover {
-  background: var(--bg-tertiary-alt);
-  border-color: var(--border-color-default);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .replayBtn:hover {
+    background: var(--bg-tertiary-alt);
+    border-color: var(--border-color-default);
+    color: var(--text-primary);
+  }
 }
 
 /* SpinButton demo — SpinButton 자체엔 시각 스타일이 없다 (className 이 유일한 스타일 훅,
@@ -644,9 +654,11 @@
   transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
-.spinBtn:hover {
-  background: var(--bg-tertiary-alt);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .spinBtn:hover {
+    background: var(--bg-tertiary-alt);
+    color: var(--text-primary);
+  }
 }
 
 .spinValue {

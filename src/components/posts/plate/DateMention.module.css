@@ -14,9 +14,11 @@
   vertical-align: baseline;
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
-.pill:hover {
-  background: var(--bg-accent);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .pill:hover {
+    background: var(--bg-accent);
+    color: var(--text-accent);
+  }
 }
 .pill svg {
   flex-shrink: 0;
@@ -61,17 +63,21 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.timeToggle:hover,
-.removeBtn:hover {
-  color: var(--text-primary);
-  border-color: var(--border-color-strong);
+@media (hover: hover) {
+  .timeToggle:hover,
+  .removeBtn:hover {
+    color: var(--text-primary);
+    border-color: var(--border-color-strong);
+  }
 }
 .timeToggleOn {
   background: var(--bg-accent);
   color: var(--text-accent);
   border-color: transparent;
 }
-.removeBtn:hover {
-  color: var(--text-error-strong);
-  border-color: var(--text-error);
+@media (hover: hover) {
+  .removeBtn:hover {
+    color: var(--text-error-strong);
+    border-color: var(--text-error);
+  }
 }

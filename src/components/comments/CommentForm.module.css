@@ -152,8 +152,10 @@
   transition: width var(--duration-base) var(--ease-standard), border-radius var(--duration-base) var(--ease-standard), border-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
 }
 
-.notifyWrap .notifyCapsule:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .notifyWrap .notifyCapsule:hover {
+    color: var(--text-primary);
+  }
 }
 
 .notifyCapsuleOpen {
@@ -336,8 +338,10 @@
   opacity: 1;
 }
 
-.notifyCapsule .notifyAction:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .notifyCapsule .notifyAction:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* Confirmed state — input looks like text */
@@ -378,14 +382,16 @@
   transition: color var(--duration-base) var(--ease-standard), transform var(--duration-base) var(--ease-standard);
 }
 
-.notifyCapsule .notifyClear:hover {
-  color: var(--text-primary);
-  transform: scale(1.15);
-}
+@media (hover: hover) {
+  .notifyCapsule .notifyClear:hover {
+    color: var(--text-primary);
+    transform: scale(1.15);
+  }
 
-.notifyCapsule .notifyCheck:hover {
-  background: var(--bg-success-solid);
-  color: var(--text-white);
+  .notifyCapsule .notifyCheck:hover {
+    background: var(--bg-success-solid);
+    color: var(--text-white);
+  }
 }
 
 /* Email hint — 캡슐 "아래"로 표시.

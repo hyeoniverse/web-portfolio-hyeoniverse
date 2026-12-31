@@ -100,8 +100,10 @@
   text-underline-offset: 3px;
 }
 
-.section a:hover {
-  opacity: 0.8;
+@media (hover: hover) {
+  .section a:hover {
+    opacity: 0.8;
+  }
 }
 
 /* Responsive */

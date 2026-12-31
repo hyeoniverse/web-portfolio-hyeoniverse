@@ -80,8 +80,10 @@
   background: transparent;
 }
 
-.formatChip:hover {
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .formatChip:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 /* × 없는(기본) 칩은 오른쪽도 이름 쪽과 같은 여백 */

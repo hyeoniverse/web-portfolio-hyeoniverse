@@ -70,8 +70,10 @@
   }
 }
 
-.nav .btn:hover {
-  opacity: 1;
+@media (hover: hover) {
+  .nav .btn:hover {
+    opacity: 1;
+  }
 }
 
 /* 다중선택 — 선택된 카테고리는 흰색(불투명) + 하단 밑줄 (difference 로 반전, 여러 개 구분) */
@@ -97,8 +99,10 @@
 .nav .btnActive::after {
   transform: scaleX(1);
 }
-.nav .btnActive:hover {
-  opacity: 1;
+@media (hover: hover) {
+  .nav .btnActive:hover {
+    opacity: 1;
+  }
 }
 
 /* "+N more" / "Close" toggle — .btn 과 같은 행 수직 중심 정렬 (filter-row-h). */
@@ -119,9 +123,11 @@
 }
 
 /* compound (0,2,0) — .moreBtnOpen 보다 specificity 낮아 hover state 가 open state 를 안 덮음 */
-.wrapper .moreBtn:not(.moreBtnOpen):hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .wrapper .moreBtn:not(.moreBtnOpen):hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 /* expanded "Close" 상태 — wrapper 가 align-items: flex-start 라 별도 align-self / margin-top 불필요.
@@ -133,8 +139,10 @@
 }
 
 /* expanded hover — 텍스트/배경 그대로, 살짝만 강조 */
-.wrapper .moreBtnOpen:hover {
-  opacity: 0.85;
+@media (hover: hover) {
+  .wrapper .moreBtnOpen:hover {
+    opacity: 0.85;
+  }
 }
 
 /* ── 소분류 행 (2단계 대분류 선택 시 펼쳐짐) ── */
@@ -170,8 +178,10 @@
   flex-shrink: 0;
 }
 
-.childRow .childBtn:hover {
-  opacity: 0.92;
+@media (hover: hover) {
+  .childRow .childBtn:hover {
+    opacity: 0.92;
+  }
 }
 
 /* 소분류 밑줄 — 부모 탭과 동일하게 scaleX(0→1) 애니. compound (0,2,1) 로 transform transition 직접 지정 */

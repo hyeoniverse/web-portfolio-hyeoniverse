@@ -46,18 +46,20 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.conflictCloseBtn:hover {
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
-  border-color: var(--bg-inverse);
-}
+@media (hover: hover) {
+  .conflictCloseBtn:hover {
+    background: var(--bg-inverse);
+    color: var(--text-inverse);
+    border-color: var(--bg-inverse);
+  }
 
-.conflictCloseBtn:hover .conflictCloseLine:first-child {
-  transform: rotate(45deg);
-}
+  .conflictCloseBtn:hover .conflictCloseLine:first-child {
+    transform: rotate(45deg);
+  }
 
-.conflictCloseBtn:hover .conflictCloseLine:last-child {
-  transform: rotate(-45deg);
+  .conflictCloseBtn:hover .conflictCloseLine:last-child {
+    transform: rotate(-45deg);
+  }
 }
 
 .conflictDiffHeader {
@@ -168,8 +170,10 @@
   color: var(--text-secondary);
 }
 
-.diffHunk .diffHunkFloatAccept:hover,
-.diffHunk .diffHunkFloatRevert:hover {
-  background: var(--bg-secondary-alt);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .diffHunk .diffHunkFloatAccept:hover,
+  .diffHunk .diffHunkFloatRevert:hover {
+    background: var(--bg-secondary-alt);
+    color: var(--text-primary);
+  }
 }

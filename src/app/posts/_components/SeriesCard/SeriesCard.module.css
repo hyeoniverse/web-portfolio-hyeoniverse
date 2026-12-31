@@ -112,8 +112,10 @@
   transition: transform var(--duration-slow) var(--ease-standard);
 }
 
-.card:hover .image {
-  transform: scale(1.04);
+@media (hover: hover) {
+  .card:hover .image {
+    transform: scale(1.04);
+  }
 }
 
 /* ── Mosaic fallback (cover 없을 때 소속 글 thumbs 로 채움) ── */
@@ -158,8 +160,10 @@
   transition: transform var(--duration-slow) var(--ease-standard);
 }
 
-.card:hover .tileImage {
-  transform: scale(1.05);
+@media (hover: hover) {
+  .card:hover .tileImage {
+    transform: scale(1.05);
+  }
 }
 
 /* active — 살짝 기울이는 tilt 효과 (책 표지가 비스듬히 꽂힌 듯). */

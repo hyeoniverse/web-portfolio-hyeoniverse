@@ -110,9 +110,11 @@
     background-color var(--duration-fast) var(--ease-standard);
 }
 
-.deviceRevokeBtn:hover {
-  color: var(--text-error-strong);
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .deviceRevokeBtn:hover {
+    color: var(--text-error-strong);
+    background: var(--bg-secondary);
+  }
 }
 
 .hintLabel {

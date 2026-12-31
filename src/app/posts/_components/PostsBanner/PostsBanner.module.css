@@ -85,8 +85,10 @@
   transition: transform var(--duration-slow) var(--ease-standard);
 }
 
-.splitSlide:hover .splitImg {
-  transform: scale(1.04);
+@media (hover: hover) {
+  .splitSlide:hover .splitImg {
+    transform: scale(1.04);
+  }
 }
 
 .splitFallback {
@@ -173,8 +175,10 @@
   cursor: pointer;
 }
 
-.splitArrowBtn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .splitArrowBtn:hover {
+    color: var(--text-primary);
+  }
 }
 
 .splitPlayBtn {
@@ -191,8 +195,10 @@
   cursor: pointer;
 }
 
-.splitPlayBtn:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .splitPlayBtn:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* ==========================================================================
@@ -239,8 +245,10 @@
   transition: transform var(--duration-slow) var(--ease-standard);
 }
 
-.cardCenter:hover .cardLink {
-  transform: scale(1.04);
+@media (hover: hover) {
+  .cardCenter:hover .cardLink {
+    transform: scale(1.04);
+  }
 }
 
 .cardFallback {
@@ -362,8 +370,10 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.tickerLink:hover .tickerThumbImg {
-  transform: scale(1.06);
+@media (hover: hover) {
+  .tickerLink:hover .tickerThumbImg {
+    transform: scale(1.06);
+  }
 }
 
 .tickerThumbFallback {

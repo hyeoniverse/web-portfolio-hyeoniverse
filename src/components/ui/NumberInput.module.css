@@ -92,9 +92,11 @@
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
-.stepBtn:hover {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .stepBtn:hover {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+  }
 }
 .stepBtn:active {
   color: var(--text-accent);

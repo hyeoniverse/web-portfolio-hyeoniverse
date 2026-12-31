@@ -23,9 +23,11 @@
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
-.btn:hover:not(:disabled) {
-  color: var(--text-primary);
-  background: var(--bg-tertiary-alt);
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    color: var(--text-primary);
+    background: var(--bg-tertiary-alt);
+  }
 }
 
 .btnActive,

@@ -112,7 +112,9 @@
   color: var(--text-muted);
   flex-shrink: 0;
 }
-.shuffleBtn:hover { color: var(--text-primary); }
+@media (hover: hover) {
+  .shuffleBtn:hover { color: var(--text-primary); }
+}
 
 /* ── 그리드 ── */
 .grid {
@@ -148,7 +150,9 @@
 }
 .emojiCell { font: var(--font-headline-sm); }
 .iconCell { color: var(--text-primary); }
-.cell:hover { background: var(--bg-tertiary); }
+@media (hover: hover) {
+  .cell:hover { background: var(--bg-tertiary); }
+}
 
 /* 커스텀(업로드) 아이콘 — hover 시 우상단 × 로 기록 삭제 */
 .emojiCellWrap {
@@ -219,7 +223,9 @@
   transition: opacity var(--duration-fast) var(--ease-standard);
 }
 .catBtnIcon { color: var(--text-muted); }
-.picker .catBtn:not(.inactive):hover { background: var(--bg-tertiary); }
+@media (hover: hover) {
+  .picker .catBtn:not(.inactive):hover { background: var(--bg-tertiary); }
+}
 .picker .catBtn.inactive {
   opacity: 0.3;
   filter: grayscale(1);
@@ -238,7 +244,9 @@
   flex-shrink: 0;
   font: var(--font-body-xs);
 }
-.scrollBtn:hover { color: var(--text-primary); }
+@media (hover: hover) {
+  .scrollBtn:hover { color: var(--text-primary); }
+}
 
 /* ── 업로드 탭 ── */
 .uploadTab {
@@ -264,7 +272,9 @@
   font: var(--font-body-sm);
   transition: border-color var(--duration-fast), background var(--duration-fast), color var(--duration-fast);
 }
-.dropzone:hover { border-color: var(--border-color-default); }
+@media (hover: hover) {
+  .dropzone:hover { border-color: var(--border-color-default); }
+}
 .dropzone.dragOver {
   border-color: var(--border-color-accent);
   background: var(--bg-accent-subtle);

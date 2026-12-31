@@ -52,8 +52,10 @@
   text-overflow: ellipsis;
 }
 
-.topContentLink:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .topContentLink:hover {
+    color: var(--text-accent);
+  }
 }
 
 /* ── IP 분석(#1169) ── */
@@ -146,8 +148,10 @@
   cursor: pointer;
 }
 
-.ipRowToggle:hover {
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .ipRowToggle:hover {
+    background: var(--bg-secondary);
+  }
 }
 
 .ipRowToggle:focus-visible {

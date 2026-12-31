@@ -69,8 +69,10 @@
   color: var(--text-secondary);
 }
 
-.workListLink:hover {
-  background: var(--bg-tertiary);
+@media (hover: hover) {
+  .workListLink:hover {
+    background: var(--bg-tertiary);
+  }
 }
 
 .workListLink:focus-visible {
@@ -272,8 +274,10 @@
   transition: transform var(--duration-slow) var(--ease-standard);
 }
 
-.ctaInline:hover .ctaBg {
-  transform: scale(1);
+@media (hover: hover) {
+  .ctaInline:hover .ctaBg {
+    transform: scale(1);
+  }
 }
 
 .ctaInline .ctaArrow {
@@ -284,8 +288,10 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.ctaInline:hover .ctaArrow {
-  color: var(--text-black);
+@media (hover: hover) {
+  .ctaInline:hover .ctaArrow {
+    color: var(--text-black);
+  }
 }
 
 /* ── 좌하단 "Available for work" — 이메일 복사 단추(참고: andreasantonsson.dev) ──
@@ -330,9 +336,14 @@
 }
 
 /* 올리면(키보드 초점도) 두 줄이 한 줄씩 밀린다. 아래 줄일수록 조금 늦게 따라와 물결처럼 넘어간다 */
-.availableCta:hover .ctaMask > span,
 .availableCta:focus-visible .ctaMask > span {
   transform: translateY(-100%) rotate(0.01deg);
+}
+
+@media (hover: hover) {
+  .availableCta:hover .ctaMask > span {
+    transform: translateY(-100%) rotate(0.01deg);
+  }
 }
 
 .ctaMask > span:last-child,
@@ -433,9 +444,14 @@
   transition: opacity var(--duration-base) linear;
 }
 
-.indicatorDot:hover::before,
 .indicatorDotActive::before {
   opacity: 0.75;
+}
+
+@media (hover: hover) {
+  .indicatorDot:hover::before {
+    opacity: 0.75;
+  }
 }
 
 /* 지금 위치를 감싸는 틀 — 칸 가운데에 맞춘다. 줄 끝을 넘어갈 때는 흐려진다(--fade) */

@@ -128,9 +128,11 @@
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.quickActions .actionBtn:hover:not(:disabled) {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .quickActions .actionBtn:hover:not(:disabled) {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+  }
 }
 
 /* hover 시 아이콘 살짝 우측 이동 + accent 색 변환 (compound 0,2,1 — Button 의 transition 보다 우선) */
@@ -140,9 +142,11 @@
     color var(--duration-fast) var(--ease-standard);
 }
 
-.quickActions .actionBtn:hover:not(:disabled) :global(svg) {
-  transform: translateX(2px);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .quickActions .actionBtn:hover:not(:disabled) :global(svg) {
+    transform: translateX(2px);
+    color: var(--text-accent);
+  }
 }
 
 /* (셀 사이 hairline 은 gridHairlines 의 gap trick 이 desktop 3-col·mobile 2-col 모두 자동 처리
@@ -301,12 +305,14 @@ a.statCard {
   cursor: pointer;
 }
 
-a.statCard:hover {
-  background: var(--bg-secondary);
-}
+@media (hover: hover) {
+  a.statCard:hover {
+    background: var(--bg-secondary);
+  }
 
-a.statCard:hover .statValue {
-  color: var(--text-accent);
+  a.statCard:hover .statValue {
+    color: var(--text-accent);
+  }
 }
 
 .statLabel {
@@ -511,8 +517,10 @@ a.statCard:hover .statValue {
   white-space: nowrap;
 }
 
-.itemTitle:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .itemTitle:hover {
+    color: var(--text-accent);
+  }
 }
 
 /* 날짜 — 행마다 chip 시작 위치를 정렬하기 위해 fixed min-width + 우측 정렬.
@@ -700,9 +708,11 @@ a.statCard:hover .statValue {
   cursor: default;
 }
 
-.tagPill:hover {
-  background: var(--bg-accent-light);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .tagPill:hover {
+    background: var(--bg-accent-light);
+    color: var(--text-accent);
+  }
 }
 
 .tagPillCount {
@@ -711,8 +721,10 @@ a.statCard:hover .statValue {
   color: var(--text-muted);
 }
 
-.tagPill:hover .tagPillCount {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .tagPill:hover .tagPillCount {
+    color: var(--text-accent);
+  }
 }
 
 /* ── Notification badge — pulse 애니메이션 ── */
@@ -818,9 +830,11 @@ a.statCard:hover .statValue {
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-a.popularTitle:hover,
-a.commentBody:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  a.popularTitle:hover,
+  a.commentBody:hover {
+    color: var(--text-accent);
+  }
 }
 
 /* L3: 카테고리/날짜 / 출처 링크 — line-height 픽셀 고정 (둘 다 plain text, height 동일) */
@@ -839,8 +853,10 @@ a.commentBody:hover {
   text-overflow: ellipsis;
 }
 
-a.commentSource:hover {
-  color: var(--text-accent);
+@media (hover: hover) {
+  a.commentSource:hover {
+    color: var(--text-accent);
+  }
 }
 
 /* ── 신고 내역 — 신고 사유(accent) · 섹션 헤더 pending 카운트 · 전체보기 링크 ── */
@@ -958,8 +974,10 @@ a.commentSource:hover {
 }
 
 /* referrerRow hover 시 fill 강조 — bar atom 위에 작용 */
-.referrerRow:hover .barFill {
-  background: color-mix(in oklch, var(--bg-accent-solid) 70%, transparent);
+@media (hover: hover) {
+  .referrerRow:hover .barFill {
+    background: color-mix(in oklch, var(--bg-accent-solid) 70%, transparent);
+  }
 }
 
 .referrerMeta {
@@ -1057,8 +1075,10 @@ a.commentSource:hover {
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.serviceBar:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .serviceBar:hover {
+    color: var(--text-primary);
+  }
 }
 
 .serviceBarTitle {

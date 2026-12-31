@@ -76,16 +76,20 @@
   color: var(--text-secondary);
   cursor: pointer;
 }
-.yearTab:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .yearTab:hover {
+    color: var(--text-primary);
+  }
 }
 .yearTabActive {
   background: var(--text-primary);
   border-color: var(--text-primary);
   color: var(--bg-primary);
 }
-.yearTabActive:hover {
-  color: var(--bg-primary);
+@media (hover: hover) {
+  .yearTabActive:hover {
+    color: var(--bg-primary);
+  }
 }
 .stats {
   display: flex;
@@ -157,8 +161,10 @@
   cursor: pointer;
   transition: transform var(--duration-fast) var(--ease-standard);
 }
-.cell:hover {
-  transform: scale(1.25);
+@media (hover: hover) {
+  .cell:hover {
+    transform: scale(1.25);
+  }
 }
 /* 빈 칸 — 바탕에 글자색을 옅게 섞어(불투명 — 뒤 별밭이 비치지 않게) 라이트 · 다크 어디서나 바탕과 구분된다(예전 --bg-tertiary 는 다크에서 거의 투명했다) */
 .lv0 {
@@ -196,8 +202,10 @@
     0 0 0 calc(var(--border-width-2) * 2) var(--text-accent);
   transform: scale(1.15);
 }
-.cellSelected:hover {
-  transform: scale(1.3);
+@media (hover: hover) {
+  .cellSelected:hover {
+    transform: scale(1.3);
+  }
 }
 
 /* 잔디 위 하늘 — 달마다 별자리(TilSky) */
@@ -265,8 +273,10 @@
   width: 11px;
   cursor: default;
 }
-.legend .cell:hover {
-  transform: none;
+@media (hover: hover) {
+  .legend .cell:hover {
+    transform: none;
+  }
 }
 
 /* 별밭(StarLog)이 페이지 전체를 덮는 기준 */
@@ -421,8 +431,10 @@
   font: var(--font-code-sm);
   color: color-mix(in srgb, var(--text-primary) calc(var(--w, 1) * 100%), var(--text-tertiary));
 }
-.topic:hover {
-  border-color: var(--text-accent);
+@media (hover: hover) {
+  .topic:hover {
+    border-color: var(--text-accent);
+  }
 }
 .topicOn {
   border-color: var(--text-accent);
@@ -482,8 +494,10 @@
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   transition: transform var(--duration-base) var(--ease-standard);
 }
-.logDate:hover .logDot {
-  transform: rotate(90deg) scale(1.2);
+@media (hover: hover) {
+  .logDate:hover .logDot {
+    transform: rotate(90deg) scale(1.2);
+  }
 }
 .logCount {
   font: var(--font-body-xs);
@@ -509,8 +523,10 @@
   border-bottom: var(--border-light);
   text-decoration: none;
 }
-.logEntryHead:hover .entryTitle {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .logEntryHead:hover .entryTitle {
+    color: var(--text-accent);
+  }
 }
 .logEntryHead .entryMore {
   margin-top: 0;
@@ -554,8 +570,10 @@
   gap: var(--spacing-2);
   text-decoration: none;
 }
-.entry:hover .entryTitle {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .entry:hover .entryTitle {
+    color: var(--text-accent);
+  }
 }
 .entry .entryTitle {
   font: var(--font-label-md);
@@ -609,8 +627,10 @@
   padding: 0;
   text-align: left;
 }
-.revisitItem:hover .revisitTitle {
-  color: var(--text-accent);
+@media (hover: hover) {
+  .revisitItem:hover .revisitTitle {
+    color: var(--text-accent);
+  }
 }
 .revisitTitle {
   font: var(--font-label-md);
@@ -628,9 +648,11 @@
   font: var(--font-label-sm);
   color: var(--text-secondary);
 }
-.randomBtn:hover {
-  border-color: var(--text-accent);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .randomBtn:hover {
+    border-color: var(--text-accent);
+    color: var(--text-accent);
+  }
 }
 .randomCard {
   margin-top: var(--spacing-8);
@@ -674,10 +696,12 @@
     border-color var(--duration-fast) var(--ease-standard),
     transform var(--duration-base) var(--ease-standard);
 }
-.scopeBtn:hover {
-  border-color: var(--text-accent);
-  color: var(--text-accent);
-  transform: rotate(-12deg);
+@media (hover: hover) {
+  .scopeBtn:hover {
+    border-color: var(--text-accent);
+    color: var(--text-accent);
+    transform: rotate(-12deg);
+  }
 }
 .scopeBtnOn {
   border-color: var(--text-accent);

@@ -574,8 +574,10 @@
   transition: stroke var(--duration-slow) var(--ease-standard);
 }
 
-.ray:hover .rayLine {
-  stroke: color-mix(in oklch, var(--text-primary) 35%, transparent);
+@media (hover: hover) {
+  .ray:hover .rayLine {
+    stroke: color-mix(in oklch, var(--text-primary) 35%, transparent);
+  }
 }
 
 .ray[data-on] .rayLine {
@@ -614,9 +616,14 @@
   transition: fill var(--duration-slow) var(--ease-standard);
 }
 
-.ray:hover .rayLabel,
 .ray[data-on] .rayLabel {
   fill: var(--text-primary);
+}
+
+@media (hover: hover) {
+  .ray:hover .rayLabel {
+    fill: var(--text-primary);
+  }
 }
 
 /* 둘러보기에서 짚은 별 옆 글 — 메서드 · 경로 */
@@ -664,9 +671,14 @@
   opacity: 0.75;
 }
 
-.station[data-here],
-.station:hover {
+.station[data-here] {
   opacity: 1;
+}
+
+@media (hover: hover) {
+  .station:hover {
+    opacity: 1;
+  }
 }
 
 .stationHit {
@@ -723,9 +735,14 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.jNext:hover,
 .jNext:focus-visible {
   color: var(--text-primary);
+}
+
+@media (hover: hover) {
+  .jNext:hover {
+    color: var(--text-primary);
+  }
 }
 
 .jNextLabel {
@@ -1101,10 +1118,16 @@
   height: var(--spacing-16);
 }
 
-.jPlay:hover,
 .jPlay:focus-visible {
   color: var(--text-primary);
   background: color-mix(in oklch, var(--text-primary) 12%, transparent);
+}
+
+@media (hover: hover) {
+  .jPlay:hover {
+    color: var(--text-primary);
+    background: color-mix(in oklch, var(--text-primary) 12%, transparent);
+  }
 }
 
 /* 아래 글 · 단추는 프레지 독(화면 아래 유리 막대) 위에 */
@@ -1498,10 +1521,12 @@
   transition: fill var(--duration-base) var(--ease-standard);
 }
 
-.erdAll:hover,
-.erdItem:hover {
-  color: var(--text-primary);
-  background: color-mix(in oklab, var(--text-primary) 8%, transparent);
+@media (hover: hover) {
+  .erdAll:hover,
+  .erdItem:hover {
+    color: var(--text-primary);
+    background: color-mix(in oklab, var(--text-primary) 8%, transparent);
+  }
 }
 
 .erdAll[data-on],
@@ -1864,8 +1889,10 @@
     border-color var(--duration-base) var(--ease-standard);
 }
 
-.spotThumb:hover {
-  opacity: 0.85;
+@media (hover: hover) {
+  .spotThumb:hover {
+    opacity: 0.85;
+  }
 }
 
 .spotThumb[data-past] {

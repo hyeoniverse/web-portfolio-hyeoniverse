@@ -147,6 +147,30 @@ function disabledOpacity(src: Sources): Counts {
   return out;
 }
 
+/** 요소 자신의 `:hover` 를 `@media (hover: hover)` 밖에 쓴 규칙(3.11-6).
+    조상에 올리면 자식이 나타나는 규칙(`.card:hover .remove`)과, 상태를 지키려고 `.on, .on:hover` 처럼 짝지어 쓴 규칙은 세지 않는다 */
+function unguardedHover(src: Sources): Counts {
+  const out: Counts = {};
+  const plain = (s: string) => s.replace(/:not\([^()]*(?:\([^()]*\)[^()]*)*\)/g, "").trim();
+  for (const [file, { kind, text }] of src.files) {
+    if (!kind.has("componentCss")) continue;
+    let n = 0;
+    const stack: string[] = []; // 지금 들어와 있는 블록들의 머리
+    for (const m of text.matchAll(/([^{};]*)([{};])/g)) {
+      const head = m[1].trim();
+      if (m[2] === "}") stack.pop();
+      if (m[2] !== "{") continue;
+      stack.push(head);
+      if (head.startsWith("@") || stack.some((b) => /^@media[^{]*\(\s*hover/.test(b))) continue;
+      const list = plain(head).split(",").map((s) => s.trim());
+      const loose = list.filter((s) => /:hover[^\s>+~]*$/.test(s) && !list.includes(s.replaceAll(":hover", "")));
+      if (loose.length) n++;
+    }
+    if (n) out[file] = n;
+  }
+  return out;
+}
+
 /** 다크 테마 블록 안에서 값을 다시 정의하는 원시 토큰(2-5-1) */
 function darkPrimitives(prefix: RegExp): Metric["count"] {
   return (src) => {
@@ -271,6 +295,7 @@ export const METRICS: Metric[] = [
   { id: "responsive-max-width", rule: "3.11-1", what: "폭의 위 경계가 있는 미디어 쿼리(`max-width` · `width <`)", count: regex(CSS, /@media[^{]*(?:max-width|\bwidth\s*<)/) },
   { id: "responsive-legacy-syntax", rule: "3.11-2", what: "범위 문법이 아닌 미디어 · 컨테이너 쿼리(`min-` · `max-`)", count: regex(CSS, /@(?:media|container)[^{]*\((?:min|max)-(?:width|height|aspect-ratio)\s*:/) },
   { id: "responsive-off-scale", rule: "3.11-2", what: "기준값(480 · 768 · 1024 · 1280) 밖의 폭 경계", count: regex(CSS, /@media[^{]*?(?:\bwidth\s*[<>]=?\s*(?!(?:480|768|1024|1280)px)\d+px|\b(?!(?:480|768|1024|1280)px)\d+px\s*[<>]=?\s*width)/) },
+  { id: "responsive-hover-unguarded", rule: "3.11-6", what: "`@media (hover: hover)` 밖에서 요소 자신의 `:hover` 를 꾸민 규칙", count: unguardedHover },
   { id: "responsive-100vh", rule: "3.11-4", what: "`100vh`", count: regex(CSS, /\b100vh\b/) },
   /* 4 우선순위 */
   { id: "cascade-vendor-js-import", rule: "4-3", what: "JS 에서 바로 import 한 서드파티 CSS", count: regex(["code"], /^import\s+["'](?:katex|@xyflow|pretendard)[^"']*\.css["']/m) },

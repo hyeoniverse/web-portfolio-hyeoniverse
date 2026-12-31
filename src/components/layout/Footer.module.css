@@ -120,12 +120,14 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.links:hover .footerIndicator::before {
-  transform: translateY(-50%) translateX(0);
-}
+@media (hover: hover) {
+  .links:hover .footerIndicator::before {
+    transform: translateY(-50%) translateX(0);
+  }
 
-.links:hover .footerIndicator::after {
-  transform: translateY(-50%) translateX(0);
+  .links:hover .footerIndicator::after {
+    transform: translateY(-50%) translateX(0);
+  }
 }
 
 .footerIndicatorHidden {
@@ -200,14 +202,16 @@
   transform: translateY(-50%) translateX(3px);
 }
 
-.email:hover::before {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
-}
+@media (hover: hover) {
+  .email:hover::before {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
 
-.email:hover::after {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
+  .email:hover::after {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
 }
 
 /* ── Bottom Right: visits + copyright ── */
@@ -356,8 +360,10 @@
   letter-spacing: 0.1em;
 }
 
-.adminLink:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .adminLink:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* 모양·크기·hover 는 Button(outline·xs)이 준다. 여기서는 색만 —

@@ -172,8 +172,10 @@
 .rowClickable {
   cursor: pointer;
 }
-.rowClickable:hover .name {
-  text-decoration: underline;
+@media (hover: hover) {
+  .rowClickable:hover .name {
+    text-decoration: underline;
+  }
 }
 .rowClickable:focus-visible {
   border-radius: var(--radius-surface);
@@ -188,7 +190,9 @@
   text-decoration: none;
 }
 
-.more:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .more:hover {
+    text-decoration: underline;
+  }
 }
 

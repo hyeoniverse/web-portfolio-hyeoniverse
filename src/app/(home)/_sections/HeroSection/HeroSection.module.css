@@ -106,9 +106,11 @@
     -webkit-text-stroke var(--duration-base) var(--ease-standard);
 }
 
-.titleAccent:hover {
-  color: transparent;
-  -webkit-text-stroke: 1px var(--text-accent-alt);
+@media (hover: hover) {
+  .titleAccent:hover {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--text-accent-alt);
+  }
 }
 
 

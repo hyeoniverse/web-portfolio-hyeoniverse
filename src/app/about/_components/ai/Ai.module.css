@@ -259,9 +259,14 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.skyNode:hover .skyName,
 .skyNode:focus-visible .skyName {
   color: var(--text-accent);
+}
+
+@media (hover: hover) {
+  .skyNode:hover .skyName {
+    color: var(--text-accent);
+  }
 }
 
 .skySub {
@@ -365,10 +370,16 @@
   fill: var(--text-primary);
 }
 
-.star:hover svg,
 .star:focus-visible svg {
   scale: 1.35;
   fill: var(--text-primary);
+}
+
+@media (hover: hover) {
+  .star:hover svg {
+    scale: 1.35;
+    fill: var(--text-primary);
+  }
 }
 
 /* 지금 자리의 작은 별은 빛나는 별 밑으로 숨는다 */
@@ -525,9 +536,11 @@
   color: var(--text-secondary);
 }
 
-.tab:hover {
-  color: var(--text-primary);
-  background: color-mix(in oklab, var(--text-primary) 8%, transparent);
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--text-primary);
+    background: color-mix(in oklab, var(--text-primary) 8%, transparent);
+  }
 }
 
 .tab[data-on] {
@@ -612,8 +625,10 @@
   transition-delay: calc(var(--d, 0) * var(--_hop-delay));
 }
 
-.node:hover .nodeStar {
-  scale: 1.2;
+@media (hover: hover) {
+  .node:hover .nodeStar {
+    scale: 1.2;
+  }
 }
 
 .node[data-outcome="answered"] .nodeStar {

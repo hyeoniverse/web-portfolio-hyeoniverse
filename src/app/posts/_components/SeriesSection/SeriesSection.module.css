@@ -13,8 +13,10 @@
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.sectionHeaderTitleLink:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .sectionHeaderTitleLink:hover {
+    color: var(--text-primary);
+  }
 }
 
 .sectionHeaderTitleLink .sectionHeaderChevron {
@@ -22,8 +24,10 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.sectionHeaderTitleLink:hover .sectionHeaderChevron {
-  transform: translateX(3px);
+@media (hover: hover) {
+  .sectionHeaderTitleLink:hover .sectionHeaderChevron {
+    transform: translateX(3px);
+  }
 }
 
 /* 시리즈 검색 — 공통 SearchCapsule collapsible(morph). 헤더 우측 정렬만. */
@@ -95,9 +99,11 @@
   transition: background-color var(--duration-base) var(--ease-standard), backdrop-filter var(--duration-base) var(--ease-standard);
 }
 
-.seriesScrollBtn:hover .seriesScrollBadge {
-  background: color-mix(in srgb, var(--bg-primary) 70%, transparent);
-  backdrop-filter: blur(8px);
+@media (hover: hover) {
+  .seriesScrollBtn:hover .seriesScrollBadge {
+    background: color-mix(in srgb, var(--bg-primary) 70%, transparent);
+    backdrop-filter: blur(8px);
+  }
 }
 
 /* ── 활성 시리즈 메타 정보 ──

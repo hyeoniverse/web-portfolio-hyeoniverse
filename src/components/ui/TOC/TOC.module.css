@@ -356,9 +356,14 @@
 }
 
 .ch.on .n,
-.chT:hover .n,
 .ch.peek .n {
   color: var(--text-accent);
+}
+
+@media (hover: hover) {
+  .chT:hover .n {
+    color: var(--text-accent);
+  }
 }
 
 /* 지금 장 — 배경 없이, 별 옆(휘어진 꼭짓점)에서 제목만 세리프로 */
@@ -367,13 +372,20 @@
   font-family: var(--font-family-headline);
 }
 
-.chT:hover,
 .ch.peek .chT {
   color: var(--text-primary);
 }
 
-.chT:hover::after {
-  opacity: 1;
+@media (hover: hover) {
+  .chT:hover {
+    color: var(--text-primary);
+  }
+}
+
+@media (hover: hover) {
+  .chT:hover::after {
+    opacity: 1;
+  }
 }
 
 .ch.peek .tm {
@@ -423,8 +435,10 @@
   color: var(--text-accent);
 }
 
-.sub:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .sub:hover {
+    color: var(--text-primary);
+  }
 }
 
 .chT:focus-visible,

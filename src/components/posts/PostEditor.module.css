@@ -89,13 +89,15 @@
   transition: transform var(--duration-fast) var(--ease-standard);
 }
 
-.manageLink:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
-}
+@media (hover: hover) {
+  .manageLink:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 
-.manageLink:hover svg {
-  transform: translate(2px, -2px);
+  .manageLink:hover svg {
+    transform: translate(2px, -2px);
+  }
 }
 
 /* ── 작성자 다중 선택 ── */
@@ -118,9 +120,11 @@
   cursor: pointer;
   transition: border-color var(--duration-fast), color var(--duration-fast), background var(--duration-fast);
 }
-.authorChip:hover {
-  border-color: var(--text-tertiary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .authorChip:hover {
+    border-color: var(--text-tertiary);
+    color: var(--text-primary);
+  }
 }
 /* 선택 칩 — 모노크롬 채움(inverse). 미선택=외곽선만 → 채움 vs 외곽선으로 깔끔하게 구분 */
 .authorChipSelected {
@@ -129,10 +133,12 @@
   color: var(--text-inverse);
 }
 /* 선택된 칩 hover — .authorChip:hover(0,2,0) 가 덮지 않게 동일 specificity 로 유지 */
-.authorChipSelected:hover {
-  border-color: var(--bg-inverse-light);
-  background: var(--bg-inverse-light);
-  color: var(--text-inverse);
+@media (hover: hover) {
+  .authorChipSelected:hover {
+    border-color: var(--bg-inverse-light);
+    background: var(--bg-inverse-light);
+    color: var(--text-inverse);
+  }
 }
 .authorChipAvatar {
   width: 22px;
@@ -330,9 +336,11 @@
   box-sizing: border-box;
 }
 
-.tagInputRow .tagAddBtn:hover:not(:disabled) {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .tagInputRow .tagAddBtn:hover:not(:disabled) {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
 }
 
 .tagAddBtn:disabled {
@@ -384,9 +392,11 @@
   font-family: var(--font-family-body);
 }
 
-.templateItem:hover {
-  border-color: var(--text-primary);
-  background: var(--bg-secondary);
+@media (hover: hover) {
+  .templateItem:hover {
+    border-color: var(--text-primary);
+    background: var(--bg-secondary);
+  }
 }
 
 .templateItemLabel {
@@ -518,10 +528,12 @@
   color: var(--text-primary);
 }
 
-.editorHeaderLeft .templateBtn:hover {
-  background: var(--bg-inverse);
-  border-color: var(--bg-inverse);
-  color: var(--text-inverse);
+@media (hover: hover) {
+  .editorHeaderLeft .templateBtn:hover {
+    background: var(--bg-inverse);
+    border-color: var(--bg-inverse);
+    color: var(--text-inverse);
+  }
 }
 
 .editorHelpBtn {
@@ -538,10 +550,12 @@
   justify-content: center;
 }
 
-.editorHeaderLeft .editorHelpBtn:hover {
-  background: var(--bg-inverse);
-  border-color: var(--bg-inverse);
-  color: var(--text-inverse);
+@media (hover: hover) {
+  .editorHeaderLeft .editorHelpBtn:hover {
+    background: var(--bg-inverse);
+    border-color: var(--bg-inverse);
+    color: var(--text-inverse);
+  }
 }
 
 /* ── Shortcuts modal content ── */

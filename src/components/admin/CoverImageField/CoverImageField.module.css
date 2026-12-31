@@ -46,15 +46,23 @@
   transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
-.iconBtn:hover,
 .iconBtn[data-active] {
   background: var(--bg-tertiary);
   color: var(--text-primary);
 }
 
-.iconBtnDanger:hover {
-  background: var(--bg-accent-subtle);
-  color: var(--text-accent);
+@media (hover: hover) {
+  .iconBtn:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+}
+
+@media (hover: hover) {
+  .iconBtnDanger:hover {
+    background: var(--bg-accent-subtle);
+    color: var(--text-accent);
+  }
 }
 
 /* 좁은 칸(fill) — 팔레트 줄 오른쪽 끝 */
@@ -118,13 +126,15 @@
   transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
-.field .paletteCopyAll:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-}
+@media (hover: hover) {
+  .field .paletteCopyAll:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
 
-.field .paletteCopyAll:hover .paletteIcon {
-  color: var(--text-primary);
+  .field .paletteCopyAll:hover .paletteIcon {
+    color: var(--text-primary);
+  }
 }
 
 /* 좌하단에 작게 겹치는 copy 표시 — hover 시 강조 */
@@ -139,8 +149,10 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.field .paletteCopyAll:hover .paletteCopyAllIcon {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .field .paletteCopyAll:hover .paletteCopyAllIcon {
+    color: var(--text-primary);
+  }
 }
 
 .paletteSwatch {
@@ -153,8 +165,10 @@
   transition: transform var(--duration-fast) var(--ease-standard);
 }
 
-.palette .paletteSwatch:hover {
-  transform: scale(1.15);
+@media (hover: hover) {
+  .palette .paletteSwatch:hover {
+    transform: scale(1.15);
+  }
 }
 
 .paletteLoading {
@@ -162,8 +176,10 @@
   color: var(--text-tertiary);
 }
 
-.previewBtn:hover {
-  opacity: 0.85;
+@media (hover: hover) {
+  .previewBtn:hover {
+    opacity: 0.85;
+  }
 }
 
 .thumb {
@@ -255,8 +271,10 @@
   transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
-.recentItem:hover {
-  border-color: var(--text-primary);
+@media (hover: hover) {
+  .recentItem:hover {
+    border-color: var(--text-primary);
+  }
 }
 
 .recentThumb {
