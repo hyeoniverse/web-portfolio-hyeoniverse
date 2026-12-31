@@ -302,6 +302,13 @@
   color: var(--text-secondary);
 }
 
+/* 손가락으로 누르는 화면에서는 줄 간격은 두고 누를 자리만 키운다 */
+@media (pointer: coarse) {
+  .compactActions .compactBtn {
+    height: var(--control-height-md);
+  }
+}
+
 @media (hover: hover) {
   .compactBtn:hover {
     color: var(--text-primary);

@@ -12,7 +12,7 @@ import type { UploadResponse } from "@/types";
 import { PREVIEW_KEY } from "@/constants";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { ExternalLink, AlertTriangle } from "@/components/icons";
+import { ExternalLink, AlertTriangle, FilePlus } from "@/components/icons";
 import { mdToRichHtml } from "./mdToRichHtml";
 import { restoreSavedForm } from "@/utils/restoreSavedForm";
 import { useLanguage } from "@/providers/LanguageProvider";
@@ -66,6 +66,9 @@ import { flashSeoField, clearSeoFlash } from "@/components/admin/seoFlash";
 
 /** 제목 글자 수는 상한(POST_TITLE_MAX)에 가까워질 때만 보인다 */
 const TITLE_COUNT_FROM = 100;
+
+/** 아무것도 쓰지 않은 본문 — 썼다가 다 지우면 빈 문단 하나가 남는다 */
+const BLANK_BODY = /^\s*(<p(\s[^<>]*)?>(<br\s*\/?>)?<\/p>\s*)?$/;
 
 /** 폼에서 본문 두 필드를 뺀다 */
 function omitContent({ content: _content, content_en: _contentEn, ...meta }: PostFormData): PostMetaForm {
@@ -1010,8 +1013,15 @@ export default function PostEditor({ post }: PostEditorProps) {
     if (!el || CSS.supports("field-sizing", "content")) return;
     const fit = () => { el.style.height = "auto"; el.style.height = `${el.scrollHeight + 1}px`; };
     fit();
+    /* 폰에서는 제목을 고칠 때만 여러 줄로 펼쳐진다 */
+    el.addEventListener("focus", fit);
+    el.addEventListener("blur", fit);
     window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
+    return () => {
+      el.removeEventListener("focus", fit);
+      el.removeEventListener("blur", fit);
+      window.removeEventListener("resize", fit);
+    };
   }, [currentTitle]);
 
   /* 본문과 상관없는 섹션은 JSX 를 메모해 두고, 쓰는 값이 바뀔 때만 다시 만든다(#877). 본문을 칠 때마다 폼이 바뀌어
@@ -1384,6 +1394,8 @@ export default function PostEditor({ post }: PostEditorProps) {
 
   /* 커버 배너 + 페이지 이모지 — 커버가 있으면 topBar 위 최상단(전역 nav 바로 아래), 없으면 제목 위 작은 단추 */
   const hasCover = !!metaForm.cover_image.trim();
+  /* 템플릿은 빈 글을 시작할 때만 권한다 — 쓰기 시작한 뒤에는 ⋯ 메뉴에 있다 */
+  const bodyBlank = BLANK_BODY.test(form[contentKey]);
   const coverBanner = useMemo(() => (
     <CoverBanner
       compact
@@ -1396,8 +1408,9 @@ export default function PostEditor({ post }: PostEditorProps) {
       zoom={metaForm.cover_zoom}
       onPositionChange={(n) => updateField("cover_position", n)}
       onZoomChange={(n) => updateField("cover_zoom", n)}
+      extraAction={bodyBlank ? { label: te("insertTemplate"), icon: <FilePlus size={14} strokeWidth={2} />, onClick: handleInsertTemplate } : undefined}
     />
-  ), [handleCoverUpload, metaForm.cover_image, metaForm.cover_position, metaForm.cover_zoom, metaForm.icon, updateField]);
+  ), [bodyBlank, handleInsertTemplate, te, handleCoverUpload, metaForm.cover_image, metaForm.cover_position, metaForm.cover_zoom, metaForm.icon, updateField]);
 
   return (
     <>

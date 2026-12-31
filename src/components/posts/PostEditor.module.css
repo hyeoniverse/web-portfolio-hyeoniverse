@@ -42,6 +42,12 @@
   font: var(--font-headline-lg);
 }
 
+/* 폰 — 긴 제목은 고치는 동안만 다 보이고, 다른 칸을 쓸 때는 한 줄로 접힌다 */
+.titleGroup .titleInput:not(:focus) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .titleNote {
   display: flex;
   justify-content: space-between;
@@ -515,5 +521,9 @@
 @media (width > 768px) {
   .titleGroup .titleInput {
     font: var(--font-headline-2xl);
+  }
+
+  .titleGroup .titleInput:not(:focus) {
+    white-space: pre-wrap;
   }
 }

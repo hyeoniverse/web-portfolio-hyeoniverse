@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useDepsChanged } from "@/hooks/useDepsChanged";
 import {
   Image as ImageIcon,
@@ -44,6 +44,8 @@ interface CoverBannerProps {
   onZoomChange?: (zoom: number) => void;
   /** 커버가 없을 때 빈 띠 대신 작은 단추 한 줄로 그린다 — 제목 바로 위에 둔다 */
   compact?: boolean;
+  /** compact 줄 끝에 함께 놓는 시작 동작(템플릿 삽입) */
+  extraAction?: { label: string; icon: ReactNode; onClick: () => void };
 }
 
 /**
@@ -63,6 +65,7 @@ export default function CoverBanner({
   onPositionChange,
   onZoomChange,
   compact = false,
+  extraAction,
 }: CoverBannerProps) {
   const { t } = useLanguage();
   const [urlDraft, setUrlDraft] = useState("");
@@ -239,6 +242,11 @@ export default function CoverBanner({
             {!emoji && onEmojiChange && (
               <Button ref={emojiBtnRef} variant="ghost" soundDisabled className={styles.compactBtn} icon={<Smile size={14} strokeWidth={2} />} onClick={() => setEmojiOpen(true)}>
                 {t("editor.cover.addIcon")}
+              </Button>
+            )}
+            {extraAction && (
+              <Button variant="ghost" soundDisabled className={styles.compactBtn} icon={extraAction.icon} onClick={extraAction.onClick}>
+                {extraAction.label}
               </Button>
             )}
           </div>
