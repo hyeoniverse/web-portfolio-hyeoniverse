@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/providers/LanguageProvider";
 import { useSourceBadge } from "@/hooks/useSourceBadge";
 import { useMemo, useCallback, useRef, useLayoutEffect, type ReactNode, type Dispatch, type SetStateAction } from "react";
 import { GripVertical, ChevronRight } from "@/components/icons";
@@ -659,6 +660,7 @@ function SortableList<T>({
   onRemove, expanded, setExpanded,
   renderHeader, renderDetails, styles, actions, titleClassName,
 }: SortableListProps<T>) {
+  const { t } = useLanguage();
   const allOpen = items.length > 0 && items.every((_, i) => expanded[i] === true);
 
   const toggleAll = () => setExpanded(setAllExpanded(items, !allOpen));
@@ -692,7 +694,7 @@ function SortableList<T>({
                 <SortableRow key={ids[i]} id={ids[i]} styles={styles}>
                   {(listeners) => (<>
                     <div className={styles.skillGroupHeader}>
-                      <Pressable className={styles.skillDragHandle} {...listeners} aria-label="Drag to reorder">
+                      <Pressable className={styles.skillDragHandle} {...listeners} aria-label={t("admin.common.dragToReorder")}>
                         <GripVertical fill="currentColor" />
                       </Pressable>
                       <Button type="button" variant="ghost" shape="square" className={styles.skillExpandBtn} onClick={() => toggleOne(i)} aria-label={isOpen ? "Collapse" : "Expand"}>
@@ -787,6 +789,7 @@ function SortableRow({ id, children, styles }: { id: string; children: (listener
 
 /* ── Sortable Skill wrapper (nested inside skill groups) ── */
 export function SortableSkillItem({ id, children, styles }: { id: string; children: ReactNode; styles: Record<string, string> }) {
+  const { t } = useLanguage();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   const style = { transform: CSS.Transform.toString(transform), transition };
 
@@ -797,7 +800,7 @@ export function SortableSkillItem({ id, children, styles }: { id: string; childr
       className={`${styles.skillNestedRow} ${isDragging ? styles.sortableItemDragging : ""}`}
       {...attributes}
     >
-      <Pressable className={`${styles.skillDragHandle} ${styles.skillDragHandleSm}`} {...listeners} aria-label="Drag to reorder">
+      <Pressable className={`${styles.skillDragHandle} ${styles.skillDragHandleSm}`} {...listeners} aria-label={t("admin.common.dragToReorder")}>
         <GripVertical fill="currentColor" />
       </Pressable>
       {children}

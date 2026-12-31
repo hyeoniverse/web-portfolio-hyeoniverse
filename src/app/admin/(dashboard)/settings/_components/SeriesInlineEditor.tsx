@@ -708,8 +708,8 @@ const SeriesInlineEditor = forwardRef<SeriesInlineEditorHandle, SeriesInlineEdit
                     className={styles.seriesPostHandle}
                     onMouseDown={(e) => { e.stopPropagation(); setDragArmedId(post.id); }}
                     onMouseUp={() => { if (dragArmedId === post.id) setDragArmedId(null); }}
-                    aria-label="Drag to reorder"
-                    title="Drag to reorder"
+                    aria-label={t("admin.common.dragToReorder")}
+                    title={t("admin.common.dragToReorder")}
                     data-cursor="grab"
                   >
                     <GripVertical size={14} strokeWidth={1.8} />

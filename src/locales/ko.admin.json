@@ -1887,6 +1887,8 @@
           "sectionBody": "섹션 설명",
           "addSection": "섹션 추가",
           "removeSection": "섹션 지우기",
+          "removeSectionConfirm": "이 섹션을 지울까요? 안에 쓴 글과 장면도 함께 사라집니다.",
+          "removeItemConfirm": "이 장면을 지울까요? 올린 그림과 설명도 함께 사라집니다.",
           "addItem": "장면",
           "upload": "올리기",
           "remove": "지우기",

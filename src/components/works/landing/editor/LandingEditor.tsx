@@ -16,6 +16,9 @@ import { adminEditorStyles as es } from "@/components/admin/AdminEditorShell";
 import { ExpandablePanel } from "@/components/admin/ProfileSections";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { showToast } from "@/stores/toastStore";
+import { useModalStore } from "@/stores/modalStore";
+import { ModalConfirm } from "@/components/ui/ModalTemplates";
+import { useSyncRef } from "@/hooks/useSyncRef";
 import { errorText } from "@/lib/apiError";
 import { pickFiles } from "@/lib/pickFiles";
 import { fillTemplate } from "@/utils/format";
@@ -87,6 +90,28 @@ function useUploader(onUpload: Upload) {
 function useTl() {
   const { t } = useLanguage();
   return (k: string) => t(`admin.works.editor.landing.${k}`);
+}
+
+/** 사람이 적거나 올린 것이 하나라도 있는가 — 종류 · 배치처럼 기본값인 칸은 세지 않는다 */
+const PRESET_KEYS = new Set(["id", "kind", "at"]);
+export function hasContent(v: unknown): boolean {
+  if (typeof v === "string") return v.trim() !== "";
+  if (Array.isArray(v)) return v.some(hasContent);
+  if (v && typeof v === "object") return Object.entries(v).some(([k, x]) => !PRESET_KEYS.has(k) && hasContent(x));
+  return false;
+}
+
+/** 지우기 — 되돌릴 방법이 없어, 내용이 있으면 먼저 묻는다. 비어 있으면 바로 지운다 */
+function useConfirmRemove() {
+  const tl = useTl();
+  const openModal = useModalStore((s) => s.openModal);
+  return (what: "Section" | "Item", target: unknown, remove: () => void) => {
+    if (!hasContent(target)) { remove(); return; }
+    openModal(
+      <ModalConfirm desc={tl(`remove${what}Confirm`)} confirmText={tl("remove")} danger onConfirm={remove} />,
+      { header: { title: tl(`remove${what}`) }, width: "min(90vw, 400px)" },
+    );
+  };
 }
 
 /** 크게 보기 — 편집기 맨 위의 뷰어 하나를 장면 폼들이 함께 쓴다(그림 · 영상, 여러 장이면 그 묶음을 넘겨 본다) */
@@ -330,6 +355,14 @@ function SceneStrip({ items, lang, onUpload, onChange }: { items: LandingItem[];
   const tl = useTl();
   const [sel, setSel] = useState<number | null>(null);
   const cur = sel !== null && sel < items.length ? sel : null;
+  const confirmRemove = useConfirmRemove();
+  /* 확인을 누를 때의 값으로 지운다 — 묻는 동안 올리던 그림이 끝나 값이 바뀔 수 있다 */
+  const latest = useRef({ items, onChange });
+  useSyncRef(latest, { items, onChange });
+  const removeAt = (at: number) => confirmRemove("Item", items[at], () => {
+    latest.current.onChange(latest.current.items.filter((_, j) => j !== at));
+    setSel(null);
+  });
   return (
     <div className={styles.strip}>
       <div className={styles.tiles}>
@@ -353,7 +386,7 @@ function SceneStrip({ items, lang, onUpload, onChange }: { items: LandingItem[];
             <div className={styles.rowEnd}>
               <IconBtn label={tl("moveLeft")} disabled={cur === 0} onClick={() => { onChange(move(items, cur, cur - 1)); setSel(cur - 1); }}><ArrowLeft size={14} /></IconBtn>
               <IconBtn label={tl("moveRight")} disabled={cur === items.length - 1} onClick={() => { onChange(move(items, cur, cur + 1)); setSel(cur + 1); }}><ArrowRight size={14} /></IconBtn>
-              <IconBtn label={tl("removeItem")} danger onClick={() => { onChange(items.filter((_, j) => j !== cur)); setSel(null); }}><Trash2 size={14} /></IconBtn>
+              <IconBtn label={tl("removeItem")} danger onClick={() => removeAt(cur)}><Trash2 size={14} /></IconBtn>
             </div>
           </div>
           <ItemForm item={items[cur]} lang={lang} onUpload={onUpload} onChange={(next) => onChange(items.map((x, j) => (j === cur ? next : x)))} />
@@ -370,12 +403,13 @@ function isRowToggleClick(e: React.MouseEvent<HTMLElement>): boolean {
 }
 
 function SortableSection({ id, onToggle, children }: { id: string; onToggle: () => void; children: (handle: ReactNode) => ReactNode }) {
+  const { t } = useLanguage();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }}
       className={styles.section} data-dragging={isDragging ? "" : undefined} {...attributes}
       onClick={(e) => { if (isRowToggleClick(e)) onToggle(); }}>
-      {children(<Pressable className={styles.grip} {...listeners} aria-label="Drag to reorder" data-section-grip=""><GripDotsIcon /></Pressable>)}
+      {children(<Pressable className={styles.grip} {...listeners} aria-label={t("admin.common.dragToReorder")} data-section-grip=""><GripDotsIcon /></Pressable>)}
     </li>
   );
 }
@@ -408,6 +442,13 @@ export default function LandingEditor({ value, lang, onUpload, onChange }: {
     if (!over || active.id === over.id) return;
     onChange({ ...value, sections: move(value.sections, ids.indexOf(String(active.id)), ids.indexOf(String(over.id))) });
   };
+  const confirmRemove = useConfirmRemove();
+  const latest = useRef({ value, onChange });
+  useSyncRef(latest, { value, onChange });
+  const removeSection = (s: LandingSection) => confirmRemove("Section", s, () => {
+    const { value: now, onChange: change } = latest.current;
+    change({ ...now, sections: now.sections.filter((x) => x.id !== s.id) });
+  });
   const addSection = () => {
     const id = `s${Date.now().toString(36)}`;
     onChange({ ...value, sections: [...value.sections, { id, title: EMPTY, body: EMPTY, items: [] }] });
@@ -461,7 +502,7 @@ export default function LandingEditor({ value, lang, onUpload, onChange }: {
                           <IconBtn label={tl(isOpen ? "collapse" : "expand")} onClick={() => toggle(s.id)}>
                             <ChevronRight size={14} className={`${styles.chevron}${isOpen ? ` ${styles.chevronOpen}` : ""}`} />
                           </IconBtn>
-                          <IconBtn label={tl("removeSection")} danger onClick={() => onChange({ ...value, sections: value.sections.filter((_, j) => j !== i) })}>
+                          <IconBtn label={tl("removeSection")} danger onClick={() => removeSection(s)}>
                             <Trash2 size={14} />
                           </IconBtn>
                         </div>
@@ -471,7 +512,7 @@ export default function LandingEditor({ value, lang, onUpload, onChange }: {
                             <div className={styles.sectionForm} data-section-panel="">
                               <div className={es.field}>
                                 <span className={es.fieldLabel}>{tl("sectionBody")}</span>
-                                <Textarea value={s.body?.[lang] ?? ""} rows={2} maxHint="basic"
+                                <Textarea aria-label={tl("sectionBody")} value={s.body?.[lang] ?? ""} rows={2} maxHint="basic"
                                   onChange={(v) => setSection(i, { body: { ...(s.body ?? EMPTY), [lang]: v } })} />
                               </div>
                               <div className={es.field}>

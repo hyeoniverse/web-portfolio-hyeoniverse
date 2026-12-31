@@ -183,6 +183,7 @@ function DateInputRow({
   maxDate?: Date;
 }) {
   const { year, month, day, hour, minute } = parseDateStr(dateStr);
+  const { language } = useLanguage();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [timeOpen, setTimeOpen] = useState(false);
 
@@ -209,7 +210,7 @@ function DateInputRow({
             className={styles.pickerBtn}
             onClick={() => setPickerOpen(!pickerOpen)}
             disabled={disabled}
-            aria-label="Open date picker"
+            aria-label={language === "ko" ? "달력 열기" : "Open calendar"}
           >
             <Calendar size={16} strokeWidth={1.5} />
           </Pressable>
@@ -240,7 +241,7 @@ function DateInputRow({
                 className={styles.pickerBtn}
                 onClick={() => setTimeOpen(!timeOpen)}
                 disabled={disabled || !day}
-                aria-label="Open time picker"
+                aria-label={language === "ko" ? "시각 고르기 열기" : "Open time picker"}
               >
                 <Clock size={16} strokeWidth={1.5} />
               </Pressable>
