@@ -165,33 +165,6 @@ function ToolbarMenu({ label, icon, narrow, children }: { label: string; icon: R
      지나 올라오므로, 여기까지 올라온 클릭이면 닫지 않는다 */
   const pressedInsideRef = React.useRef(false);
   const close = () => setOpen(false);
-  const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const bodyRef = React.useRef<HTMLDivElement>(null);
-  /* 키보드로 열었을 때만 초점을 메뉴로 옮긴다 — 마우스로 열면 본문의 커서를 그대로 둔다 */
-  const byKeyboardRef = React.useRef(false);
-  useEffect(() => {
-    if (!open) return;
-    const body = bodyRef;
-    const trigger = triggerRef.current;
-    const raf = byKeyboardRef.current
-      ? requestAnimationFrame(() => body.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus())
-      : 0;
-    return () => {
-      cancelAnimationFrame(raf);
-      /* 초점이 메뉴 안에 있던 채로 닫히면 연 단추로 돌려준다 */
-      if (body.current?.contains(document.activeElement)) trigger?.focus();
-    };
-  }, [open]);
-  /* 메뉴는 body 끝에 그려져 Tab 으로 나가면 엉뚱한 곳에 선다 — 안에서 돈다 */
-  const trapTab = (e: React.KeyboardEvent) => {
-    const body = bodyRef.current;
-    if (e.key !== "Tab" || !body?.contains(e.target as Node)) return;
-    const items = [...body.querySelectorAll<HTMLElement>(FOCUSABLE)];
-    const edge = e.shiftKey ? items[0] : items[items.length - 1];
-    if (e.target !== edge) return;
-    e.preventDefault();
-    (e.shiftKey ? items[items.length - 1] : items[0]).focus();
-  };
   return (
     <Popover
       open={open}
@@ -201,7 +174,7 @@ function ToolbarMenu({ label, icon, narrow, children }: { label: string; icon: R
       sheetTitle={label}
       contentClassName={`${styles.toolbarMore}${narrow ? ` ${styles.toolbarMoreNarrow}` : ""}`}
       trigger={
-        <TBtn ref={triggerRef} onClick={(e) => { byKeyboardRef.current = e.detail === 0; }} square active={open} aria-expanded={open} aria-haspopup="dialog" tooltip={label}>
+        <TBtn square active={open} aria-expanded={open} aria-haspopup="dialog" tooltip={label}>
           {icon}
         </TBtn>
       }
@@ -209,9 +182,7 @@ function ToolbarMenu({ label, icon, narrow, children }: { label: string; icon: R
       <ControlSizeScope size="sm">
       <FieldVariantScope variant={null}>
       <div
-        ref={bodyRef}
         className={styles.toolbarMoreBody}
-        onKeyDown={trapTab}
         data-lenis-prevent
         onMouseDownCapture={() => {
           pressedInsideRef.current = true;

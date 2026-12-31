@@ -21,6 +21,7 @@ import styles from "./AdminEditorShell.module.css";
 import type { AdminEditorShellProps, RevisionMetaGroup } from "./types";
 import { formatTime, formatStatusTime, lineDiff, wordDiff, isImageUrl, isUrl } from "./utils";
 import Pressable from "@/components/ui/Pressable";
+import { wrapTab } from "@/lib/focusScope";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { fillTemplate } from "@/utils/format";
 import Badge from "@/components/ui/Badge";
@@ -124,11 +125,25 @@ export default function AdminEditorShell({
       wide.removeEventListener("change", schedule);
     };
   }, [sidebar]);
+  /* 서랍 — 열면 초점이 안(닫기 단추)으로 들어가 안에서 돌고, 안에 있던 채로 닫히면 연 단추로 돌아온다 */
+  const sidebarToggleRef = useRef<HTMLButtonElement>(null);
+  const sidebarCloseRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!sidebarOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSidebarOpen(false); };
+    const drawer = sidebarRef.current;
+    const toggle = sidebarToggleRef.current;
+    sidebarCloseRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as Node;
+      /* 서랍에서 연 확인 창 · 메뉴의 Esc 는 그것만 닫는다 */
+      if (e.key === "Escape" && (target === document.body || drawer?.contains(target))) setSidebarOpen(false);
+      wrapTab(e, drawer);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (drawer?.contains(document.activeElement)) toggle?.focus({ preventScroll: true });
+    };
   }, [sidebarOpen]);
   const hasSchedule = !!scheduledAt;
   const canSchedule = !!onScheduledChange;
@@ -751,6 +766,7 @@ export default function AdminEditorShell({
           {/* 속성 패널 여닫기 — 패널이 옆에 서지 못하는 좁은 화면에서만 보인다(CSS). 첫 줄 오른쪽 끝 */}
           {sidebar && (
             <Button
+              ref={sidebarToggleRef}
               variant="ghost"
               className={styles.sidebarToggle}
               onClick={() => setSidebarOpen((v) => !v)}
@@ -1231,6 +1247,8 @@ export default function AdminEditorShell({
             ref={sidebarRef}
             id="editor-properties"
             className={`${styles.sidebar}${sidebarOpen ? ` ${styles.sidebarOpen}` : ""}`}
+            role={sidebarOpen ? "dialog" : undefined}
+            aria-modal={sidebarOpen || undefined}
             aria-label={t("admin.common.editorProperties")}
             data-lenis-prevent
           >
@@ -1250,6 +1268,7 @@ export default function AdminEditorShell({
                 </Button>
               )}
               <Button
+                ref={sidebarCloseRef}
                 variant="ghost"
                 shape="circle"
                 className={styles.sidebarClose}
