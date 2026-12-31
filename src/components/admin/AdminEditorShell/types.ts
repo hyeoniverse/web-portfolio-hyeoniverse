@@ -117,8 +117,6 @@ export interface AdminEditorShellProps {
   sidebar?: ReactNode;
   /** 속성 패널 맨 아래에 고정한 줄 — 칸은 이 줄 위에서만 스크롤된다. closeDrawer 는 좁은 화면의 서랍을 닫는다 */
   sidebarFooter?: (closeDrawer: () => void) => ReactNode;
-  /** 2단 아래 전체 폭 — 갤러리 · 팀원처럼 넓어야 편한 칸. sidebar 가 있을 때만 의미가 있다 */
-  wide?: ReactNode;
   /** 커버 배너 — topBar 위 최상단(전역 nav 바로 아래)에 렌더. 이게 있으면 페이지가 커버를 지나 스크롤되며 topBar 가 sticky 로 붙음. */
   coverSlot?: ReactNode;
   /** 예약 발행 값 — ISO string 또는 null. */

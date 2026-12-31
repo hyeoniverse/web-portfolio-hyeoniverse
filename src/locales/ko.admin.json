@@ -1643,6 +1643,7 @@
         "additionalInfo": "추가 정보 입력",
         "title": "제목",
         "titlePlaceholder": "작업 제목",
+        "titleRequired": "제목을 입력하세요.",
         "number": "번호",
         "year": "연도",
         "subtitle": "부제목",

@@ -1643,6 +1643,7 @@
         "additionalInfo": "Additional info",
         "title": "Title",
         "titlePlaceholder": "Work Title",
+        "titleRequired": "Enter a title.",
         "number": "Number",
         "year": "Year",
         "subtitle": "Subtitle",

@@ -10,11 +10,6 @@
   margin-top: var(--spacing-64);
 }
 
-/* 본문 열의 첫 섹션(제목 · 부제 · 설명)은 상단 바 바로 아래 — 위 여백을 줄인다 */
-.section:first-child {
-  margin-top: var(--spacing-8);
-}
-
 /* 속성 패널 — 홈 고정 확인란과 주소 · 기간 · 성격 · 분류 칸을 세로로 */
 .properties {
   display: flex;
@@ -36,68 +31,6 @@
 /* contribRoleGroup 들을 너비 따라 multi-col 로 분배.
    auto-fill: 빈 track 유지 → 1 개일 때도 stretch 하지 않고 일정 너비.
    280px 미만 → 1 col, 280~560 → 2 col, 560+ → 3+ col */
-
-/* 섹션 머리 — 속성 패널 제목과 같은 작은 대문자 라벨. 예전 headline 크기는 섹션마다 크기가 달라 보였다 */
-.sectionTitle {
-  font: var(--font-label-md);
-  color: var(--text-secondary);
-  padding-bottom: var(--spacing-8);
-  border-bottom: var(--border-light);
-}
-
-/* 섹션 타이틀 + 보조 hint 가 같은 라인. 타이틀은 좌측, hint 는 우측 부드러운 톤 */
-.sectionTitleRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-16);
-  padding-bottom: var(--spacing-8);
-  border-bottom: var(--border-light);
-}
-
-.sectionTitleRow .sectionTitle {
-  padding-bottom: 0;
-  border-bottom: none;
-  flex-shrink: 0;
-}
-
-.row3 {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-24);
-  align-items: start;
-}
-
-@media (width > 768px) {
-  .row3 {
-    grid-template-columns: var(--grid-columns-3);
-  }
-}
-
-/* Textarea 공통 컴포넌트의 .textarea base style (border-strong) 보다 specificity 높아야
- * override 됨 → compound selector (0,2,0) 사용 */
-/* 적는 칸은 밑줄(docs/editor-ui.md 2-1) — 아래 선 하나가 경계(대비 3:1 인 control 색). 초점이면 진해진다 */
-.section .fieldTextarea {
-  padding: var(--spacing-8) 0;
-  border: none;
-  border-bottom: var(--border-control);
-  border-radius: 0;
-  background: transparent;
-  font: var(--font-body-md);
-  color: var(--text-primary);
-  outline-color: transparent;
-  /* 높이 조절 손잡이는 공통 Textarea 가 그린다 — 여기서 resize 를 또 주면 손잡이가 두 개 겹친다 */
-  min-height: 100px;
-  transition: border-color var(--duration-fast) var(--ease-standard);
-}
-
-.section .fieldTextarea:focus {
-  border-bottom-color: var(--text-primary);
-}
-
-.fieldTextarea::placeholder {
-  color: var(--text-tertiary);
-}
 
 /* ── Tech input row — Select + + 버튼 캡슐 그룹 (contribAddRow 동일 패턴).
  * overflow: hidden 안 함 → Select dropdown (portal 이지만 positioning 영향) 정상 표시 */
@@ -141,15 +74,6 @@
   min-width: var(--control-height-md);
   width: var(--control-height-md);
   height: calc(var(--control-height-md) - 2px);
-}
-
-/* 추가 정보 — 머리(제목 + 보기 전환) 아래에 고른 보기(요약+시트 · 카드 · 표) */
-.extraSections {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-24);
-  margin-top: var(--spacing-64);
-  margin-bottom: var(--spacing-64);
 }
 
 /* 요약 카드의 미리보기 — 기술 · 팀원 · 링크는 작은 칩, 관련 글은 제목 줄 */

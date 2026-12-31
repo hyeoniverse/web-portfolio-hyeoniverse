@@ -460,12 +460,12 @@ export default function LandingEditor({ value, lang, onUpload, onChange }: {
     <ViewerContext.Provider value={openViewer}>
     <div className={styles.editor}>
       <div className={es.field}>
-        <span className={es.fieldLabel}>{tl("hero")}</span>
+        <h2 className={es.sectionTitle}>{tl("hero")}</h2>
         <SceneStrip items={value.hero} lang={lang} onUpload={onUpload} onChange={(hero) => onChange({ ...value, hero })} />
       </div>
 
       <div className={es.field}>
-        <span className={es.fieldLabel}>{tl("sections")}</span>
+        <h2 className={es.sectionTitle}>{tl("sections")}</h2>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={ids} strategy={verticalListSortingStrategy}>
             <ol className={styles.sections}>

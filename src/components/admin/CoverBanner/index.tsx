@@ -42,15 +42,13 @@ interface CoverBannerProps {
   /** 위치 조정 저장 시 호출 (DB 반영) — 주지 않으면 위치 조정 단추를 그리지 않는다 */
   onPositionChange?: (position: number) => void;
   onZoomChange?: (zoom: number) => void;
-  /** 커버가 없을 때 빈 띠 대신 작은 단추 한 줄로 그린다 — 제목 바로 위에 둔다 */
-  compact?: boolean;
-  /** compact 줄 끝에 함께 놓는 시작 동작(템플릿 삽입) */
+  /** 커버가 없을 때의 단추 줄 끝에 함께 놓는 시작 동작(템플릿 삽입) */
   extraAction?: { label: string; icon: ReactNode; onClick: () => void };
 }
 
 /**
  * 커버 배너 + 페이지 이모지.
- * 에디터 콘텐츠 최상단(title 위)에 렌더되어 full-width 배너를 제공.
+ * - 커버가 있으면 전체 폭 배너(상단 바 위), 없으면 작은 단추 한 줄(제목 바로 위). 자리는 부르는 쪽이 정한다.
  * - 컨트롤은 hover 시에만 노출 (subtle).
  * - 커버는 기존 cover_image / image 필드를 그대로 편집 (별도 저장 없음).
  */
@@ -64,7 +62,6 @@ export default function CoverBanner({
   zoom: zoomProp = 1,
   onPositionChange,
   onZoomChange,
-  compact = false,
   extraAction,
 }: CoverBannerProps) {
   const { t } = useLanguage();
@@ -221,7 +218,7 @@ export default function CoverBanner({
     />
   );
 
-  if (compact && !hasCover) {
+  if (!hasCover) {
     return (
       <div className={styles.compact}>
         {emoji && onEmojiChange && (
@@ -257,13 +254,10 @@ export default function CoverBanner({
   }
 
   return (
-    /* 커버가 없으면 "커버 추가" 단추를 늘 보인다 — 빈 띠 위에 hover 해야만 나타나면 찾을 수 없다 */
-    <div className={`${styles.wrap}${reposition ? ` ${styles.wrapRepositioning}` : ""}${hasCover ? "" : ` ${styles.wrapEmpty}`}`}>
+    <div className={`${styles.wrap}${reposition ? ` ${styles.wrapRepositioning}` : ""}`}>
       {/* ── 커버 배너 ── */}
       <div
-        className={`${styles.banner}${hasCover ? "" : ` ${styles.bannerEmpty}`}${
-          reposition ? ` ${styles.bannerRepositioning}` : ""
-        }`}
+        className={`${styles.banner}${reposition ? ` ${styles.bannerRepositioning}` : ""}`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -271,8 +265,7 @@ export default function CoverBanner({
       >
         {/* key 를 주소로 — 커버를 바꾸면 요소를 새로 만든다. 사파리는 mask 가 걸린 배너 안의 <img> 가 src 만
             바뀌면 다시 그리지 않아, 새 커버를 올려도 예전 그림이 남았다 */}
-        {hasCover &&
-          (isVideoUrl(cover) ? (
+        {isVideoUrl(cover) ? (
             <video
               key={cover}
               className={styles.media}
@@ -294,7 +287,7 @@ export default function CoverBanner({
               alt={t("editor.cover.label")}
               draggable={false}
             />
-          ))}
+          )}
 
         {/* 위치 조정 모드 안내 힌트 */}
         {reposition && (
@@ -303,7 +296,7 @@ export default function CoverBanner({
 
       </div>
 
-      {/* ── 커버 단추 (오른쪽 아래, hover · 빈 커버면 늘) ──
+      {/* ── 커버 단추 (오른쪽 아래, hover) ──
           배너 밖에 둔다 — 배너는 아래로 흐려지는 mask 를 쓰는데, mask 가 걸린 조상 안에서는 backdrop-filter 가
           보이지 않는다. 유리판 알약 하나에 단추를 모아 밝은 커버 · 어두운 커버 어디서나 읽히게 한다.
           단추는 작은 높이(sm)로 묶는다 — 편집 화면 전체의 md 범위를 여기서만 줄인다 */}
@@ -360,7 +353,7 @@ export default function CoverBanner({
                 placement="bottom-end"
                 /* 불투명 패널 — 반투명(glass)이면 뒤의 상단 막대 단추가 비쳐 겹쳐 보였다. 여백은 패널 안(.menu)이 맡는다 */
                 variant="solid"
-                sheetTitle={hasCover ? t("editor.cover.change") : t("editor.cover.add")}
+                sheetTitle={t("editor.cover.change")}
                 trigger={
                   <Button
                     variant="ghost"
@@ -369,15 +362,14 @@ export default function CoverBanner({
                     className={styles.ctrlBtn}
                     icon={<ImageIcon size={14} strokeWidth={2} />}
                   >
-                    {hasCover ? t("editor.cover.change") : t("editor.cover.add")}
+                    {t("editor.cover.change")}
                   </Button>
                 }
               >
                 {coverMenu}
               </Popover>
 
-              {/* 커버가 있을 때만 위치 조정 진입 */}
-              {hasCover && onPositionChange && (
+              {onPositionChange && (
                 <Button
                   variant="ghost"
                   shape="capsule"
@@ -396,15 +388,13 @@ export default function CoverBanner({
 
       {/* ── 페이지 이모지 ── */}
       {onEmojiChange && (
-      <div className={`${styles.emojiRow}${hasCover ? "" : ` ${styles.emojiRowNoCover}`}`}>
+      <div className={styles.emojiRow}>
         <div className={styles.emojiAnchor}>
           {/* 단일 버튼 — emoji 유무에 따라 내용만 바뀌도록(엘리먼트 유지) 해서
               active→normal frost transition 이 끊기지 않게 */}
           <Pressable noTapScale
             ref={emojiBtnRef}
-            className={`${styles.emojiBtn}${emoji ? "" : ` ${styles.addEmojiBtn}`}${
-              hasCover ? ` ${styles.emojiBtnOverlay}` : ""
-            }${emojiOpen ? ` ${styles.emojiBtnActive}` : ""}`}
+            className={`${styles.emojiBtn} ${styles.emojiBtnOverlay}${emoji ? "" : ` ${styles.addEmojiBtn}`}${emojiOpen ? ` ${styles.emojiBtnActive}` : ""}`}
             onClick={() => setEmojiOpen(true)}
             title={emoji ? t("editor.cover.changeIcon") : t("editor.cover.addIcon")}
           >

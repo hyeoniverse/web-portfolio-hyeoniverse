@@ -1014,55 +1014,23 @@ export default function PostEditor({ post }: PostEditorProps) {
 
   /* 본문과 상관없는 섹션은 JSX 를 메모해 두고, 쓰는 값이 바뀔 때만 다시 만든다(#877). 본문을 칠 때마다 폼이 바뀌어
      편집 화면 전체를 다시 그렸다. 폼 값은 본문을 뺀 metaForm 으로 읽어, 본문만 바뀐 렌더에서는 의존성이 그대로다 */
-  const metaSection = useMemo(() => (
-    <div className={styles.meta}>
-      {/* title + slug + 예약 발행 — 컴팩트 그룹 (gap 작게) */}
-      <div className={styles.titleGroup}>
-        <div className={es.field} data-seo="title" data-required="title">
-          <EditorTitleInput
-            inputRef={titleInputRef}
-            className={styles.titleInput}
-            value={metaForm[titleKey]}
-            onChange={(v) => updateField(titleKey, v)}
-            invalid={titleFieldError}
-            placeholder={te("titlePlaceholder")}
-            aria-label={te("title")}
-            aria-describedby={titleFieldError ? "post-title-error" : undefined}
-            maxLength={POST_TITLE_MAX}
-          />
-          {(titleFieldError || metaForm[titleKey].length >= TITLE_COUNT_FROM) && (
-            <div className={styles.titleNote}>
-              {titleFieldError && <span id="post-title-error" className={styles.fieldError}>{te("titleRequired")}</span>}
-              {metaForm[titleKey].length >= TITLE_COUNT_FROM && (
-                <span className={`${styles.titleCount}${metaForm[titleKey].length >= POST_TITLE_MAX ? ` ${styles.fieldError}` : ""}`}>
-                  {metaForm[titleKey].length}/{POST_TITLE_MAX}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-
-      </div>
-
-      {/* AI 요약 — 글 머리에 보이는 요약 상자라 본문 위에 둔다(작업물 편집기와 같다). 요약(excerpt)과 다른 값이고,
-          손으로 쓰지 않고 다시 만들기로만 바뀐다. 저장한 글에서만 만들 수 있어 그 전에는 두지 않는다 */}
-      {(isEdit || hasSavedId) && (
-      <div className={es.field}>
-        <AiSummaryField
-          value={editorLang === "ko" ? savedSummary.ko : savedSummary.en}
-          lang={editorLang}
-          onRegenerate={serviceStatus.aiSummary ? handleGenerateSummary : undefined}
-          busy={generatingSummary}
-          unavailable={!serviceStatus.loading && !serviceStatus.aiSummary ? te("generateSummaryDisabled") : undefined}
+  const titleValue = metaForm[titleKey];
+  const headSection = useMemo(() => (
+    <div className={es.head}>
+      <div className={es.field} data-seo="title" data-required="title">
+        <EditorTitleInput
+          inputRef={titleInputRef}
+          value={titleValue}
+          onChange={(v) => updateField(titleKey, v)}
+          error={titleFieldError ? te("titleRequired") : undefined}
+          placeholder={te("titlePlaceholder")}
+          aria-label={te("title")}
+          maxLength={POST_TITLE_MAX}
+          countFrom={TITLE_COUNT_FROM}
         />
       </div>
-      )}
-
     </div>
-  ), [
-    metaForm, te, titleFieldError, titleKey, updateField,
-    editorLang, savedSummary, isEdit, hasSavedId, serviceStatus.aiSummary, serviceStatus.loading, handleGenerateSummary, generatingSummary,
-  ]);
+  ), [te, titleFieldError, titleKey, titleValue, updateField]);
 
   /* 상단 고정 — 속성 패널 맨 위에 선다 */
   const pinToggle = useMemo(() => (
@@ -1075,7 +1043,7 @@ export default function PostEditor({ post }: PostEditorProps) {
   ), [metaForm.is_pinned, te, updateField]);
 
   /* 속성 패널 — 검색 · 공유에 쓰이는 칸만(SEO 점검 항목: 주소 · 분류 · 요약 · 태그 · 커버). 본문 옆 열(넓은 화면) 또는 서랍(좁은 화면).
-     그 밖(고정 · 작성자 · 시리즈 · 관련 프로젝트 · AI 요약 · GitHub)은 본문 아래 extraSection */
+     AI 요약은 요약과 견줘 볼 수 있게 같은 패널 끝에 둔다. 그 밖(작성자 · 시리즈 · 관련 프로젝트 · GitHub)은 본문 아래 추가 정보 */
   const propertiesSection = useMemo(() => (
     <div className={styles.properties}>
       {/* 상단 고정 — 목록 노출 설정이라 속성 패널 맨 위에 */}
@@ -1163,14 +1131,26 @@ export default function PostEditor({ post }: PostEditorProps) {
         excerptKey={excerptKey}
         tag={tag}
       />
+
+      {/* AI 요약 — 요약(excerpt)과 다른 값이고, 손으로 쓰지 않고 다시 만들기로만 바뀐다. 저장한 글에서만 만들 수 있어 그 전에는 두지 않는다 */}
+      {(isEdit || hasSavedId) && (
+        <AiSummaryField
+          value={editorLang === "ko" ? savedSummary.ko : savedSummary.en}
+          lang={editorLang}
+          onRegenerate={serviceStatus.aiSummary ? handleGenerateSummary : undefined}
+          busy={generatingSummary}
+          unavailable={!serviceStatus.loading && !serviceStatus.aiSummary ? te("generateSummaryDisabled") : undefined}
+        />
+      )}
     </div>
   ), [
     allTagSuggestions, categories, categoryCustomMode, excerptKey, firstLeafKo, handleCoverUpload,
     isManagedCat, language, metaForm, pinToggle, setForm, showErrors, tag, tagDescriptions, te, updateField,
+    editorLang, savedSummary, isEdit, hasSavedId, serviceStatus.aiSummary, serviceStatus.loading, handleGenerateSummary, generatingSummary,
   ]);
 
   /* 본문 아래 "추가 정보" — 작업물 편집기와 같은 요약 카드(ExtraSummary). 카드를 누르면 그 편집기가 아래에 펼쳐진다.
-     검색 · 공유에 쓰이지 않는 글 속성: 작성자 · GitHub · 시리즈 · 관련 프로젝트 (AI 요약은 본문 위 metaSection) */
+     검색 · 공유에 쓰이지 않는 글 속성: 작성자 · GitHub · 시리즈 · 관련 프로젝트 */
   /* 작성자 (복수 선택) — site.config authors 에서 선택. 비면 리더뷰에서 기본 작성자 표시 */
   const authorsField = (
         <div className={es.row}>
@@ -1377,7 +1357,6 @@ export default function PostEditor({ post }: PostEditorProps) {
   const bodyBlank = BLANK_BODY.test(form[contentKey]);
   const coverBanner = useMemo(() => (
     <CoverBanner
-      compact
       cover={metaForm.cover_image}
       onCoverChange={(url) => updateField("cover_image", url)}
       onUpload={handleCoverUpload}
@@ -1460,14 +1439,7 @@ export default function PostEditor({ post }: PostEditorProps) {
       }}
       sidebar={propertiesSection}
       sidebarFooter={seoBadge}
-      wide={
-        /* 추가 정보는 넓어야 편해 속성 패널 옆이 아니라 2단 아래 전체 폭에 둔다(작업물 편집기와 같다) */
-        <div className={styles.extraSections}>
-          <h2 className={styles.extraTitle}>{te("additionalInfo")}</h2>
-          <ExtraSummary items={extraItems} open={extraOpenKey} onOpenChange={setExtraOpenKey} />
-        </div>
-      }
-      coverSlot={hasCover ? coverBanner : <div className={styles.noCover} />}
+      coverSlot={hasCover ? coverBanner : <div className={es.noCover} />}
     >
       {presenceOthers > 0 && (
         <div className={styles.presenceBanner} role="status">
@@ -1478,7 +1450,7 @@ export default function PostEditor({ post }: PostEditorProps) {
         </div>
       )}
       {!hasCover && coverBanner}
-      {metaSection}
+      {headSection}
 
       <div className={styles.editorSection}>
         {contentFieldError && <p className={styles.fieldError} role="alert">{te("contentRequired")}</p>}
@@ -1507,6 +1479,7 @@ export default function PostEditor({ post }: PostEditorProps) {
       {/* ── 첨부 이미지 패널 — 본문에 넣은(또는 뺐다 되돌릴) 이미지가 있을 때만 ── */}
       {editorImages.length > 0 && imagesSection}
 
+      <ExtraSummary title={te("additionalInfo")} items={extraItems} open={extraOpenKey} onOpenChange={setExtraOpenKey} />
     </AdminEditorShell>
     {/* 초안 복원 모달 확인 동안 사용자 인터랙션 차단 — 모달이 늦게 떠도 그 사이 편집/이동 못하게 */}
     {!revisionsLoaded && (

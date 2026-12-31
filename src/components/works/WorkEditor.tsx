@@ -628,69 +628,51 @@ export default function WorkEditor({ work }: WorkEditorProps) {
   const editableLanding = useMemo(() => asEditableLanding(form.landing), [form.landing]);
   const landingValue = useMemo(() => editableLanding ?? landingOf(workFormToProject(form)), [editableLanding, form]);
 
-  /* Basic Info — 필수 (title, year, category) + 선택 (collapsible) */
-  const basicInfoSection = useMemo(() => (
-    <div className={styles.section}>
-      {/* ── 필수 ── 제목 + 부제목 + slug 묶음 */}
+  const titleError = showErrors && !reqTitle.trim();
+  /* 머리 — 제목, 그 아래 부제목 · 역할(랜딩 첫 화면에 제목과 함께 나온다) */
+  const headSection = useMemo(() => (
+    <div className={es.head}>
       <div className={es.field} data-required="title" id="work-title">
-        <label htmlFor="work-title-input" className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && !reqTitle.trim() ? ` ${es.fieldLabelError}` : ""}`}>{tw("title")}</label>
         <EditorTitleInput
-          id="work-title-input"
           inputRef={titleInputRef}
           value={titleValue}
           onChange={(v) => updateField(titleKey, v)}
-          invalid={showErrors && !reqTitle.trim()}
+          error={titleError ? tw("titleRequired") : undefined}
           placeholder={tw("titlePlaceholder")}
+          aria-label={tw("title")}
         />
       </div>
 
-      {/* 부제목 — 제목 바로 아래 */}
-      <div className={es.field}>
-        <div className={es.fieldLabelRow}>
-          <label htmlFor="work-subtitle" className={es.fieldLabel}>{tw("subtitle")}</label>
-          <span className={es.fieldHint}>{tw("subtitleHint")}</span>
+      <div className={es.row}>
+        <div className={es.field}>
+          <div className={es.fieldLabelRow}>
+            <label htmlFor="work-subtitle" className={es.fieldLabel}>{tw("subtitle")}</label>
+            <span className={es.fieldHint}>{tw("subtitleHint")}</span>
+          </div>
+          <SubtitleInput
+            id="work-subtitle"
+            value={subtitleValue}
+            onChange={(v) => updateField(`subtitle${suf}`, v)}
+            placeholder={tw("subtitlePlaceholder")}
+          />
         </div>
-        <SubtitleInput
-          id="work-subtitle"
-          value={subtitleValue}
-          onChange={(v) => updateField(`subtitle${suf}`, v)}
-          placeholder={tw("subtitlePlaceholder")}
-        />
-      </div>
 
-      {/* 설명 — 기본 정보의 하위 항목, 선택 입력보다 위 */}
-      <div className={es.field} id="work-description">
-        <div className={es.fieldLabelRow}>
-          <span id="work-description-label" className={es.fieldLabel}>{tw("description")}</span>
-          <span className={es.fieldHint}>{tw("descriptionHint")}</span>
+        <div className={es.field} id="work-role">
+          <div className={es.fieldLabelRow}>
+            <label htmlFor="work-role-input" className={es.fieldLabel}>{tw("role")}</label>
+          </div>
+          <input
+            id="work-role-input"
+            className={es.fieldInput}
+            type="text"
+            value={roleValue}
+            onChange={(e) => updateField(`role${suf}`, e.target.value)}
+            placeholder={tw("rolePlaceholder")}
+          />
         </div>
-        <Textarea
-          aria-labelledby="work-description-label"
-          textareaClassName={styles.fieldTextarea}
-          value={descriptionValue}
-          onChange={(v) => updateField(`description${suf}`, v)}
-          placeholder={tw("descPlaceholder")}
-          rows={3}
-          maxHint="basic"
-        />
-      </div>
-
-      {/* 내 역할 — 랜딩 머리 · 목록 카드에 나온다 */}
-      <div className={es.field} id="work-role">
-        <label htmlFor="work-role-input" className={es.fieldLabel}>{tw("role")}</label>
-        <input
-          id="work-role-input"
-          className={es.fieldInput}
-          type="text"
-          value={roleValue}
-          onChange={(e) => updateField(`role${suf}`, e.target.value)}
-          placeholder={tw("rolePlaceholder")}
-        />
       </div>
     </div>
-  ), [
-    descriptionValue, reqTitle, roleValue, showErrors, subtitleValue, suf, titleKey, titleValue, tw, updateField,
-  ]);
+  ), [roleValue, subtitleValue, suf, titleError, titleKey, titleValue, tw, updateField]);
 
   // 홈 Selected Works 핀 — 켜면 홈 랭킹 최상단 (posts 편집기 pinToggle 미러). 속성 패널 맨 위에 선다
   const pinToggle = useMemo(() => (
@@ -873,9 +855,23 @@ export default function WorkEditor({ work }: WorkEditorProps) {
         </div>
       </div>
 
+      {/* 설명 — 글의 요약처럼 목록 카드 · 검색 결과에 쓰여 분류 아래에 둔다 */}
+      <div className={es.field} id="work-description">
+        <span id="work-description-label" className={es.fieldLabel}>{tw("description")}</span>
+        <Textarea
+          aria-labelledby="work-description-label"
+          textareaClassName={es.fieldTextarea}
+          value={descriptionValue}
+          onChange={(v) => updateField(`description${suf}`, v)}
+          placeholder={tw("descPlaceholder")}
+          rows={3}
+          maxHint="basic"
+        />
+        <span className={es.fieldHint}>{tw("descriptionHint")}</span>
+      </div>
     </div>
   ), [
-    coverField, srcBadge, categoryCustomMode, editorLang, form.categories_en, form.categories_ko,
+    coverField, descriptionValue, suf, srcBadge, categoryCustomMode, editorLang, form.categories_en, form.categories_ko,
     form.nature_en, form.nature_ko, form.slug, form.year,
     natureCustomMode, naturePresets, pinToggle, primaryLang,
     showErrors, tw, updateField, worksCategories,
@@ -925,7 +921,6 @@ export default function WorkEditor({ work }: WorkEditorProps) {
   const techSection = useMemo(() => (
     /* id — SEO 체크리스트의 "태그" 항목이 여기로 옮겨 온다 */
     <div className={styles.section} id="work-tech">
-      <h2 className={styles.sectionTitle}>{tw("techStack")}</h2>
       <p className={styles.extraHint}>{tw("techHint")}</p>
       <div className={es.field}>
         {techAddRow}
@@ -945,7 +940,6 @@ export default function WorkEditor({ work }: WorkEditorProps) {
   /* Links */
   const linksSection = useMemo(() => (
     <div className={styles.section}>
-      <h2 className={styles.sectionTitle}>{tw("links")}</h2>
       <p className={styles.extraHint}>{tw("linksHint")}</p>
       {/* 한 줄에 하나 — [아이콘 · 이름 | 주소]. 이름 칸 폭이 같아 두 주소 칸의 시작이 맞는다 */}
       <div className={styles.linkRows}>
@@ -1006,8 +1000,8 @@ export default function WorkEditor({ work }: WorkEditorProps) {
   const seoCategories = editorLang === "ko" ? form.categories_ko : form.categories_en;
   const seoBadge = (closeDrawer: () => void) => {
     const goTo = (id: SeoCheckId) => {
-      /* 제목 · 설명 · 기술은 본문 쪽에 있다 — 앞을 가리는 서랍(좁은 화면)을 닫고 간다 */
-      if (id === "title" || id === "excerpt" || id === "tags") closeDrawer();
+      /* 제목 · 기술은 본문 쪽에 있다 — 앞을 가리는 서랍(좁은 화면)을 닫고 간다 */
+      if (id === "title" || id === "tags") closeDrawer();
       const fieldId = id === "excerpt" ? "work-description" : id === "cover" ? "work-image" : id === "tags" ? "work-tech" : `work-${id}`;
       const show = () => {
         const el = document.getElementById(fieldId);
@@ -1034,6 +1028,16 @@ export default function WorkEditor({ work }: WorkEditorProps) {
       />
     );
   };
+
+  /* 커버 배너 — 커버가 있으면 상단 바 위, 없으면 제목 위 작은 단추(글 편집 화면과 같다) */
+  const hasCover = !!form.image.trim();
+  const coverBanner = (
+    <CoverBanner
+      cover={form.image}
+      onCoverChange={(url) => updateField("image", url)}
+      onUpload={() => handleImageUpload()}
+    />
+  );
 
   return (
     <>
@@ -1084,16 +1088,10 @@ export default function WorkEditor({ work }: WorkEditorProps) {
       }}
       sidebar={propertiesSection}
       sidebarFooter={seoBadge}
-      coverSlot={
-        /* 커버 배너 + 페이지 이모지 — topBar 위 최상단(전역 nav 바로 아래) */
-        <CoverBanner
-          cover={form.image}
-          onCoverChange={(url) => updateField("image", url)}
-          onUpload={() => handleImageUpload()}
-        />
-      }
+      coverSlot={hasCover ? coverBanner : <div className={es.noCover} />}
     >
-      {basicInfoSection}
+      {!hasCover && coverBanner}
+      {headSection}
 
       {/* 랜딩 페이지 — 속성 열 옆 본문 열에(아래 전체 폭에 두면 짧은 기본 정보 옆이 크게 비었다). 추가 정보도 같은 열에 두어
           2단의 끝이 멀리 있으므로, 섹션을 여닫아 높이가 바뀌어도 붙어 따라오는 속성 열이 밀리지 않는다 */}
@@ -1106,11 +1104,7 @@ export default function WorkEditor({ work }: WorkEditorProps) {
         />
       </div>
 
-      {/* ── 추가 정보 — 요약 카드 한 줄 + 누른 항목의 편집기가 그 아래에 펼쳐진다 ── */}
-      <div className={styles.extraSections}>
-        <h2 className={styles.sectionTitle}>{tw("additionalInfo")}</h2>
-        <ExtraSummary items={extraItems} open={extraOpenKey} onOpenChange={setExtraOpenKey} />
-      </div>
+      <ExtraSummary title={tw("additionalInfo")} items={extraItems} open={extraOpenKey} onOpenChange={setExtraOpenKey} />
     </AdminEditorShell>
     {/* 초안 복원 모달 확인 동안 사용자 인터랙션 차단 */}
     {!revisionsLoaded && (

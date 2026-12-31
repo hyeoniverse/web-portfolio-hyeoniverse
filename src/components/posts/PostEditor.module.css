@@ -16,51 +16,10 @@
 }
 .presenceBanner svg { flex-shrink: 0; }
 
-/* Meta fields — open, breathing */
-/* 본문 열 머리 — 제목 하나. 주소 · 분류 같은 칸은 속성 패널로 옮겨, 예전 아래 테두리는 제목 밑줄과 겹쳤다 */
-.meta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-24);
-  /* 제목 → 본문은 묶음 → 묶음 40 (docs/editor-ui.md 2-4) */
-  margin: var(--spacing-8) 0 var(--spacing-40);
-}
-
-/* title + slug + 예약 발행 묶음 — meta 의 spacing-xl gap 보다 작게 (관련 필드라 가까이) */
-.titleGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-12);
-}
-
-/* 제목 — 넓은 화면에서는 공개 글의 제목과 같은 크기 */
-.titleGroup .titleInput {
-  font: var(--font-headline-lg);
-}
-
-.titleNote {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--spacing-16);
-}
-
-.titleCount {
-  margin-left: auto;
-  font: var(--font-body-xs);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
-}
-
-.fieldError,
-.titleCount.fieldError {
+.fieldError {
   margin-block: 0;
   font: var(--font-body-sm);
   color: var(--text-accent);
-}
-
-/* 커버가 없을 때 — 고정된 전역 nav 만큼 비워 상단 바가 그 아래에서 시작한다 */
-.noCover {
-  height: calc(var(--header-height) + var(--spacing-16));
 }
 
 /* 속성 패널 — SEO 칸(주소 · 분류 · 요약 · 태그 · 커버)을 세로로 */
@@ -69,31 +28,6 @@
   flex-direction: column;
   /* 칸 → 칸 24 (docs/editor-ui.md 2-4) — 예전엔 4 에 칸마다 덧댄 여백이라 4 · 16 · 20 으로 들쭉날쭉했다 */
   gap: var(--spacing-24);
-}
-
-/* 적는 칸은 밑줄(docs/editor-ui.md 2-1) — 아래 선 하나가 경계(대비 3:1 인 control 색). 초점이면 진해진다 */
-.excerptInput {
-  padding: var(--spacing-8) 0;
-  border: none;
-  border-bottom: var(--border-control);
-  border-radius: 0;
-  background: transparent;
-  font: var(--font-body-md);
-  color: var(--text-primary);
-  outline-color: transparent;
-  resize: vertical;
-  min-height: 100px;
-  max-height: 200px;
-  overflow-y: auto;
-}
-
-
-.meta .excerptInput:focus {
-  border-color: var(--text-primary);
-}
-
-.excerptInput::placeholder {
-  color: var(--text-tertiary);
 }
 
 /* Content group (category & series) */
@@ -186,21 +120,6 @@
 .authorEmpty {
   font: var(--font-body-sm);
   color: var(--text-tertiary);
-}
-
-/* ── 본문 아래 추가 정보 — 작업물 편집기(.extraSections)와 같은 요약 카드. 검색 · 공유에 쓰이지 않는 글 속성 ── */
-.extraSections {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-24);
-  margin-top: var(--spacing-64);
-  margin-bottom: var(--spacing-64);
-}
-
-.extraTitle {
-  margin: 0;
-  font: var(--font-title-sm);
-  color: var(--text-primary);
 }
 
 /* 요약 카드의 미리보기 — 작성자 · 순서 · GitHub 는 작은 칩, 시리즈 · 관련 프로젝트는 제목 줄, AI 요약은 두 줄 */
@@ -539,9 +458,3 @@
    (CSS Modules 의 pure-selector 규칙 때문에 attr+element 단독 selector 불가) */
 
 /* ── Shortcuts modal content ── */
-
-@media (width > 768px) {
-  .titleGroup .titleInput {
-    font: var(--font-headline-2xl);
-  }
-}

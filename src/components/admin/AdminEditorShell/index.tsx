@@ -71,7 +71,6 @@ export default function AdminEditorShell({
   coverSlot,
   sidebar,
   sidebarFooter,
-  wide,
   scheduledAt,
   onScheduledChange,
   minScheduledDate,
@@ -1263,7 +1262,7 @@ export default function AdminEditorShell({
               {isEdit && onDelete && (
                 <Button
                   variant="ghost"
-                  className={`${styles.toolBtn} ${styles.sidebarDelete}`}
+                  className={`${styles.toolBtn} ${styles.toolBtnDanger} ${styles.sidebarDelete}`}
                   onClick={requestDelete}
                   disabled={deleting}
                   soundDisabled
@@ -1290,7 +1289,6 @@ export default function AdminEditorShell({
           {sidebarOpen && <div className={styles.sidebarScrim} onClick={() => setSidebarOpen(false)} aria-hidden />}
         </div>
       ) : children}
-      {sidebar && wide && <div className={styles.wide}>{wide}</div>}
     </div>
     </FieldVariantScope>
     </ControlSizeScope>
