@@ -2776,7 +2776,7 @@
         "description": "설명"
       },
       "previewPage": {
-        "noData": "미리보기 데이터가 없습니다. 에디터에서 Preview 버튼을 눌러주세요."
+        "noData": "미리보기 데이터가 없습니다. 에디터에서 미리보기 버튼을 눌러주세요."
       },
       "calendarManager": {
         "usagePostsMany": "글 {{n}}",

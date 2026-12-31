@@ -151,7 +151,15 @@
   min-width: 0;
 }
 
+/* 옆 단추들이 자리를 다 써도 이름은 줄지 않는다 — 좁은 화면에서 "저장"이 한 글자씩 세로로 꺾였다 */
 .barLabel {
+  flex: none;
+  white-space: nowrap;
+  /* 단추가 두 줄이 되면 첫 줄에 맞춘다 */
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-height-md);
   font: var(--font-label-xs);
   color: var(--text-tertiary);
 }

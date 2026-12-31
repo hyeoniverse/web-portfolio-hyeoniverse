@@ -9,12 +9,15 @@
 .trafficHeader {
   display: flex;
   align-items: center;
+  /* 좁은 화면은 기간 선택이 제목 아래 줄로 내려간다 — 한 줄에 두면 제목이 "트래 / 픽"으로 꺾였다 */
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--spacing-16);
   margin-bottom: var(--spacing-32);
 }
 
 .trafficTitle {
+  flex: none;
   font: var(--font-headline-xl);
   color: var(--text-primary);
   margin: 0;
