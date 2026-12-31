@@ -190,8 +190,14 @@ export default function AdminEditorShell({
         onClick={onSaveDraft}
         disabled={saving || !isDirty}
         soundDisabled
+        aria-label={saving ? undefined : labels.saveDraft}
       >
-        {saving ? labels.saving : labels.saveDraft}
+        {saving ? labels.saving : (
+          <>
+            <span className={styles.draftShort}>{labels.saveDraftShort ?? labels.saveDraft}</span>
+            <span className={styles.draftFull}>{labels.saveDraft}</span>
+          </>
+        )}
       </Button>
       {/* 미발행 글은 별도 발행 버튼 숨김 — 저장 버튼(+발행 여부 모달)으로 발행 일원화 (hidePublish) */}
       {!hidePublish && (canSchedule ? (
@@ -203,7 +209,7 @@ export default function AdminEditorShell({
             disabled={saving || (isEdit && published && !isDirty && !hasSchedule)}
             soundDisabled
           >
-            {hasSchedule && <CalendarClock size={12} />}
+            {hasSchedule && <CalendarClock size={12} className={styles.scheduleIcon} />}
             {publishLabel}
           </Button>
           <Popover
