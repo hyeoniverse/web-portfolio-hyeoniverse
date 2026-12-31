@@ -34,6 +34,8 @@ interface EditorLabels {
   view?: string;
   saving: string;
   saveDraft: string;
+  /** 상단 바가 아주 좁을 때 보이는 짧은 이름. 스크린리더에는 saveDraft 로 읽힌다 */
+  saveDraftShort?: string;
   update: string;
   publish: string;
   revert?: string;

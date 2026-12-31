@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useSyncRef } from "@/hooks/useSyncRef";
 import { useStateFromProp } from "@/hooks/useStateFromProp";
-import { Languages, MessageSquareMore, RotateCcw, Undo2, Clock, ChevronLeft, ChevronRight, Trash2, ChevronDown, CalendarClock, CalendarX, Loader2, ExternalLink, PanelRight, X } from "@/components/icons";
+import { Languages, MessageSquareMore, RotateCcw, Undo2, Clock, ChevronLeft, ChevronRight, Trash2, ChevronDown, CalendarClock, CalendarX, Loader2, ExternalLink, PanelRight, X, MoreHorizontal, Eye } from "@/components/icons";
 import DateTimePicker from "@/components/ui/DatePicker/DateTimePicker";
 import { useLenis } from "@/providers/LenisProvider";
 import { useModalStore } from "@/stores/modalStore";
@@ -11,7 +11,7 @@ import Button from "@/components/ui/Button";
 import BackLink from "@/components/ui/BackLink";
 import LinkedText from "@/components/ui/LinkedText";
 import Checkbox from "@/components/ui/Checkbox";
-import Popover, { type PopoverPlacement } from "@/components/ui/Popover";
+import Popover, { MenuItem, MenuDivider, type PopoverPlacement } from "@/components/ui/Popover";
 import Tooltip from "@/components/ui/Tooltip";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import StatusBadge from "@/components/ui/StatusBadge/StatusBadge";
@@ -173,14 +173,16 @@ export default function AdminEditorShell({
   ) => (
     <>
       {onPreview && (
-        <Button
-          variant="outline"
-          className={styles.saveBtn}
-          onClick={onPreview}
-          soundDisabled
-        >
-          {labels.preview ?? "Preview"}
-        </Button>
+        <span className={styles.wideOnly}>
+          <Button
+            variant="outline"
+            className={styles.saveBtn}
+            onClick={onPreview}
+            soundDisabled
+          >
+            {labels.preview ?? "Preview"}
+          </Button>
+        </span>
       )}
       <Button
         variant="outline"
@@ -188,8 +190,14 @@ export default function AdminEditorShell({
         onClick={onSaveDraft}
         disabled={saving || !isDirty}
         soundDisabled
+        aria-label={saving ? undefined : labels.saveDraft}
       >
-        {saving ? labels.saving : labels.saveDraft}
+        {saving ? labels.saving : (
+          <>
+            <span className={styles.draftShort}>{labels.saveDraftShort ?? labels.saveDraft}</span>
+            <span className={styles.draftFull}>{labels.saveDraft}</span>
+          </>
+        )}
       </Button>
       {/* 미발행 글은 별도 발행 버튼 숨김 — 저장 버튼(+발행 여부 모달)으로 발행 일원화 (hidePublish) */}
       {!hidePublish && (canSchedule ? (
@@ -201,7 +209,7 @@ export default function AdminEditorShell({
             disabled={saving || (isEdit && published && !isDirty && !hasSchedule)}
             soundDisabled
           >
-            {hasSchedule && <CalendarClock size={12} />}
+            {hasSchedule && <CalendarClock size={12} className={styles.scheduleIcon} />}
             {publishLabel}
           </Button>
           <Popover
@@ -321,8 +329,18 @@ export default function AdminEditorShell({
   const currentSnapshot = viewingRevision !== null ? getCurrentSnapshot?.(revisionLang) : undefined;
   const [statusTime, setStatusTime] = useState("");
   const [showRetranslate, setShowRetranslate] = useState(false);
+  const [showMore, setShowMore] = useState(false);
   const [isSelectMode, setIsSelectMode] = useState(false);
   const [selectedRevisions, setSelectedRevisions] = useState<Set<number>>(new Set());
+  /** 저장 기록을 여닫는다 — 열 때마다 목록부터 보이게 고르기 · 자세히 보기 상태를 비운다 */
+  const toggleRevisions = (next: boolean) => {
+    setShowRevisions(next);
+    if (next) {
+      setViewingRevision(null);
+      setIsSelectMode(false);
+      setSelectedRevisions(new Set());
+    }
+  };
   const revDragStart = useRef<number | null>(null);
   const revDragAdding = useRef(true);
   useEffect(() => {
@@ -412,6 +430,80 @@ export default function AdminEditorShell({
         .finally(() => setDetailLoading(false));
     }
   }, [viewingRevision, revisionLang]);
+
+  /** 좁은 화면의 ⋯ 메뉴 — 넓은 화면에서 단추로 늘어놓는 보조 동작(.wideOnly)을 모은다.
+   *  기록 · 재번역은 넓은 화면과 같은 Popover 를 연다. 좁은 화면에서는 시트라 트리거가 숨어 있어도 자리가 어긋나지 않는다 */
+  const renderMoreMenu = () => {
+    const showDelete = !sidebar && isEdit && !!onDelete;
+    const showRevert = !!onRevert && isDirty;
+    const canRetranslate = (!!onRetranslate || retranslateDisabled) && !!retranslateOptions;
+    const canSummarize = !!onGenerateSummary || aiSummaryDisabled;
+    if (!onPreview && !revisions && !showRevert && !canRetranslate && !canSummarize && !showDelete) return null;
+    const busy = retranslating || generatingSummary;
+    return (
+      <span className={styles.narrowOnly}>
+        <Popover
+          open={showMore}
+          onOpenChange={setShowMore}
+          placement="bottom-end"
+          menu
+          sheetTitle={t("admin.common.actions")}
+          trigger={
+            <Button
+              variant="ghost"
+              shape="circle"
+              aria-label={t("admin.common.actions")}
+              aria-expanded={showMore}
+              aria-busy={busy}
+              soundDisabled
+              icon={busy ? <Loader2 size={16} className={styles.spinIcon} /> : <MoreHorizontal size={16} />}
+            />
+          }
+        >
+          {({ close }) => (
+            <>
+              {onPreview && (
+                <MenuItem icon={<Eye size={14} />} label={labels.preview ?? "Preview"} onClick={() => { close(); onPreview(); }} />
+              )}
+              {revisions && (
+                <MenuItem
+                  icon={<Clock size={14} />}
+                  label={labels.revisionHistory ?? "History"}
+                  trailing={<span className={styles.menuCount}>{revisions.length}</span>}
+                  onClick={() => { close(); toggleRevisions(true); }}
+                />
+              )}
+              {showRevert && (
+                <MenuItem icon={<RotateCcw size={14} />} label={labels.revert ?? "Revert"} disabled={saving} onClick={() => { close(); onRevert(); }} />
+              )}
+              {canRetranslate && (
+                <MenuItem
+                  icon={<Languages size={14} />}
+                  label={retranslateDisabled ? (labels.retranslateDisabled ?? "API key not configured") : (labels.retranslate ?? "Retranslate")}
+                  disabled={saving || retranslateDisabled}
+                  onClick={() => { close(); setShowRetranslate(true); }}
+                />
+              )}
+              {canSummarize && (
+                <MenuItem
+                  icon={<MessageSquareMore size={14} />}
+                  label={aiSummaryDisabled ? (labels.generateSummaryDisabled ?? "API key not configured") : (labels.generateSummary ?? "Generate AI Summary")}
+                  disabled={saving || generatingSummary || aiSummaryDisabled}
+                  onClick={() => { close(); onGenerateSummary?.(); }}
+                />
+              )}
+              {showDelete && (
+                <>
+                  <MenuDivider />
+                  <MenuItem icon={<Trash2 size={14} />} label={labels.delete} danger disabled={deleting} onClick={() => { close(); requestDelete(); }} />
+                </>
+              )}
+            </>
+          )}
+        </Popover>
+      </span>
+    );
+  };
 
   /** revision meta group 한 개 렌더 — items 모드 vs fields 모드 분기. */
   const renderMetaGroup = (group: RevisionMetaGroup) => {
@@ -656,7 +748,8 @@ export default function AdminEditorShell({
 
         {/* ── 오른쪽: 상태 알림 + 두 묶음, 사이에 세로선 하나
                언어 [KO|EN · 번역 · 요약] │ 저장 [기록 · 되돌리기(고쳤을 때) · 미리보기 · 임시저장 · 저장]
-               보기(↗)는 왼쪽 발행 상태 옆, 삭제는 속성 패널 맨 아래로 나눴다 ── */}
+               보기(↗)는 왼쪽 발행 상태 옆, 삭제는 속성 패널 맨 아래로 나눴다
+               좁은 화면(≤768)은 KO|EN · 임시저장 · 저장만 두고 나머지(.wideOnly)는 ⋯ 메뉴로 모은다 ── */}
         <div className={styles.topBarActions}>
           {(status || error) && (
             <span className={error ? styles.errorBanner : statusType === "success" ? styles.successBanner : styles.statusBanner}>
@@ -670,11 +763,13 @@ export default function AdminEditorShell({
             <span className={styles.barLabel}>{t("admin.common.barGroupLang")}</span>
             <div className={styles.actionGroupAi}>
             <LanguageToggle lang={editorLang} onLangChange={onEditorLangChange} size="sm" />
+            <span className={styles.wideOnly}>
             {(onRetranslate || retranslateDisabled) && retranslateOptions && (
               <Popover
                 open={showRetranslate}
                 onOpenChange={setShowRetranslate}
                 placement="bottom-start"
+                menu
                 contentClassName={styles.retranslateDropdown}
                 sheetTitle={labels.retranslate ?? "Retranslate"}
                 trigger={
@@ -694,26 +789,10 @@ export default function AdminEditorShell({
               >
                 {({ close }) => (
                   <>
-                    <Pressable noTapScale
-                      className={styles.retranslateItem}
-                      onClick={() => {
-                        onRetranslate?.();
-                        close();
-                      }}
-                    >
-                      {labels.retranslateAll ?? "All"}
-                    </Pressable>
+                    <MenuItem label={labels.retranslateAll ?? "All"} onClick={() => { onRetranslate?.(); close(); }} />
+                    <MenuDivider />
                     {retranslateOptions.map((opt) => (
-                      <Pressable noTapScale
-                        key={opt.key}
-                        className={styles.retranslateItem}
-                        onClick={() => {
-                          onRetranslate?.([opt.key]);
-                          close();
-                        }}
-                      >
-                        {opt.label}
-                      </Pressable>
+                      <MenuItem key={opt.key} label={opt.label} onClick={() => { onRetranslate?.([opt.key]); close(); }} />
                     ))}
                   </>
                 )}
@@ -732,6 +811,7 @@ export default function AdminEditorShell({
                 />
               </Tooltip>
             )}
+            </span>
             </div>
             </div>
           </div>
@@ -740,18 +820,12 @@ export default function AdminEditorShell({
           <div className={styles.barGroup}>
             <span className={styles.barLabel}>{t("admin.common.barGroupSave")}</span>
             <div className={styles.saveGroup}>
+              <span className={styles.wideOnly}>
               {/* 기록 — 저장해 온 판들 */}
               {revisions && (
                 <Popover
                   open={showRevisions}
-                  onOpenChange={(next) => {
-                    setShowRevisions(next);
-                    if (next) {
-                      setViewingRevision(null);
-                      setIsSelectMode(false);
-                      setSelectedRevisions(new Set());
-                    }
-                  }}
+                  onOpenChange={toggleRevisions}
                   placement="bottom-end"
                   contentRef={dropdownRef}
                   contentClassName={`${styles.revisionDropdown} ${viewingRevision !== null ? styles.revisionDropdownWide : ""}`}
@@ -1122,7 +1196,9 @@ export default function AdminEditorShell({
                   <Button variant="ghost" shape="circle" onClick={requestDelete} disabled={deleting} aria-label={labels.delete} soundDisabled icon={<Trash2 size={14} />} />
                 </Tooltip>
               )}
+              </span>
               {renderSaveGroup(showSchedule, setShowSchedule)}
+              {renderMoreMenu()}
             </div>
           </div>
         </div>

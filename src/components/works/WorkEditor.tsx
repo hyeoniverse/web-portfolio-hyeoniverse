@@ -580,6 +580,7 @@ export default function WorkEditor({ work }: WorkEditorProps) {
       view: tw("viewPost"),
       saving: tw("saving"),
       saveDraft: tw("saveDraft"),
+      saveDraftShort: tw("saveDraftShort"),
       update: tw("update"),
       publish: tw("publish"),
       revert: tw("revert"),

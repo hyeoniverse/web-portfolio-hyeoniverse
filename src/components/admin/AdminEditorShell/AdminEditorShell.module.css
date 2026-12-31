@@ -11,6 +11,7 @@
    position:sticky 가 정상 동작. 커버 아래에 있다가 nav 가 닿으면(top:--header-height) 그대로 핀.
    아래로 스크롤하면 접힘(translateY), 위로 스크롤하면 펼침. */
 .topBar {
+  container: editor-top-bar / inline-size;
   position: sticky;
   /* 전역 Navigation(고정, top:0, 높이 --header-height) 바로 아래에 붙음 */
   top: var(--header-height);
@@ -101,7 +102,7 @@
   align-items: center;
   /* 아주 좁으면(뒤로 · 상태 칩 · 확인란이 안 들어가면) 줄을 넘긴다 */
   flex-wrap: wrap;
-  gap: var(--spacing-12);
+  gap: var(--spacing-8);
   width: 100%;
   min-width: 0;
 }
@@ -118,7 +119,7 @@
   /* 한 줄에 안 들어가면 오른쪽 정렬로 줄을 넘긴다 — nowrap 이면 오른쪽 정렬 줄에서 왼쪽 화면 밖으로 밀렸다 */
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--spacing-8);
+  gap: var(--spacing-4);
   min-width: 0;
   max-width: 100%;
 }
@@ -131,12 +132,33 @@
   align-items: center;
   flex: 1;
   min-width: 0;
-  justify-content: flex-end;
+  justify-content: space-between;
 }
 
-/* 상단 막대 묶음 사이 세로선 — 세 묶음(언어 · 문서 · 저장) 사이에만, 모두 같은 모양.
-   예전에는 삭제 앞 선은 화면 폭에 따라 보였다 안 보였다 했고, 언어 토글은 묶음 밖에 따로 있었다 */
+/* 좁은 화면은 자주 쓰는 것(언어 · 임시저장 · 저장)만 한 줄에 두고 나머지는 ⋯ 메뉴로 모은다.
+   단추 · 묶음 이름 · 세로선을 모두 늘어놓으면 상단 바가 네 줄이 됐다 */
+.wideOnly {
+  display: none;
+}
+
+.narrowOnly {
+  display: contents;
+}
+
+/* 임시저장 이름 — 320px 화면처럼 단추 줄에 자리가 모자라면 짧은 이름을 보인다 */
+.draftFull {
+  display: none;
+}
+
+/* ⋯ 메뉴의 저장 기록 개수 */
+.menuCount {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+
+/* 상단 막대 묶음 사이 세로선 — 언어 | 저장. 좁은 화면에서는 숨긴다 */
 .barDivider {
+  display: none;
   align-self: center;
   height: var(--size-16);
   margin-inline: var(--spacing-4);
@@ -151,7 +173,15 @@
   min-width: 0;
 }
 
+/* 옆 단추들이 자리를 다 써도 이름은 줄지 않는다 — "저장"이 한 글자씩 세로로 꺾인다 */
 .barLabel {
+  flex: none;
+  white-space: nowrap;
+  /* 단추가 두 줄이 되면 첫 줄에 맞춘다 */
+  align-self: flex-start;
+  display: none; /* 좁은 화면에서는 숨긴다 */
+  align-items: center;
+  height: var(--control-height-md);
   font: var(--font-label-xs);
   color: var(--text-tertiary);
 }
@@ -161,7 +191,7 @@
 .saveBtn,
 .publishBtn {
   height: var(--control-height-md);
-  padding: 0 var(--spacing-16);
+  padding: 0 var(--spacing-8);
   font-weight: 500;
 }
 
@@ -190,6 +220,41 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+/* 예약 발행 단추의 달력 아이콘 — 좁은 화면에서는 윗줄 배지로 예약임을 알 수 있어 숨긴다 */
+.publishMainBtn .scheduleIcon {
+  display: none;
+}
+
+@container editor-top-bar (width > 480px) {
+  .publishMainBtn .scheduleIcon {
+    display: block;
+  }
+}
+
+/* 320px 화면보다 넓으면 이름을 다 쓰고 간격 · 단추 여백도 한 단계 넓힌다 */
+@container editor-top-bar (width > 340px) {
+  .draftShort {
+    display: none;
+  }
+
+  .draftFull {
+    display: inline;
+  }
+
+  .navGroup {
+    gap: var(--spacing-12);
+  }
+
+  .saveGroup {
+    gap: var(--spacing-8);
+  }
+
+  .saveBtn,
+  .publishBtn {
+    padding-inline: var(--spacing-12);
+  }
 }
 
 /* ── Schedule popover content ── */
@@ -1185,28 +1250,6 @@
   min-width: 120px;
 }
 
-.retranslateItem {
-  display: block;
-  width: 100%;
-  padding: var(--row-padding-md);
-  border: none;
-  background: transparent;
-  font: var(--font-body-sm);
-  color: var(--text-primary);
-  text-align: left;
-}
-
-@media (hover: hover) {
-  .retranslateDropdown .retranslateItem:hover {
-    background: var(--bg-tertiary);
-  }
-}
-
-.retranslateItem:first-child {
-  font-weight: 600;
-  border-bottom: var(--border-light);
-}
-
 /* ── Editor Header ── */
 /* ── 편집 화면 단추(docs/editor-ui.md 2-10) — 칸 옆 · 폼 아래의 작은 동작. 높이 28(sm), 글자 label-sm, 아이콘 14 ──
    보조(toolBtn): 옅은 테두리 알약 + 먹색 글자. 지우기는 같은 알약에 toolBtnDanger(올리면 강조색).
@@ -1273,6 +1316,28 @@
 
   .topBarActions {
     gap: var(--spacing-8);
+    justify-content: flex-end;
+  }
+
+  .wideOnly {
+    display: contents;
+  }
+
+  .narrowOnly {
+    display: none;
+  }
+
+  .saveBtn,
+  .publishBtn {
+    padding-inline: var(--spacing-16);
+  }
+
+  .barLabel {
+    display: inline-flex;
+  }
+
+  .barDivider {
+    display: block;
   }
 
   .row {
@@ -1357,8 +1422,28 @@
 }
 
 /* 첫 줄(뒤로 · 상태) 오른쪽 끝 — 좁은 화면에서 줄을 하나 더 쓰지 않게 */
+/* 남은 자리가 아이콘 + 글자보다 좁으면 글자가 둘째 줄로 넘어가 가려지고 아이콘만 남는다.
+   언어 · 발행 상태에 따라 남는 폭이 달라 정해진 폭으로는 나눌 수 없다 */
 .sidebarToggle {
+  flex: 1 1 var(--control-height-md);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: max-content;
+  min-width: var(--control-height-md);
   margin-left: auto;
+  padding-inline: var(--spacing-8);
+  overflow: hidden;
+}
+
+.sidebarToggle > * {
+  height: 100%;
+}
+
+@media (width > 768px) {
+  .sidebarToggle {
+    flex: none;
+    padding-inline: var(--spacing-16);
+  }
 }
 
 .sidebarHead {

@@ -952,6 +952,7 @@ export default function PostEditor({ post }: PostEditorProps) {
       view: te("viewPost"),
       saving: te("saving"),
       saveDraft: te("saveDraft"),
+      saveDraftShort: te("saveDraftShort"),
       update: te("update"),
       publish: te("publish"),
       revert: te("revert"),
