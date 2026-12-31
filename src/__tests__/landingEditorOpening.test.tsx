@@ -52,6 +52,16 @@ describe("랜딩 편집기의 첫 장면 줄", () => {
     expect(screen.getAllByRole("listitem")[0].contains(document.activeElement)).toBe(true);
   });
 
+  it("접으면 안의 단추와 입력칸은 초점을 받지 않는다", () => {
+    render(<Harness hero={[frame("/a.webp")]} />);
+    fireEvent.click(firstRow().getByRole("button", { name: EXPAND }));
+    const remove = firstRow().getByRole("button", { name: /장면 지우기|removeItem$/ });
+    expect(remove.closest("[inert]")).toBeNull();
+    fireEvent.click(firstRow().getByRole("button", { name: /접기|collapse$/ }));
+    expect(remove.isConnected).toBe(true);
+    expect(remove.closest("[inert]")).not.toBeNull();
+  });
+
   it("여러 장이면 고를 때까지 폼을 열지 않는다", () => {
     render(<Harness hero={[frame("/a.webp"), frame("/b.webp")]} />);
     fireEvent.click(firstRow().getByRole("button", { name: EXPAND }));

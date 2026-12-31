@@ -1383,6 +1383,16 @@
   }
 }
 
+/* 손가락으로 누를 때 — 모양은 두고 누르는 높이만 위아래로 넓힌다(28 → 42) */
+@media (pointer: coarse) {
+  .toolBtn::after,
+  .toolBtnPrimary::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--spacing-8) * -1) 0;
+  }
+}
+
 /* 본문 편집기 높이 손잡이 — 편집기 바로 아래 붙는다(구획 안 칸 사이 24 를 거둬 편집기 테두리에 닿게) */
 .editorResize {
   margin-top: calc(var(--spacing-24) * -1);

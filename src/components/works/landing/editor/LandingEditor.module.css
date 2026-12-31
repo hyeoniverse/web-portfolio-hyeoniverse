@@ -26,6 +26,7 @@
 }
 
 .iconBtn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -48,6 +49,25 @@
 
 .iconBtn:disabled {
   opacity: var(--opacity-disabled);
+}
+
+/* 손가락으로 누를 때 — 모양은 두고 누르는 범위만 넓힌다. 옆 단추와의 틈(8)은 반씩 나눠 겹치지 않게 한다 */
+@media (pointer: coarse) {
+  .iconBtn::after,
+  .grip::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--spacing-4) * -1);
+  }
+
+  .sectionActions .iconBtn::after,
+  .formHead .iconBtn::after {
+    inset: calc(var(--spacing-8) * -1) calc(var(--spacing-4) * -1);
+  }
+
+  .grip::after {
+    inset: calc(var(--spacing-8) * -1) calc(var(--spacing-8) * -1) calc(var(--spacing-8) * -1) calc(var(--spacing-12) * -1);
+  }
 }
 
 /* 접힘 › · 펼침 ⌄ */
@@ -174,6 +194,7 @@
 }
 
 .grip {
+  position: relative;
   justify-content: center;
   color: var(--text-tertiary);
   cursor: grab;
@@ -271,6 +292,7 @@
   width: 40px;
   height: 28px;
   overflow: hidden;
+  border: var(--border-light); /* 흰 그림이 배경에 묻히지 않게 */
   border-radius: var(--radius-mark);
   background: var(--bg-tertiary);
 }

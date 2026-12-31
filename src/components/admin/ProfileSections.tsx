@@ -727,7 +727,8 @@ function SortableList<T>({
    reflow와 sync 안 맞아 다음 항목이 늦게 내려가는 현상을 회피.
    - 펼칠 때: scrollHeight 측정 → height: <px> 로 transition → 종료 후 auto
    - 접을 때: 현재 px → 0 으로 transition
-   - 트랜지션 동안 overflow:hidden 유지, 종료 후 overflow:visible (popover escape) */
+   - 트랜지션 동안 overflow:hidden 유지, 종료 후 overflow:visible (popover escape)
+   - 접힌 내용은 문서에 남으므로 inert 로 초점 · 보조기기에서 뺀다 */
 export function ExpandablePanel({ open, className, children }: {
   open: boolean;
   className: string;
@@ -767,7 +768,7 @@ export function ExpandablePanel({ open, className, children }: {
     }
   }, [open]);
 
-  return <div ref={ref} className={className}><div>{children}</div></div>;
+  return <div ref={ref} className={className}><div inert={!open}>{children}</div></div>;
 }
 
 /* ── Sortable Row wrapper (reused by all sections) ── */
