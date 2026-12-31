@@ -33,6 +33,44 @@
   gap: var(--spacing-12);
 }
 
+/* 제목 — 넓은 화면에서는 공개 글의 제목과 같은 크기. 긴 제목은 공개 글처럼 줄을 바꿔 다 보인다 */
+.titleGroup .titleInput {
+  display: block;
+  field-sizing: content;
+  overflow: hidden;
+  resize: none;
+  font: var(--font-headline-lg);
+}
+
+.titleNote {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+}
+
+.titleCount {
+  margin-left: auto;
+  font: var(--font-body-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.fieldError,
+.titleCount.fieldError {
+  margin-block: 0;
+  font: var(--font-body-sm);
+  color: var(--text-accent);
+}
+
+/* 커버가 없을 때 — 고정된 전역 nav 만큼 비워 상단 바가 그 아래에서 시작한다 */
+.noCover {
+  height: calc(var(--header-height) + var(--spacing-16));
+}
+
+.seoSection {
+  margin-top: var(--spacing-24);
+}
+
 /* 속성 패널 — SEO 칸(주소 · 분류 · 요약 · 태그 · 커버)을 세로로 */
 .properties {
   display: flex;
@@ -424,44 +462,31 @@
   gap: var(--spacing-24);
 }
 
-/* ── Editor wrap (resizable) ── */
-.editorWrap {
+.editorPage {
+  /* stacking context — 도구 막대(z:var(--z-index-float))를 가둬 상단 바 아래로. 없으면 막대가 상단 바 위로 올라온다 */
   position: relative;
-  /* stacking context — 내부 .toolbar(z:var(--z-index-float)) 를 가둬 fixed topBar(frost) 아래로.
-     없으면 툴바 z 가 root 로 올라가 topBar blur 가 안 먹음 */
   z-index: 0;
-  display: flex;
-  flex-direction: column;
-  /* 기본 높이 — 한 화면에서 본문이 충분히 보이게. 아래 손잡이(ResizeHandle)로 끌어 바꾼다 */
-  height: 78vh;
-  min-height: 320px;
-  overflow: hidden;
-  opacity: 1;
-  transition: opacity var(--duration-fast) var(--ease-standard);
 }
 
+/* 본문 편집기를 불러오는 동안 — 도구 막대 한 줄과 글 몇 줄. 막대 높이와 본문 여백을 실제와 맞춰 다 불러와도 밀리지 않게 */
 .editorSkeletonFrame {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  border: var(--border-light);
-  border-radius: var(--radius-surface);
-  overflow: hidden;
+  min-height: 50svh;
 }
 
 .editorSkeletonToolbar {
   display: flex;
-  gap: var(--spacing-8);
-  padding: var(--spacing-8);
-  background: var(--bg-tertiary);
+  align-items: center;
+  gap: var(--spacing-16);
+  height: calc(var(--control-height-sm) + var(--spacing-16));
 }
 
 .editorSkeleton {
-  flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-16);
-  padding: var(--spacing-24);
+  padding: var(--spacing-24) 0;
 }
 
 .editorSkeletonBar {
@@ -472,19 +497,9 @@
   animation: editorBarPulse var(--_editorBarPulse-duration) var(--ease-standard) infinite;
 }
 
-.editorSkeletonToolbar .editorSkeletonBar {
-  border-radius: var(--radius-control);
-  background: var(--bg-secondary);
-}
-
 @keyframes editorBarPulse {
   0%, 100% { opacity: 0.4; }
   50% { opacity: 0.8; }
-}
-
-.editorWrap > * {
-  flex: 1;
-  min-height: 0;
 }
 
 /* 첨부 이미지 패널 — 에디터 섹션 아래 별개 영역 */
@@ -495,67 +510,10 @@
 /* SEO 체크리스트 [data-seo] label 스타일은 PostEditor.global.css 로 이동
    (CSS Modules 의 pure-selector 규칙 때문에 attr+element 단독 selector 불가) */
 
-.editorHeaderLeft {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-16);
-}
-
-.editorLabel {
-  font: var(--font-label-sm);
-  color: var(--text-secondary);
-}
-
-.editorLabelError {
-  color: var(--text-accent);
-}
-
-.editorLabelError::after {
-  content: "•";
-  margin-left: var(--spacing-4);
-}
-
-/* 본문 머리의 단추 — 편집 화면의 다른 단추 · 입력과 같은 높이(md) */
-.templateBtn {
-  display: inline-flex;
-  align-items: center;
-  height: var(--control-height-md);
-  padding: 0 var(--control-padding-inline-md);
-  border: var(--border-strong);
-  border-radius: var(--radius-control);
-  background: transparent;
-  font: var(--font-body-sm);
-  color: var(--text-primary);
-}
-
-@media (hover: hover) {
-  .editorHeaderLeft .templateBtn:hover {
-    background: var(--bg-inverse);
-    border-color: var(--bg-inverse);
-    color: var(--text-inverse);
-  }
-}
-
-.editorHelpBtn {
-  width: var(--control-height-md);
-  height: var(--control-height-md);
-  flex-shrink: 0;
-  border-radius: var(--radius-full);
-  border: var(--border-strong);
-  background: transparent;
-  font: var(--font-label-sm);
-  color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-@media (hover: hover) {
-  .editorHeaderLeft .editorHelpBtn:hover {
-    background: var(--bg-inverse);
-    border-color: var(--bg-inverse);
-    color: var(--text-inverse);
-  }
-}
-
 /* ── Shortcuts modal content ── */
+
+@media (width > 768px) {
+  .titleGroup .titleInput {
+    font: var(--font-headline-2xl);
+  }
+}

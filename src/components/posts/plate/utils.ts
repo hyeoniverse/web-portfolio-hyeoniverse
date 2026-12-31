@@ -120,6 +120,35 @@ export const _postLinkExcludeId: { current: string } = { current: "" };
 // 블록 DnD 자동 스크롤 대상 = 에디터 스크롤 컨테이너([data-slate-editor]). PlateEditor 가 마운트 시 채움.
 export const _dndScrollContainer: { current: HTMLElement | null } = { current: null };
 
+// ── 본문 스크롤 ──
+// 본문은 두 가지로 놓인다. 상자(layout="box")면 [data-slate-editor] 가 스스로 스크롤하고, 지면(layout="page")이면
+// 글 길이만큼 늘어나 페이지가 스크롤한다. 스크롤 · 화면 안 판정은 아래 함수로만 구한다.
+
+const scrollsItself = (editorEl: HTMLElement) => /auto|scroll/.test(getComputedStyle(editorEl).overflowY);
+
+/** 본문을 움직이는 스크롤 상자 — 지면이면 문서 전체 */
+export function getEditorScroller(editorEl: HTMLElement): HTMLElement {
+  if (scrollsItself(editorEl)) return editorEl;
+  return (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
+}
+
+/** 도구 막대가 위에 붙었을 때의 아래 끝(화면 좌표) — 붙지 않는 막대면 0 */
+export function getPinnedToolbarBottom(): number {
+  const bar = document.querySelector<HTMLElement>("[data-editor-toolbar]");
+  if (!bar) return 0;
+  const cs = getComputedStyle(bar);
+  return cs.position === "sticky" ? (parseFloat(cs.top) || 0) + bar.offsetHeight : 0;
+}
+
+/** 본문이 실제로 보이는 영역(화면 좌표) — 지면이면 도구 막대 아래부터 화면 끝까지 */
+export function getEditorViewRect(editorEl: HTMLElement): DOMRect {
+  const r = editorEl.getBoundingClientRect();
+  if (scrollsItself(editorEl)) return r;
+  const top = Math.max(r.top, getPinnedToolbarBottom());
+  const bottom = Math.max(top, Math.min(r.bottom, window.innerHeight));
+  return new DOMRect(r.left, top, r.width, bottom - top);
+}
+
 // ── Find & Replace: pure text-match helper ──
 
 export interface FindMatch {

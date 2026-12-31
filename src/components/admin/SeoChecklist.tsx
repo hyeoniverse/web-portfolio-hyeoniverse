@@ -31,9 +31,11 @@ interface SeoChecklistProps {
   /** 항목 클릭 시 호출 — 해당 필드로 스크롤 등의 동작을 부모가 담당 */
   onItemClick?: (id: SeoCheckId) => void;
   className?: string;
+  /** 속성 패널 안에 펼쳐 놓는다 — 주지 않으면 화면 오른쪽 아래에 떠 있는 알약 */
+  inline?: boolean;
 }
 
-export default function SeoChecklist({ data, onItemClick, className }: SeoChecklistProps) {
+export default function SeoChecklist({ data, onItemClick, className, inline = false }: SeoChecklistProps) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   // SSR + 첫 client render 모두 null 을 리턴해 hydration 일치 — mount 후 portal 트리 노출
@@ -110,6 +112,86 @@ export default function SeoChecklist({ data, onItemClick, className }: SeoCheckl
     };
   }, [open]);
 
+  /* 미통과 항목 — prominent */
+  const issueList = issues.length > 0 && (
+    <ul className={styles.panelList}>
+      {issues.map((c) => {
+        const state = c.warn ? "warn" : "fail";
+        const inner = (
+          <>
+            <span className={`${styles.panelIcon} ${styles[`item-${state}`]}`} aria-hidden>
+              {c.warn ? <AlertTriangle size={11} strokeWidth={2.5} /> : <span className={styles.iconDot} />}
+            </span>
+            <span className={styles.panelLabel}>{c.label}</span>
+            {c.hint && <span className={styles.panelHint}>{c.hint}</span>}
+            {onItemClick && <ChevronRight className={styles.panelArrow} size={12} strokeWidth={2} />}
+          </>
+        );
+        return (
+          <li key={c.id}>
+            {onItemClick ? (
+              <Pressable
+                className={`${styles.panelItem} ${styles.panelItemActive}`}
+                onClick={() => { onItemClick(c.id); setOpen(false); }}
+              >
+                {inner}
+              </Pressable>
+            ) : (
+              <div className={styles.panelItem}>{inner}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  /* 통과 항목 — subtle (✓ + 라벨만) */
+  const passedList = passedItems.length > 0 && (
+    <div className={styles.panelPassed}>
+      <span className={styles.panelPassedLabel}>
+        {t("admin.seoChecklist.completed")}
+      </span>
+      <ul className={styles.panelPassedList}>
+        {passedItems.map((c) => {
+          const inner = (
+            <>
+              <Check size={10} strokeWidth={3} className={styles.panelPassedCheck} />
+              <span>{c.label}</span>
+            </>
+          );
+          return (
+            <li key={c.id} className={styles.panelPassedLi}>
+              {onItemClick ? (
+                <Pressable
+                  className={`${styles.panelPassedItem} ${styles.panelPassedBtn}`}
+                  onClick={() => { onItemClick(c.id); setOpen(false); }}
+                >
+                  {inner}
+                </Pressable>
+              ) : (
+                <span className={styles.panelPassedItem}>{inner}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+
+  /* 속성 패널 안 — 떠 있지 않고 다른 칸처럼 이름 아래에 펼쳐 둔다 */
+  if (inline) {
+    return (
+      <section className={`${styles.inline} ${className ?? ""}`} aria-label={t("admin.seoChecklist.heading")}>
+        <div className={styles.inlineHead}>
+          <span>{t("admin.seoChecklist.heading")}</span>
+          <span className={styles.inlineScore}>{passed}/{total}</span>
+        </div>
+        {issueList}
+        {passedList}
+      </section>
+    );
+  }
+
   // body 에 portal 로 렌더해서 부모 stacking context (Lenis transform / mix-blend-mode 등) 우회 —
   // backdrop-filter 가 페이지 전체 콘텐츠를 blur 할 수 있게.
   // SSR + 첫 client render 는 null 로 hydration 통과 → effect 후 portal 마운트
@@ -165,71 +247,8 @@ export default function SeoChecklist({ data, onItemClick, className }: SeoCheckl
                 </div>
               </div>
 
-              {/* 미통과 항목 — prominent */}
-              {issues.length > 0 && (
-                <ul className={styles.panelList}>
-                  {issues.map((c) => {
-                    const state = c.warn ? "warn" : "fail";
-                    const inner = (
-                      <>
-                        <span className={`${styles.panelIcon} ${styles[`item-${state}`]}`} aria-hidden>
-                          {c.warn ? <AlertTriangle size={11} strokeWidth={2.5} /> : <span className={styles.iconDot} />}
-                        </span>
-                        <span className={styles.panelLabel}>{c.label}</span>
-                        {c.hint && <span className={styles.panelHint}>{c.hint}</span>}
-                        {onItemClick && <ChevronRight className={styles.panelArrow} size={12} strokeWidth={2} />}
-                      </>
-                    );
-                    return (
-                      <li key={c.id}>
-                        {onItemClick ? (
-                          <Pressable
-                            className={`${styles.panelItem} ${styles.panelItemActive}`}
-                            onClick={() => { onItemClick(c.id); setOpen(false); }}
-                          >
-                            {inner}
-                          </Pressable>
-                        ) : (
-                          <div className={styles.panelItem}>{inner}</div>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-
-              {/* 통과 항목 — subtle (✓ + 라벨만) */}
-              {passedItems.length > 0 && (
-                <div className={styles.panelPassed}>
-                  <span className={styles.panelPassedLabel}>
-                    {t("admin.seoChecklist.completed")}
-                  </span>
-                  <ul className={styles.panelPassedList}>
-                    {passedItems.map((c) => {
-                      const inner = (
-                        <>
-                          <Check size={10} strokeWidth={3} className={styles.panelPassedCheck} />
-                          <span>{c.label}</span>
-                        </>
-                      );
-                      return (
-                        <li key={c.id} className={styles.panelPassedLi}>
-                          {onItemClick ? (
-                            <Pressable
-                              className={`${styles.panelPassedItem} ${styles.panelPassedBtn}`}
-                              onClick={() => { onItemClick(c.id); setOpen(false); }}
-                            >
-                              {inner}
-                            </Pressable>
-                          ) : (
-                            <span className={styles.panelPassedItem}>{inner}</span>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              )}
+              {issueList}
+              {passedList}
             </motion.div>
           ) : (
             <motion.button

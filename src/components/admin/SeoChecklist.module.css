@@ -368,3 +368,59 @@
 .panelPassedCheck {
   color: var(--text-success);
 }
+
+/* ── 속성 패널 안(inline) — 칸 이름 줄 + 남은 항목 + 끝낸 항목. 면 · 테두리 없이 ── */
+.inline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+}
+
+.inlineHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-8);
+  font: var(--font-label-sm);
+  color: var(--text-secondary);
+}
+
+.inlineScore {
+  font-variant-numeric: tabular-nums;
+}
+
+.inline .panelList {
+  padding: 0;
+}
+
+.inline .panelItem {
+  flex-wrap: wrap;
+  min-height: var(--control-height-md);
+  padding: var(--spacing-4) 0;
+}
+
+.inline .panelLabel {
+  font: var(--font-body-sm);
+}
+
+/* 안내는 이름 아래 줄 — 320 열에서 이름과 한 줄에 두면 이름이 잘린다 */
+.inline .panelHint {
+  order: 1;
+  flex-basis: 100%;
+  padding-left: calc(20px + var(--spacing-8));
+  color: var(--text-secondary);
+  white-space: normal;
+}
+
+.inline .panelPassed {
+  padding: 0;
+  border-top: none;
+}
+
+.inline .panelPassedLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

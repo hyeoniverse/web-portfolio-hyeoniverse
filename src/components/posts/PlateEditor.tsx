@@ -24,7 +24,8 @@ import { detectCodeLanguage } from "./plate/lowlightInstance";
 import { useRecentColors } from "./plate/useRecentColors";
 import { makeColumnsFromDrop, addColumnToGroup, getIndentGroupChildIds } from "./plate/BlockDraggable";
 import NumberInput from "@/components/ui/NumberInput";
-import { _dndScrollContainer } from "./plate/utils";
+import { _dndScrollContainer, getEditorScroller, getPinnedToolbarBottom } from "./plate/utils";
+import { useLenis } from "@/providers/LenisProvider";
 import { useTheme } from "@/providers/ThemeProvider";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { useModalStore } from "@/stores/modalStore";
@@ -50,6 +51,7 @@ import { FloatEdgeAdjust } from "./plate/FloatEdgeAdjust";
 export type { EditorImageInfo, PlateEditorHandle } from "./plate/types";
 import { isInAncestor, getEditorText, _mathEditingSet, _imageUploadFn, _uploadErrorFn } from "./plate/utils";
 import Checkbox from "@/components/ui/Checkbox";
+import Button from "@/components/ui/Button";
 import SelectionCountTip from "./plate/toolbars/SelectionCountTip";
 import { uploadErrorText } from "./plate/uploadErrorText";
 import { columnHasContent, insertColumnAfter, removeColumnAt } from "./plate/columnOps";
@@ -81,7 +83,7 @@ import DateMentionMenu from "./plate/toolbars/DateMentionMenu";
 import PostLinkMenu from "./plate/toolbars/PostLinkMenu";
 import TBtn from "./plate/TBtn";
 import { TblTrash } from "./plate/icons";
-import { ListTodo, Check, ChevronUp, ChevronDown, ChevronRight, Replace, ReplaceAll, ExternalLink, Copy, Columns3, AlignHorizontalSpaceAround, CaseSensitive, CaseUpper, WholeWord, Regex, TextSelect, StretchHorizontal, Sparkles, Type, Eraser, BetweenHorizontalStart, Trash2 } from "@/components/icons";
+import { FilePlus, ListTodo, Check, ChevronUp, ChevronDown, ChevronRight, Replace, ReplaceAll, ExternalLink, Copy, Columns3, AlignHorizontalSpaceAround, CaseSensitive, CaseUpper, WholeWord, Regex, TextSelect, StretchHorizontal, Sparkles, Type, Eraser, BetweenHorizontalStart, Trash2 } from "@/components/icons";
 import Popover, { MenuItem, MenuDivider } from "@/components/ui/Popover";
 import Select from "@/components/ui/Select";
 import CloseButton from "@/components/ui/CloseButton";
@@ -103,7 +105,12 @@ function PlateEditorBody({
   editorRef,
   postLang,
   onHtmlModeChange,
+  layout = "box",
+  onInsertTemplate,
+  onShowShortcuts,
 }: PlateEditorProps & { valueVersion: number }) {
+  const page = layout === "page";
+  const { lenis } = useLenis();
   const { theme } = useTheme();
   const { t, language } = useLanguage();
   const { openModal } = useModalStore();
@@ -402,7 +409,7 @@ function PlateEditorBody({
                     const anchor = editor.api.start(path);
                     const focus = editor.api.end(path);
                     // focus/select 시 브라우저가 selection 으로 스크롤 점프 → 위치 보존 후 복원
-                    const sc = editorEl;
+                    const sc = editorEl && getEditorScroller(editorEl);
                     const prevTop = sc ? sc.scrollTop : 0;
                     editor.tf.focus();
                     editor.tf.select(anchor && focus ? { anchor, focus } : path);
@@ -439,7 +446,7 @@ function PlateEditorBody({
                     const imgPath = [...bpath, ii];
                     const a = editor.api.start(imgPath);
                     const f = editor.api.end(imgPath);
-                    const sc = editorEl;
+                    const sc = editorEl && getEditorScroller(editorEl);
                     const prevTop = sc ? sc.scrollTop : 0;
                     editor.tf.focus();
                     editor.tf.select(a && f ? { anchor: a, focus: f } : imgPath);
@@ -2128,12 +2135,12 @@ function PlateEditorBody({
   const insertMathBlock = useCallback(() => doInsertMath("", "block"), [doInsertMath]);
 
   const editorContainerRef = useRef<HTMLDivElement>(null);
-  // 블록 DnD 자동 스크롤 대상 = 에디터 스크롤 컨테이너([data-slate-editor]). 전체 페이지 스크롤 방지.
+  // 블록 DnD 자동 스크롤 대상 = 본문을 움직이는 스크롤 상자(상자 배치면 본문, 지면 배치면 페이지).
   useEffect(() => {
     let raf = 0;
     const set = () => {
       const el = editorContainerRef.current?.querySelector<HTMLElement>("[data-slate-editor]") ?? null;
-      if (el) _dndScrollContainer.current = el;
+      if (el) _dndScrollContainer.current = getEditorScroller(el);
       else raf = requestAnimationFrame(set);
     };
     set();
@@ -2149,6 +2156,7 @@ function PlateEditorBody({
   const text = getEditorText(editor);
   const charCount = countSpaces ? text.length : text.replace(/\s/g, "").length;
   const wordCount = text.split(/\s+/).filter(Boolean).length;
+  const isBlank = !text && editor.children.length === 1 && editor.children[0]?.type === "p";
 
   // ── Toolbar visibility ──
   // 한 번에 floating bar 는 하나만 — 우선순위로 활성 바 하나를 정하고 나머지는 숨긴다.
@@ -2184,10 +2192,12 @@ function PlateEditorBody({
       : null;
 
   return (
-    <div className={styles.wrapper} data-theme={theme}>
+    <div className={`${styles.wrapper}${page ? ` ${styles.wrapperPage}` : ""}`} data-theme={theme}>
       <Plate editor={editor} onChange={handleChange}>
         <FindBarRectContext.Provider value={findBarRect}>
 
+        {/* 스크롤한 본문이 도구 막대 위, 투명한 상단 바 · 내비게이션 뒤로 비치지 않게 가린다 */}
+        {page && <div className={styles.pageMask} aria-hidden="true" />}
         <MainToolbar
           editor={editor}
           isMac={isMac}
@@ -2202,6 +2212,11 @@ function PlateEditorBody({
           onAddAudio={addAudio}
           onInsertMath={insertMathBlock}
           mathEditing={mathEditing}
+          layout={layout}
+          htmlMode={htmlMode}
+          onToggleHtmlMode={toggleHtmlMode}
+          onInsertTemplate={onInsertTemplate}
+          onShowShortcuts={onShowShortcuts}
         />
 
         {/* ── Contextual Toolbars ── */}
@@ -3158,9 +3173,9 @@ function PlateEditorBody({
             />
             <PlateContent
               className={`${styles.editorContent} prose-content`}
-              style={{ minHeight: 300, paddingBottom: 40 }}
+              style={page ? undefined : { minHeight: 300, paddingBottom: 40 }}
               aria-label={t("editor.contentAriaLabel")}
-              data-lenis-prevent
+              data-lenis-prevent={page ? undefined : true}
               onKeyDown={handleContentKeyDown}
               decorate={findOpen ? decorate : undefined}
               renderLeaf={renderFindLeaf}
@@ -3181,7 +3196,12 @@ function PlateEditorBody({
                     return; // void(달력) 선택 → 스크롤 안 함
                   }
                 } catch { /* ignore */ }
+                const before = window.scrollY;
                 defaultScrollSelectionIntoView(ed as unknown as ReactEditor, domRange);
+                if (!page) return;
+                keepCaretBelowToolbar(domRange);
+                // 휠 관성이 남아 있으면 Lenis 가 다음 프레임에 제 목표 자리로 되돌린다 — 옮긴 자리를 새 목표로 알린다
+                if (window.scrollY !== before) lenis?.scrollTo(window.scrollY, { immediate: true });
               }}
               onClick={(e) => {
                 // kbd/code 밖 클릭 시 plain text 모드로 전환
@@ -3225,6 +3245,14 @@ function PlateEditorBody({
                 }
               }}
             />
+            {/* 빈 본문 — 안내 한 줄(본문의 placeholder) 아래 할 일 하나(docs/editor-ui.md 2-9) */}
+            {page && onInsertTemplate && isBlank && !slashOpen && (
+              <div className={styles.blankAction}>
+                <Button variant="outline" size="sm" soundDisabled icon={<FilePlus size={14} />} onClick={onInsertTemplate}>
+                  {t("admin.posts.editor.insertTemplate")}
+                </Button>
+              </div>
+            )}
             </>
           )}
 
@@ -3275,6 +3303,18 @@ function PlateEditorBody({
   );
 }
 
+/** 지면 배치 — 커서가 위에 붙은 도구 막대 뒤나 화면 아래로 숨으면 그만큼 페이지를 움직인다.
+ *  slate 의 기본 동작은 막대에 가린 자리도 "보인다"고 본다 */
+function keepCaretBelowToolbar(range: Range) {
+  const r = range.getBoundingClientRect();
+  if (!r.height) return;
+  const GAP = 16;
+  const top = getPinnedToolbarBottom() + GAP;
+  const bottom = (window.visualViewport?.height ?? window.innerHeight) - GAP;
+  if (r.top < top) window.scrollBy(0, r.top - top);
+  else if (r.bottom > bottom) window.scrollBy(0, r.bottom - bottom);
+}
+
 const PlateEditorMemo = React.memo(PlateEditorBody);
 
 /**
@@ -3289,6 +3329,9 @@ export default function PlateEditor({
   editorRef,
   postLang,
   onHtmlModeChange,
+  layout,
+  onInsertTemplate,
+  onShowShortcuts,
 }: PlateEditorProps) {
   const { external, markEmitted } = useEchoFreeValue(value);
   const onChangeRef = useRef(onChange);
@@ -3315,6 +3358,13 @@ export default function PlateEditor({
   );
   const handleHtmlModeChange = useCallback((htmlMode: boolean) => htmlModeRef.current?.(htmlMode), []);
 
+  const insertTemplateRef = useRef(onInsertTemplate);
+  useSyncRef(insertTemplateRef, onInsertTemplate);
+  const showShortcutsRef = useRef(onShowShortcuts);
+  useSyncRef(showShortcutsRef, onShowShortcuts);
+  const handleInsertTemplate = useCallback(() => insertTemplateRef.current?.(), []);
+  const handleShowShortcuts = useCallback(() => showShortcutsRef.current?.(), []);
+
   /* 편집 화면은 컨트롤 높이를 md 로 묶는다 — 본문 툴바 · 블록 도구는 자체 배치라 범위를 푼다 */
   return (
     <ControlSizeScope size={null}>
@@ -3326,6 +3376,9 @@ export default function PlateEditor({
         editorRef={editorRef}
         postLang={postLang}
         onHtmlModeChange={handleHtmlModeChange}
+        layout={layout}
+        onInsertTemplate={onInsertTemplate && handleInsertTemplate}
+        onShowShortcuts={onShowShortcuts && handleShowShortcuts}
       />
     </ControlSizeScope>
   );

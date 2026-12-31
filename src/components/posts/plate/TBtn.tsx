@@ -4,13 +4,18 @@ import styles from "../RichTextEditor.module.css";
 import Pressable from "@/components/ui/Pressable";
 
 // ── Toolbar button with Tooltip ──
-type TBtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { tooltip?: ReactNode; active?: boolean; square?: boolean };
+type TBtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { tooltip?: ReactNode; active?: boolean; square?: boolean;
+  /** 아이콘 옆에 이름을 함께 적는다(＋ 메뉴의 삽입 목록) — 이름은 tooltip 의 첫 줄이고, 툴팁은 띄우지 않는다 */
+  labeled?: boolean;
+};
 
 const TBtn = forwardRef<HTMLButtonElement, TBtnProps>(function TBtn(
-  { tooltip, active, square, className, children, ...props },
+  { tooltip, active, square: squareProp, labeled, className, children, ...props },
   ref,
 ) {
-  const cls = [styles.toolbarBtn, active && styles.toolbarBtnActive, square && styles.toolbarBtnSquare, className]
+  const label = labeled && typeof tooltip === "string" ? tooltip.split("\n")[0] : null;
+  const square = squareProp && !label;
+  const cls = [styles.toolbarBtn, label && styles.toolbarBtnLabeled, active && styles.toolbarBtnActive, square && styles.toolbarBtnSquare, className]
     .filter(Boolean).join(" ");
   /* 아이콘만 있는 버튼은 스크린리더에 읽을 이름이 없다 — 시각 툴팁으로만 쓰던 라벨을
      aria-label 로도 붙인다. 단, 글자(B·H1 등)가 이미 이름이 되는 버튼은 덮지 않는다
@@ -19,7 +24,7 @@ const TBtn = forwardRef<HTMLButtonElement, TBtnProps>(function TBtn(
   const hasTextName = typeof children === "string" || typeof children === "number";
   const ariaLabel =
     (props["aria-label"] as string | undefined) ??
-    (!hasTextName && typeof tooltip === "string" ? tooltip.replace(/\n+/g, ", ") : undefined);
+    (!hasTextName && !label && typeof tooltip === "string" ? tooltip.replace(/\n+/g, ", ") : undefined);
   const btn = (
     <Pressable
       ref={ref}
@@ -30,10 +35,10 @@ const TBtn = forwardRef<HTMLButtonElement, TBtnProps>(function TBtn(
       aria-pressed={active ? true : undefined}
       style={{ ...props.style, ...(props.disabled ? { opacity: 0.35, cursor: "not-allowed" } : {}) }}
     >
-      {children}
+      {label ? <><span className={styles.menuIcon} aria-hidden>{children}</span><span>{label}</span></> : children}
     </Pressable>
   );
-  if (!tooltip) return btn;
+  if (!tooltip || label) return btn;
   return <Tooltip content={tooltip} delay={500} placement="top">{btn}</Tooltip>;
 });
 

@@ -7,7 +7,7 @@ import { useDragLayer } from "react-dnd";
 import { useEditorRef } from "platejs/react";
 import type { TElement } from "platejs";
 import type { ElementDragItemNode } from "@platejs/dnd";
-import { _dndScrollContainer } from "./utils";
+import { _dndScrollContainer, getPinnedToolbarBottom } from "./utils";
 import styles from "../RichTextEditor.module.css";
 import { usePopoverRef } from "@/hooks/useTopLayer";
 
@@ -43,7 +43,10 @@ export function BlockDragLayer() {
       const o = offsetRef.current;
       const container = _dndScrollContainer.current;
       if (o && container) {
-        const r = container.getBoundingClientRect();
+        // 지면 배치는 페이지가 스크롤한다 — 문서 전체가 아니라 도구 막대 아래 화면이 기준
+        const r = container === document.scrollingElement
+          ? { top: getPinnedToolbarBottom(), bottom: window.innerHeight }
+          : container.getBoundingClientRect();
         let dy = 0;
         if (o.y < r.top + EDGE) dy = -Math.min(MAX, ((r.top + EDGE - o.y) / EDGE) * MAX);
         else if (o.y > r.bottom - EDGE) dy = Math.min(MAX, ((o.y - (r.bottom - EDGE)) / EDGE) * MAX);

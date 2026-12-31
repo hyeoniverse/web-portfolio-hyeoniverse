@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { setAlign, setLineHeight } from "@platejs/basic-styles";
 import { insertTable } from "@platejs/table";
 import { toggleCodeBlock } from "@platejs/code-block";
@@ -16,10 +16,13 @@ import Select from "@/components/ui/Select";
 import ColorPicker from "@/components/ui/ColorPicker";
 import FontPicker from "@/components/ui/FontPicker";
 import { loadGoogleFont } from "@/lib/loadGoogleFont";
+import Popover from "@/components/ui/Popover";
+import Checkbox from "@/components/ui/Checkbox";
 import TBtn from "../TBtn";
+import type { EditorLayout } from "../types";
 import { useRecentColors } from "../useRecentColors";
 import { CHECKER_BG } from "../presets";
-import { MessageSquareQuote, ChevronRight, Undo2, Redo2, SquareCheck, Eraser, Quote, Code2, Link, ImageIcon, Video, Paperclip, Music, Table, Minus, Film, LayoutPanelTop, Vote, Shapes, SquareCode, Workflow, CalendarDays, ListTree, FileText, ColumnLayoutIcon, FootnoteIcon, Highlighter, Smile, Palette, Clock } from "@/components/icons";
+import { MessageSquareQuote, ChevronRight, Undo2, Redo2, SquareCheck, Eraser, Quote, Code2, Link, ImageIcon, Video, Paperclip, Music, Table, Minus, Film, LayoutPanelTop, Vote, Shapes, SquareCode, Workflow, CalendarDays, ListTree, FileText, ColumnLayoutIcon, FootnoteIcon, Highlighter, Smile, Palette, Clock, List, ListOrdered, Plus, FilePlus, Keyboard, MoreHorizontal } from "@/components/icons";
 import { genPollId } from "../PollElements";
 import { DEFAULT_CALLOUT } from "../calloutTypes";
 import { AlignIcon } from "../icons";
@@ -40,6 +43,9 @@ import Pressable from "@/components/ui/Pressable";
 import { ControlSizeScope } from "@/components/ui/controlSize";
 import { FieldVariantScope } from "@/components/ui/fieldVariant";
 
+/** 지면 배치의 막대에 도구 18개와 구분선이 한 줄로 들어가는 너비 */
+const FULL_BAR_WIDTH = 612;
+
 interface MainToolbarProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   editor: any;
@@ -59,6 +65,12 @@ interface MainToolbarProps {
   onAddAudio: () => void;
   onInsertMath: () => void;
   mathEditing?: boolean;
+  /** 본문 배치 — "page" 면 자주 쓰는 도구만 한 줄에 두고 나머지는 ＋(넣기) · ⋯(서식) 메뉴에 나눠 넣는다 */
+  layout?: EditorLayout;
+  htmlMode: boolean;
+  onToggleHtmlMode: () => void;
+  onInsertTemplate?: () => void;
+  onShowShortcuts?: () => void;
 }
 
 
@@ -106,11 +118,77 @@ function EditorFontPicker({ value, onChange, preferEn }: { value: string; onChan
   );
 }
 
+/** 막대에서 여는 도구 메뉴(＋ 넣기 · ⋯ 서식 · 글자색). 터치 화면에서는 아래에서 올라오는 시트로 뜬다 */
+function ToolbarMenu({ label, icon, narrow, children }: { label: string; icon: React.ReactNode; narrow?: boolean; children: (close: () => void) => React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  /* 안에서 연 셀렉트 · 색 고르기는 body 에 따로 그려져 Popover 가 바깥 클릭으로 본다. React 이벤트는 portal 을
+     지나 올라오므로, 여기까지 올라온 클릭이면 닫지 않는다 */
+  const pressedInsideRef = React.useRef(false);
+  const close = () => setOpen(false);
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(next) => { if (next || !pressedInsideRef.current) setOpen(next); }}
+      placement="bottom-start"
+      variant="solid"
+      sheetTitle={label}
+      contentClassName={`${styles.toolbarMore}${narrow ? ` ${styles.toolbarMoreNarrow}` : ""}`}
+      trigger={
+        <TBtn square active={open} aria-expanded={open} aria-haspopup="dialog" tooltip={label}>
+          {icon}
+        </TBtn>
+      }
+    >
+      <ControlSizeScope size="sm">
+      <FieldVariantScope variant={null}>
+      <div
+        className={styles.toolbarMoreBody}
+        data-lenis-prevent
+        onMouseDownCapture={() => {
+          pressedInsideRef.current = true;
+          setTimeout(() => { pressedInsideRef.current = false; }, 0);
+        }}
+        /* 빈 곳을 눌러도 본문의 커서를 잃지 않게 한다 — 칸에 적는 것은 그대로 둔다 */
+        onMouseDown={(e) => { if (!(e.target as HTMLElement).closest("input, textarea")) e.preventDefault(); }}
+      >
+        {children(close)}
+      </div>
+      </FieldVariantScope>
+      </ControlSizeScope>
+    </Popover>
+  );
+}
+
+/** 글자 아래에 지금 색을 띠로 보여 주는 단추 그림 */
+function ColorLetter({ letter, color }: { letter: string; color: string }) {
+  return (
+    <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
+      <span style={{ fontWeight: 700, fontSize: "var(--font-size-body-xs)" }}>{letter}</span>
+      <span style={{ width: 12, height: 3, borderRadius: "var(--radius-full)", background: color, boxShadow: "inset 0 0 0 0.5px var(--text-muted)" }} />
+    </span>
+  );
+}
+
+/** 메뉴의 한 묶음 — columns 면 이름을 함께 적는 두 칸 목록이고, 고르면 onPick 으로 메뉴를 닫는다.
+ *  fields 면 테두리 있는 칸만 놓인 줄. 묶음이 하나뿐인 메뉴는 메뉴 이름과 겹치므로 hideLabel 로 이름을 감춘다 */
+function MenuGroup({ label, hideLabel, columns, fields, onPick, children }: {
+  label: string; hideLabel?: boolean; columns?: boolean; fields?: boolean; onPick?: () => void; children: React.ReactNode;
+}) {
+  const row = columns ? styles.toolbarMoreGrid : `${styles.toolbarMoreRow}${fields ? ` ${styles.toolbarMoreFields}` : ""}`;
+  return (
+    <section className={styles.toolbarMoreGroup} aria-label={label}>
+      {!hideLabel && <div className={styles.toolbarMoreLabel} aria-hidden>{label}</div>}
+      <div className={row} onClick={onPick}>{children}</div>
+    </section>
+  );
+}
+
 export default React.memo(function MainToolbar({
   editor, isMac, textStyle, postLang,
   showLinkInput, onToggleLinkInput,
   showEmbedInput, onToggleEmbedInput,
   onAddImage, onAddFile, onAddAudio, onInsertMath, mathEditing,
+  layout = "box", htmlMode, onToggleHtmlMode, onInsertTemplate, onShowShortcuts,
 }: MainToolbarProps) {
   const { t, language } = useLanguage();
   const preferEn = language === "en" || postLang === "en";
@@ -154,20 +232,36 @@ export default React.memo(function MainToolbar({
   const currentLineHeight = state.blockLineHeight || domText.lineHeight;
   const currentFontSizeNum = (state.markFontSize || domText.fontSize).replace("px", "");
 
-  return (
-    /* 도구 막대 안은 한 높이(sm, 28px) — 편집 화면 전체가 md 범위라 글자 크기 · 줄 간격 · 목록 셀렉트만 32px 로
-       커져 28px 단추들과 줄이 어긋났다 */
-    <ControlSizeScope size="sm">
-    {/* 본문 도구 막대의 칸(링크 주소 등)은 편집 화면의 밑줄 범위를 따르지 않고 제 모양 그대로 */}
-    <FieldVariantScope variant={null}>
-    <div className={styles.toolbar} data-editor-toolbar>
-      {/* Undo / Redo */}
+  const page = layout === "page";
+  /* 화면 너비가 아니라 막대 너비로 정한다 — 속성 패널이 옆에 붙는 1025px 부터는 막대가 도리어 좁아진다 */
+  const barRef = React.useRef<HTMLDivElement>(null);
+  const [roomy, setRoomy] = useState(false);
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!page || !bar) return;
+    const measure = () => setRoomy(bar.clientWidth >= FULL_BAR_WIDTH);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(bar);
+    return () => ro.disconnect();
+  }, [page]);
+  const divider = <div className={styles.divider} />;
+
+  /* 도구 묶음 — 배치(box · page)가 같은 묶음을 골라 놓는다 */
+  /* 실행 취소 · 다시 실행 */
+  const undoTool = (
       <TBtn square onClick={() => editor.undo()} disabled={!canUndo} tooltip={`${t("editor.undo")}\n${kb("⌘Z")}`}>
         <Undo2 size={14} />
       </TBtn>
+  );
+  const redoTool = (
       <TBtn square onClick={() => editor.redo()} disabled={!canRedo} tooltip={`${t("editor.redo")}\n${kb("⌘⇧Z")}`}>
         <Redo2 size={14} />
       </TBtn>
+  );
+  /* 서식 지우기 */
+  const clearFormat = (
+    <>
       <TBtn
         square
         onClick={() => {
@@ -182,104 +276,116 @@ export default React.memo(function MainToolbar({
       >
         <Eraser size={14} />
       </TBtn>
-      <div className={styles.divider} />
-
+    </>
+  );
+  /* 굵게 · 기울임 */
+  const basicMarks = (
+    <>
       {/* Text formatting */}
       <TBtn active={hasMark("bold")} onClick={() => editor.tf.toggleMark("bold")} tooltip={`${t("editor.bold")}\n${kb("⌘B")}`}>B</TBtn>
       <TBtn active={hasMark("italic")} onClick={() => editor.tf.toggleMark("italic")} style={{ fontStyle: "italic" }} tooltip={`${t("editor.italic")}\n${kb("⌘I")}`}>I</TBtn>
+    </>
+  );
+  const underlineTool = (
       <TBtn active={hasMark("underline")} onClick={() => editor.tf.toggleMark("underline")} style={{ textDecoration: "underline" }} tooltip={`${t("editor.underline")}\n${kb("⌘U")}`}>U</TBtn>
+  );
+  const strikeTool = (
       <TBtn active={hasMark("strikethrough")} onClick={() => editor.tf.toggleMark("strikethrough")} style={{ textDecoration: "line-through" }} tooltip={t("editor.strikethrough")}>S</TBtn>
+  );
+  /* 코드 · 단축키 모양 */
+  const codeMarks = (
+    <>
       <TBtn active={hasMark("code")} onClick={() => editor.tf.toggleMark("code")} tooltip={`${t("editor.inlineCode")}\n${kb("⌘E")}`}>{"<>"}</TBtn>
       <TBtn active={hasMark("kbd")} onClick={() => editor.tf.toggleMark("kbd")} tooltip="Kbd">
         <span style={{ fontSize: "var(--font-size-body-xs)", padding: "1px 3px", border: "var(--border-light)", borderRadius: 3 }}>⌘</span>
       </TBtn>
-      <div className={styles.divider} />
-
+    </>
+  );
+  /* 첨자 · 형광펜 */
+  const scripts = (
+    <>
       {/* Superscript / Subscript / Highlight */}
       <TBtn active={hasMark("superscript")} onClick={() => editor.tf.toggleMark("superscript")} tooltip={t("editor.superscript")}>x²</TBtn>
       <TBtn active={hasMark("subscript")} onClick={() => editor.tf.toggleMark("subscript")} tooltip={t("editor.subscript")}>x₂</TBtn>
       <TBtn active={hasMark("highlight")} onClick={() => editor.tf.toggleMark("highlight")} tooltip={t("editor.highlight")}>
         <Highlighter size={14} />
       </TBtn>
-
-      {/* Color mode toggle + palette — 문자 서식 그룹 (글자색 A / 배경색 BG) */}
+    </>
+  );
+  /* 색 견본 한 벌 — 프리셋 · 최근색 · 직접 고르기 · 지우기 */
+  const renderPalette = (mode: "text" | "bg") => {
+    const activeColor = mode === "text" ? currentColor : currentBgColor;
+    const recentColors = mode === "bg" ? recentBgColor : recentTextColor;
+    const apply = (color: string) => {
+      if (mode === "text") editor.tf.addMarks({ color });
+      else editor.tf.addMarks({ backgroundColor: color });
+    };
+    /* 최근색 — 실제로 적용한 색은 프리셋까지 모두 남긴다(#1117). 예전에는 피커로 고른 색만 남아 이 줄이 거의 보이지 않았다.
+       피커는 드래그 중에도 apply 가 불리므로 뗄 때(onChangeComplete)만 남긴다 */
+    const pick = (color: string) => { apply(color); recentColors.addColor(color); };
+    const isLight = (c: string) => c === "#ffffff" || c === "#d1d5db" || PASTEL_COLORS.includes(c);
+    const dot = (c: string) => (
+      <Tooltip key={c} content={c} delay={200} placement="top">
+        <Pressable noTapScale className={`${styles.presetDot} ${activeColor === c ? styles.presetDotActive : ""}`} style={{ background: c, border: isLight(c) ? "1px solid var(--border-color-light)" : undefined }} onClick={() => pick(c)} />
+      </Tooltip>
+    );
+    return (
+      <div className={styles.colorSection}>
+        {BASE_COLORS.map(dot)}
+        <div className={styles.divider} />
+        {VIVID_COLORS.map(dot)}
+        <div className={styles.divider} />
+        {PASTEL_COLORS.map(dot)}
+        {recentColors.colors.length > 0 && (
+          <>
+            <div className={styles.divider} />
+            <Tooltip content={t("editor.colorRecent")} delay={200} placement="top">
+              <span className={styles.recentColorsMark} aria-label={t("editor.colorRecent")}><Clock size={11} strokeWidth={2} /></span>
+            </Tooltip>
+            {recentColors.colors.map(dot)}
+          </>
+        )}
+        {/* 컬러피커 */}
+        <div className={styles.divider} />
+        <div className={styles.colorGroup}>
+          {/* 지정한 색이 없으면 실제로 보이는 색 — 글자는 본문 기본색, 배경은 없음(투명 체커). 예전엔 배경색(흰색)을 그려 기본 글자색이 흰색처럼 보였다 */}
+          <div className={styles.colorIndicator} style={{ width: page ? 20 : 14, height: page ? 20 : 14, borderRadius: "50%", background: activeColor || (mode === "text" ? "var(--text-primary)" : CHECKER_BG), border: "1px solid var(--border-color-light)" }} />
+          <ColorPicker value={activeColor || "#000000"} onChange={(c) => apply(c.oklch)} onChangeComplete={(c) => pick(c.oklch)} triggerClassName={styles.colorInput} />
+        </div>
+        {/* 제거 */}
+        {activeColor && (
+          <Tooltip content={mode === "text" ? t("editor.removeColor") : t("editor.removeBgColor")} delay={200} placement="top">
+            <Pressable noTapScale className={styles.presetDotClear} onClick={() => { if (mode === "text") editor.tf.removeMarks(["color"]); else editor.tf.removeMarks(["backgroundColor"]); }}>×</Pressable>
+          </Tooltip>
+        )}
+      </div>
+    );
+  };
+  /* 글자색 · 배경색 — 누르면 옆으로 견본이 펼쳐진다 */
+  const colorToggle = (
+      /* Color mode toggle + palette — 문자 서식 그룹 (글자색 A / 배경색 BG) */
       <div data-color-section style={{ display: "flex", alignItems: "center" }}>
         <TBtn
           active={colorMode === "text"}
           onClick={() => setColorMode(colorMode === "text" ? null : "text")}
           tooltip={t("editor.textColor")}
         >
-          <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
-            <span style={{ fontWeight: 700, fontSize: "var(--font-size-body-xs)" }}>A</span>
-            <span style={{ width: 12, height: 3, borderRadius: "var(--radius-full)", background: currentColor || "var(--text-primary)", boxShadow: "inset 0 0 0 0.5px var(--text-muted)" }} />
-          </span>
+          <ColorLetter letter="A" color={currentColor || "var(--text-primary)"} />
         </TBtn>
         <TBtn
           active={colorMode === "bg"}
           onClick={() => setColorMode(colorMode === "bg" ? null : "bg")}
           tooltip={t("editor.bgColor")}
         >
-          <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
-            <span style={{ fontWeight: 700, fontSize: "var(--font-size-body-xs)" }}>BG</span>
-            <span style={{
-              width: 12, height: 3, borderRadius: "var(--radius-full)",
-              background: currentBgColor || "repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%) 0 0 / 4px 4px",
-              boxShadow: "inset 0 0 0 0.5px var(--text-muted)",
-            }} />
-          </span>
+          <ColorLetter letter="BG" color={currentBgColor || "repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%) 0 0 / 4px 4px"} />
         </TBtn>
 
         {/* 프리셋 — colorMode 선택 시에만 표시 */}
-        {colorMode && (() => {
-          const activeColor = colorMode === "text" ? currentColor : currentBgColor;
-          const recentColors = colorMode === "bg" ? recentBgColor : recentTextColor;
-          const apply = (color: string) => {
-            if (colorMode === "text") editor.tf.addMarks({ color });
-            else editor.tf.addMarks({ backgroundColor: color });
-          };
-          /* 최근색 — 실제로 적용한 색은 프리셋까지 모두 남긴다(#1117). 예전에는 피커로 고른 색만 남아 이 줄이 거의 보이지 않았다.
-             피커는 드래그 중에도 apply 가 불리므로 뗄 때(onChangeComplete)만 남긴다 */
-          const pick = (color: string) => { apply(color); recentColors.addColor(color); };
-          const isLight = (c: string) => c === "#ffffff" || c === "#d1d5db" || PASTEL_COLORS.includes(c);
-          const dot = (c: string) => (
-            <Tooltip key={c} content={c} delay={200} placement="top">
-              <Pressable noTapScale className={`${styles.presetDot} ${activeColor === c ? styles.presetDotActive : ""}`} style={{ background: c, border: isLight(c) ? "1px solid var(--border-color-light)" : undefined }} onClick={() => pick(c)} />
-            </Tooltip>
-          );
-          return (
-            <div className={styles.colorSection}>
-              {BASE_COLORS.map(dot)}
-              <div className={styles.divider} />
-              {VIVID_COLORS.map(dot)}
-              <div className={styles.divider} />
-              {PASTEL_COLORS.map(dot)}
-              {recentColors.colors.length > 0 && (
-                <>
-                  <div className={styles.divider} />
-                  <Tooltip content={t("editor.colorRecent")} delay={200} placement="top">
-                    <span className={styles.recentColorsMark} aria-label={t("editor.colorRecent")}><Clock size={11} strokeWidth={2} /></span>
-                  </Tooltip>
-                  {recentColors.colors.map(dot)}
-                </>
-              )}
-              {/* 컬러피커 */}
-              <div className={styles.divider} />
-              <div className={styles.colorGroup}>
-                {/* 지정한 색이 없으면 실제로 보이는 색 — 글자는 본문 기본색, 배경은 없음(투명 체커). 예전엔 배경색(흰색)을 그려 기본 글자색이 흰색처럼 보였다 */}
-                <div className={styles.colorIndicator} style={{ width: 14, height: 14, borderRadius: "50%", background: activeColor || (colorMode === "text" ? "var(--text-primary)" : CHECKER_BG), border: "1px solid var(--border-color-light)" }} />
-                <ColorPicker value={activeColor || "#000000"} onChange={(c) => apply(c.oklch)} onChangeComplete={(c) => pick(c.oklch)} triggerClassName={styles.colorInput} />
-              </div>
-              {/* 제거 */}
-              {activeColor && (
-                <Tooltip content={colorMode === "text" ? t("editor.removeColor") : t("editor.removeBgColor")} delay={200} placement="top">
-                  <Pressable noTapScale className={styles.presetDotClear} onClick={() => { if (colorMode === "text") editor.tf.removeMarks(["color"]); else editor.tf.removeMarks(["backgroundColor"]); }}>×</Pressable>
-                </Tooltip>
-              )}
-            </div>
-          );
-        })()}
+        {colorMode && renderPalette(colorMode)}
       </div>
-      {/* 색상 칩 — #hex 를 인라인 code 로 삽입 → 리더에서 applyColorSwatches 가 색 스와치 칩으로 렌더 (댓글 편집기와 동일) */}
+  );
+  const colorChip = (
+      /* 색상 칩 — #hex 를 인라인 code 로 삽입 → 리더에서 applyColorSwatches 가 색 스와치 칩으로 렌더 (댓글 편집기와 동일) */
       <ColorPicker
         value={colorChipVal}
         defaultFormat="hex"
@@ -308,8 +414,10 @@ export default React.memo(function MainToolbar({
           );
         }}
       </ColorPicker>
-      <div className={styles.divider} />
-
+  );
+  /* 글꼴 · 크기 · 줄 간격 · 자간 */
+  const typography = (
+    <>
       {/* Font family — 검색 가능 드롭다운 */}
       <EditorFontPicker
         value={currentFontFamily || ""}
@@ -388,8 +496,11 @@ export default React.memo(function MainToolbar({
         editable
         editableInputProps={{ maxLength: 6, placeholder: "0em", sanitize: (raw) => raw.replace(/[^0-9.-]/g, "") }}
       />
-      <div className={styles.divider} />
-
+    </>
+  );
+  /* 정렬 · 들여쓰기 */
+  const paragraph = (
+    <>
       {/* Text alignment */}
       {(["left", "center", "right", "justify"] as const).map((align) => {
         const alignLabels = { left: `${t("editor.alignLeft")}\n${kb("⌘⇧L")}`, center: `${t("editor.alignCenter")}\n${kb("⌘⇧E")}`, right: `${t("editor.alignRight")}\n${kb("⌘⇧R")}`, justify: `${t("editor.alignJustify")}\n${kb("⌘⇧J")}` };
@@ -402,15 +513,11 @@ export default React.memo(function MainToolbar({
       {/* 들여쓰기 — 문단 그룹 */}
       <TBtn onClick={() => indent(editor)} tooltip={`${t("editor.indent")} (Tab)`}>→|</TBtn>
       <TBtn onClick={() => outdent(editor)} tooltip={`${t("editor.outdent")} (Shift+Tab)`}>|←</TBtn>
-      <div className={styles.divider} />
-
-      {/* Headings */}
-      <TBtn active={blockType === "h1"} onClick={() => editor.tf.toggleBlock("h1")} tooltip={`${t("editor.heading1")}\n${kb("⌘⌥1")}`}>H1</TBtn>
-      <TBtn active={blockType === "h2"} onClick={() => editor.tf.toggleBlock("h2")} tooltip={`${t("editor.heading2")}\n${kb("⌘⌥2")}`}>H2</TBtn>
-      <TBtn active={blockType === "h3"} onClick={() => editor.tf.toggleBlock("h3")} tooltip={`${t("editor.heading3")}\n${kb("⌘⌥3")}`}>H3</TBtn>
-      <TBtn active={blockType === "h4"} onClick={() => editor.tf.toggleBlock("h4")} tooltip={t("editor.heading4")}>H4</TBtn>
-      <div className={styles.divider} />
-
+    </>
+  );
+  /* 목록 모양 */
+  const listStyles = (
+    <>
       {/* Lists & blocks */}
       <Select
         value={isUL ? "disc" : ""}
@@ -448,6 +555,9 @@ export default React.memo(function MainToolbar({
         preserveFocus
         placeholder="1. OL"
       />
+    </>
+  );
+  const todoTool = (
       <TBtn square active={isTodo} onClick={() => {
         const entry = editor.api.block();
         if (!entry) return;
@@ -466,11 +576,17 @@ export default React.memo(function MainToolbar({
       }} tooltip={t("editor.todoList")}>
         <SquareCheck size={14} strokeWidth={1.5} />
       </TBtn>
-
+  );
+  /* 인용 · 코드 블록 */
+  const quoteAndCode = (
+    <>
       <TBtn active={blockType === "blockquote"} onClick={() => editor.tf.toggleBlock("blockquote")} tooltip={`${t("editor.blockquote")}\n${kb("⌘⇧B")}`} square><Quote size={14} /></TBtn>
       <TBtn active={blockType === "code_block"} onClick={() => toggleCodeBlock(editor)} tooltip={`${t("editor.codeBlock")}\n${kb("⌘⌥C")}`} square><Code2 size={14} /></TBtn>
-      <div className={styles.divider} />
-
+    </>
+  );
+  /* 링크 */
+  const linkTool = (
+    <>
       {/* Insert */}
       <TBtn
         square
@@ -480,8 +596,18 @@ export default React.memo(function MainToolbar({
       >
         <Link size={14} />
       </TBtn>
+    </>
+  );
+  /* 이미지 */
+  const imageTool = (
+    <>
       <TBtn square onClick={onAddImage} tooltip={t("editor.insertImage")}><ImageIcon size={14} /></TBtn>
-      <TBtn square onClick={() => {
+    </>
+  );
+  /* 동영상 · 파일 · 음원 */
+  const mediaInserts = (
+    <>
+      <TBtn labeled={page} square onClick={() => {
         // 동영상 파일 업로드 → media_embed(video url) 삽입 (SlashMenu 와 동일)
         const fn = _imageUploadFn.current;
         if (!fn) return;
@@ -495,13 +621,18 @@ export default React.memo(function MainToolbar({
         };
         input.click();
       }} tooltip={t("editor.insertVideo")}><Video size={14} /></TBtn>
-      <TBtn square onClick={onAddFile} tooltip={t("editor.insertFile")}><Paperclip size={14} /></TBtn>
-      <TBtn square onClick={onAddAudio} tooltip={t("editor.insertAudio")}><Music size={14} /></TBtn>
-      <div className={styles.divider} />
+      <TBtn labeled={page} square onClick={onAddFile} tooltip={t("editor.insertFile")}><Paperclip size={14} /></TBtn>
+      <TBtn labeled={page} square onClick={onAddAudio} tooltip={t("editor.insertAudio")}><Music size={14} /></TBtn>
+    </>
+  );
+  /* 표 · 단 · 구분선 · 콜아웃 · 토글 · 탭 */
+  const structureInserts = (
+    <>
       {/* 삽입 · 구조 — 표/레이아웃/블록 */}
-      <TBtn active={blockType === "table"} onClick={() => { editor.tf.withMerging(() => { insertTable(editor, { colCount: 3, rowCount: 3, header: true }); }); }} tooltip={t("editor.insertTable")} square><Table size={14} /></TBtn>
+      <TBtn labeled={page} active={blockType === "table"} onClick={() => { editor.tf.withMerging(() => { insertTable(editor, { colCount: 3, rowCount: 3, header: true }); }); }} tooltip={t("editor.insertTable")} square><Table size={14} /></TBtn>
       {([2, 3, 4] as const).map((cols) => (
         <TBtn
+          labeled={page}
           square
           key={cols}
           tooltip={fillTemplate(t("editor.columns"), { n: cols })}
@@ -553,8 +684,9 @@ export default React.memo(function MainToolbar({
           <ColumnLayoutIcon cols={cols} />
         </TBtn>
       ))}
-      <TBtn onClick={() => editor.tf.insertNodes({ type: "hr", children: [{ text: "" }] })} tooltip={t("editor.insertHr")} square><Minus size={14} /></TBtn>
+      <TBtn labeled={page} onClick={() => editor.tf.insertNodes({ type: "hr", children: [{ text: "" }] })} tooltip={t("editor.insertHr")} square><Minus size={14} /></TBtn>
       <TBtn
+        labeled={page}
         square
         onClick={() => {
           const node = { type: "callout", bg: DEFAULT_CALLOUT.bg, icon: DEFAULT_CALLOUT.icon, children: [{ type: "p", children: [{ text: "" }] }] };
@@ -568,6 +700,7 @@ export default React.memo(function MainToolbar({
         <MessageSquareQuote size={14} />
       </TBtn>
       <TBtn
+        labeled={page}
         square
         onClick={() => {
           const node = {
@@ -590,6 +723,7 @@ export default React.memo(function MainToolbar({
         <ChevronRight size={14} />
       </TBtn>
       <TBtn
+        labeled={page}
         square
         tooltip={t("editor.insertTabs")}
         onClick={() => {
@@ -608,10 +742,15 @@ export default React.memo(function MainToolbar({
       >
         <LayoutPanelTop size={14} />
       </TBtn>
-      <div className={styles.divider} />
+    </>
+  );
+  /* 이모지 · 투표 · 캘린더 · 다이어그램 · 수식 · 각주 */
+  const otherInserts = (
+    <>
       {/* 삽입 · 기타 — 이모지/폴/캘린더/글링크/다이어그램/임베드/수식/각주 (아이콘 인서트 묶음) */}
-      <TBtn square onClick={() => _emojiPickerTrigger.current?.()} tooltip={t("editor.insertEmoji")}><Smile size={14} /></TBtn>
+      <TBtn labeled={page} square onClick={() => _emojiPickerTrigger.current?.()} tooltip={t("editor.insertEmoji")}><Smile size={14} /></TBtn>
       <TBtn
+        labeled={page}
         square
         tooltip={t("editor.insertPoll")}
         onClick={() => {
@@ -632,6 +771,7 @@ export default React.memo(function MainToolbar({
         <Vote size={14} />
       </TBtn>
       <TBtn
+        labeled={page}
         square
         tooltip={t("editor.insertCalendar")}
         onClick={() => {
@@ -644,6 +784,7 @@ export default React.memo(function MainToolbar({
         <CalendarDays size={14} />
       </TBtn>
       <TBtn
+        labeled={page}
         square
         tooltip={t("editor.insertPostLink")}
         onClick={() => { _postLinkTrigger.current?.(); }}
@@ -651,6 +792,7 @@ export default React.memo(function MainToolbar({
         <FileText size={14} />
       </TBtn>
       <TBtn
+        labeled={page}
         square
         tooltip={t("editor.insertDiagram")}
         onClick={() => {
@@ -663,6 +805,7 @@ export default React.memo(function MainToolbar({
         <Shapes size={14} />
       </TBtn>
       <TBtn
+        labeled={page}
         square
         tooltip={t("editor.mermaid")}
         onClick={() => {
@@ -681,6 +824,7 @@ export default React.memo(function MainToolbar({
         <Workflow size={14} />
       </TBtn>
       <TBtn
+        labeled={page}
         square
         tooltip={t("editor.insertPlayground")}
         onClick={() => {
@@ -692,10 +836,11 @@ export default React.memo(function MainToolbar({
       >
         <SquareCode size={14} />
       </TBtn>
-      <TBtn square tooltip={t("editor.toc")} onClick={() => { insertToc(editor); setTimeout(() => editor.tf.focus(), 0); }}>
+      <TBtn labeled={page} square tooltip={t("editor.toc")} onClick={() => { insertToc(editor); setTimeout(() => editor.tf.focus(), 0); }}>
         <ListTree size={14} />
       </TBtn>
       <TBtn
+        labeled={page}
         square
         active={showEmbedInput}
         onClick={onToggleEmbedInput}
@@ -703,8 +848,8 @@ export default React.memo(function MainToolbar({
       >
         <Film size={14} />
       </TBtn>
-      <TBtn active={mathEditing} tooltip={t("editor.insertMath")} onClick={onInsertMath}>∑</TBtn>
-      <TBtn square tooltip={language === "ko" ? "각주" : "Footnote"} onClick={() => {
+      <TBtn labeled={page} active={mathEditing} tooltip={t("editor.insertMath")} onClick={onInsertMath}>∑</TBtn>
+      <TBtn labeled={page} square tooltip={language === "ko" ? "각주" : "Footnote"} onClick={() => {
         // 현재 각주 번호 계산
         const existing = Array.from(editor.api.nodes({
           at: [],
@@ -729,6 +874,154 @@ export default React.memo(function MainToolbar({
       }}>
         <FootnoteIcon />
       </TBtn>
+    </>
+  );
+  const heading1 = (
+      <TBtn active={blockType === "h1"} onClick={() => editor.tf.toggleBlock("h1")} tooltip={`${t("editor.heading1")}\n${kb("⌘⌥1")}`}>H1</TBtn>
+  );
+  const heading2 = (
+      <TBtn active={blockType === "h2"} onClick={() => editor.tf.toggleBlock("h2")} tooltip={`${t("editor.heading2")}\n${kb("⌘⌥2")}`}>H2</TBtn>
+  );
+  const heading3 = (
+      <TBtn active={blockType === "h3"} onClick={() => editor.tf.toggleBlock("h3")} tooltip={`${t("editor.heading3")}\n${kb("⌘⌥3")}`}>H3</TBtn>
+  );
+  const heading4 = (
+      <TBtn active={blockType === "h4"} onClick={() => editor.tf.toggleBlock("h4")} tooltip={t("editor.heading4")}>H4</TBtn>
+  );
+
+  if (page) {
+    const bulletTool = <TBtn square active={isUL} onClick={() => toggleList(editor, { listStyleType: "disc" })} tooltip={t("editor.bulletList")}><List size={14} /></TBtn>;
+    const numberTool = <TBtn square active={isOL} onClick={() => toggleList(editor, { listStyleType: "decimal" })} tooltip={t("editor.numberedList")}><ListOrdered size={14} /></TBtn>;
+    /* 막대에 자리가 모자라면 wide 도구가 막대에서 빠지고 ⋯ 안의 narrow 로 나온다 */
+    const wide = (tools: React.ReactNode) => (roomy ? tools : null);
+    const narrow = (tools: React.ReactNode) => (roomy ? null : tools);
+    return (
+      <ControlSizeScope size="sm">
+      <FieldVariantScope variant={null}>
+      <div ref={barRef} className={`${styles.toolbar} ${styles.toolbarPage}`} data-editor-toolbar role="toolbar" aria-label={t("editor.toolbarLabel")}>
+        {/* HTML 원문을 고치는 동안에는 서식 도구가 듣지 않는다 — 돌아가는 체크박스만 둔다 */}
+        {!htmlMode && (
+          <>
+            {undoTool}
+            {wide(redoTool)}
+            {divider}
+            {basicMarks}
+            {wide(<>{underlineTool}{strikeTool}</>)}
+            {linkTool}
+            {wide(
+              <ToolbarMenu
+                narrow
+                label={`${t("editor.textColor")} · ${t("editor.bgColor")}`}
+                icon={<ColorLetter letter="A" color={currentColor || "var(--text-primary)"} />}
+              >
+                {() => (
+                  <>
+                    <MenuGroup label={t("editor.textColor")} fields>{renderPalette("text")}</MenuGroup>
+                    <MenuGroup label={t("editor.bgColor")} fields>{renderPalette("bg")}</MenuGroup>
+                  </>
+                )}
+              </ToolbarMenu>,
+            )}
+            {divider}
+            {heading2}
+            {heading3}
+            {divider}
+            {bulletTool}
+            {wide(<>{numberTool}{todoTool}{divider}{quoteAndCode}</>)}
+            {divider}
+            {imageTool}
+            {divider}
+            {/* ＋ 는 본문에 넣는 것만, ⋯ 는 가끔 쓰는 서식과 글 전체 도구 */}
+            <ToolbarMenu label={t("editor.insertBlock")} icon={<Plus size={14} />}>
+              {(close) => (
+                <MenuGroup label={t("editor.insertBlock")} hideLabel columns onPick={close}>
+                  {mediaInserts}
+                  {structureInserts}
+                  {otherInserts}
+                </MenuGroup>
+              )}
+            </ToolbarMenu>
+            <ToolbarMenu label={t("editor.moreTools")} icon={<MoreHorizontal size={14} />}>
+              {(close) => (
+                <>
+                  <MenuGroup label={t("editor.toolsText")}>
+                    {narrow(<>{redoTool}{underlineTool}{strikeTool}</>)}
+                    {codeMarks}
+                    {scripts}
+                    {colorChip}
+                    {clearFormat}
+                    {/* 누르면 견본이 한 줄을 다 차지하므로 맨 뒤에 둔다 */}
+                    {narrow(colorToggle)}
+                  </MenuGroup>
+                  <MenuGroup label={t("editor.toolsType")} fields>{typography}</MenuGroup>
+                  <MenuGroup label={t("editor.toolsParagraph")}>
+                    {heading1}
+                    {heading4}
+                    {narrow(<>{numberTool}{todoTool}{quoteAndCode}</>)}
+                    {paragraph}
+                  </MenuGroup>
+                  <MenuGroup label={t("editor.toolsList")} fields>{listStyles}</MenuGroup>
+                  <MenuGroup label={t("editor.toolsDocument")} columns onPick={close}>
+                    {onInsertTemplate && <TBtn labeled onClick={onInsertTemplate} tooltip={t("admin.posts.editor.insertTemplate")}><FilePlus size={14} /></TBtn>}
+                    {onShowShortcuts && <TBtn labeled onClick={onShowShortcuts} tooltip={t("admin.posts.editor.shortcutsGuide")}><Keyboard size={14} /></TBtn>}
+                    <TBtn labeled onClick={onToggleHtmlMode} tooltip={t("editor.htmlSource")}><Code2 size={14} /></TBtn>
+                  </MenuGroup>
+                </>
+              )}
+            </ToolbarMenu>
+          </>
+        )}
+        {htmlMode && (
+          <div className={styles.toolbarHtml}>
+            <Checkbox checked onChange={onToggleHtmlMode} shape="square" label={t("editor.htmlEditing")} />
+          </div>
+        )}
+      </div>
+      </FieldVariantScope>
+      </ControlSizeScope>
+    );
+  }
+
+  return (
+    /* 도구 막대 안은 한 높이(sm, 28px) — 편집 화면 전체가 md 범위라 글자 크기 · 줄 간격 · 목록 셀렉트만 32px 로
+       커져 28px 단추들과 줄이 어긋났다 */
+    <ControlSizeScope size="sm">
+    {/* 본문 도구 막대의 칸(링크 주소 등)은 편집 화면의 밑줄 범위를 따르지 않고 제 모양 그대로 */}
+    <FieldVariantScope variant={null}>
+    <div className={styles.toolbar} data-editor-toolbar>
+      {undoTool}
+      {redoTool}
+      {clearFormat}
+      {divider}
+      {basicMarks}
+      {underlineTool}
+      {strikeTool}
+      {codeMarks}
+      {divider}
+      {scripts}
+      {colorToggle}
+      {colorChip}
+      {divider}
+      {typography}
+      {divider}
+      {paragraph}
+      {divider}
+      {heading1}
+      {heading2}
+      {heading3}
+      {heading4}
+      {divider}
+      {listStyles}
+      {todoTool}
+      {quoteAndCode}
+      {divider}
+      {linkTool}
+      {imageTool}
+      {mediaInserts}
+      {divider}
+      {structureInserts}
+      {divider}
+      {otherInserts}
     </div>
     </FieldVariantScope>
     </ControlSizeScope>

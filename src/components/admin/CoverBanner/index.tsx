@@ -42,6 +42,8 @@ interface CoverBannerProps {
   /** 위치 조정 저장 시 호출 (DB 반영) — 주지 않으면 위치 조정 단추를 그리지 않는다 */
   onPositionChange?: (position: number) => void;
   onZoomChange?: (zoom: number) => void;
+  /** 커버가 없을 때 빈 띠 대신 작은 단추 한 줄로 그린다 — 제목 바로 위에 둔다 */
+  compact?: boolean;
 }
 
 /**
@@ -60,6 +62,7 @@ export default function CoverBanner({
   zoom: zoomProp = 1,
   onPositionChange,
   onZoomChange,
+  compact = false,
 }: CoverBannerProps) {
   const { t } = useLanguage();
   const [urlDraft, setUrlDraft] = useState("");
@@ -204,6 +207,46 @@ export default function CoverBanner({
     </div>
   );
 
+  /* EmojiPicker — 단추 아래 top layer 팝업. 예전의 부모 기준 absolute(z-index 3)는 아래 툴바 단추가 위로 보였다 */
+  const emojiPicker = onEmojiChange && (
+    <EmojiPicker
+      open={emojiOpen}
+      getAnchorRect={() => emojiBtnRef.current?.getBoundingClientRect() ?? null}
+      onClose={() => setEmojiOpen(false)}
+      onSelect={(val) => onEmojiChange(val || null)}
+      currentValue={emoji ?? undefined}
+    />
+  );
+
+  if (compact && !hasCover) {
+    return (
+      <div className={styles.compact}>
+        {emoji && onEmojiChange && (
+          <Pressable noTapScale ref={emojiBtnRef} className={styles.compactEmoji} onClick={() => setEmojiOpen(true)} aria-label={t("editor.cover.changeIcon")} title={t("editor.cover.changeIcon")}>
+            <EmojiIcon value={emoji} size={56} />
+          </Pressable>
+        )}
+        <ControlSizeScope size="sm">
+          <div className={styles.compactActions}>
+            <Popover
+              placement="bottom-start"
+              variant="solid"
+              sheetTitle={t("editor.cover.add")}
+              trigger={<Button variant="ghost" soundDisabled className={styles.compactBtn} icon={<ImageIcon size={14} strokeWidth={2} />}>{t("editor.cover.add")}</Button>}
+            >
+              {coverMenu}
+            </Popover>
+            {!emoji && onEmojiChange && (
+              <Button ref={emojiBtnRef} variant="ghost" soundDisabled className={styles.compactBtn} icon={<Smile size={14} strokeWidth={2} />} onClick={() => setEmojiOpen(true)}>
+                {t("editor.cover.addIcon")}
+              </Button>
+            )}
+          </div>
+        </ControlSizeScope>
+        {emojiPicker}
+      </div>
+    );
+  }
 
   return (
     /* 커버가 없으면 "커버 추가" 단추를 늘 보인다 — 빈 띠 위에 hover 해야만 나타나면 찾을 수 없다 */
@@ -369,14 +412,7 @@ export default function CoverBanner({
             )}
           </Pressable>
 
-          {/* EmojiPicker — 단추 아래 top layer 팝업. 예전의 부모 기준 absolute(z-index 3)는 아래 툴바 단추가 위로 보였다 */}
-          <EmojiPicker
-            open={emojiOpen}
-            getAnchorRect={() => emojiBtnRef.current?.getBoundingClientRect() ?? null}
-            onClose={() => setEmojiOpen(false)}
-            onSelect={(val) => onEmojiChange(val || null)}
-            currentValue={emoji ?? undefined}
-          />
+          {emojiPicker}
         </div>
       </div>
       )}
