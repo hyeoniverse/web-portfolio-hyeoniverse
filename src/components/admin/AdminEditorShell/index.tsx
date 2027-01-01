@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useSyncRef } from "@/hooks/useSyncRef";
 import { useStateFromProp } from "@/hooks/useStateFromProp";
-import { Languages, MessageSquareMore, RotateCcw, Undo2, Clock, ChevronLeft, ChevronRight, Trash2, ChevronDown, CalendarClock, CalendarX, Loader2, ExternalLink, PanelRight, X, MoreHorizontal, Eye } from "@/components/icons";
+import { Languages, MessageSquareMore, RotateCcw, Undo2, Clock, ChevronLeft, ChevronRight, Trash2, ChevronDown, CalendarClock, CalendarX, Loader2, ExternalLink, PanelRight, MoreHorizontal, Eye } from "@/components/icons";
 import DateTimePicker from "@/components/ui/DatePicker/DateTimePicker";
 import { useLenis } from "@/providers/LenisProvider";
 import { useModalStore } from "@/stores/modalStore";
@@ -11,6 +11,7 @@ import Button from "@/components/ui/Button";
 import BackLink from "@/components/ui/BackLink";
 import LinkedText from "@/components/ui/LinkedText";
 import Checkbox from "@/components/ui/Checkbox";
+import CloseButton from "@/components/ui/CloseButton";
 import Popover, { MenuItem, MenuDivider, type PopoverPlacement } from "@/components/ui/Popover";
 import Tooltip from "@/components/ui/Tooltip";
 import LanguageToggle from "@/components/ui/LanguageToggle";
@@ -1271,15 +1272,11 @@ export default function AdminEditorShell({
                   {t("admin.common.deletePage")}
                 </Button>
               )}
-              <Button
+              <CloseButton
                 ref={sidebarCloseRef}
-                variant="ghost"
-                shape="circle"
                 className={styles.sidebarClose}
                 onClick={() => setSidebarOpen(false)}
-                aria-label={t("admin.common.editorPropertiesClose")}
-                soundDisabled
-                icon={<X size={14} />}
+                ariaLabel={t("admin.common.editorPropertiesClose")}
               />
             </div>
             {sidebar}
