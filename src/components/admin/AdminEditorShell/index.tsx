@@ -1263,7 +1263,7 @@ export default function AdminEditorShell({
               {isEdit && onDelete && (
                 <Button
                   variant="ghost"
-                  className={`${styles.toolBtn} ${styles.toolBtnDanger} ${styles.sidebarDelete}`}
+                  className={`${styles.toolBtn} ${styles.sidebarDelete}`}
                   onClick={requestDelete}
                   disabled={deleting}
                   soundDisabled

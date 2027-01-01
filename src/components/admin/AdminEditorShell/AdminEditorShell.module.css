@@ -1610,9 +1610,19 @@
   );
 }
 
-/* 페이지 삭제 — 속성 제목 줄 오른쪽 */
+/* 페이지 삭제 — 속성 제목 줄 오른쪽. 글 전체가 사라지는 동작이라 올리지 않아도 강조색이다(docs/editor-ui.md 2-10) */
 .sidebarDelete {
   margin-left: auto;
+  border-color: color-mix(in oklch, var(--text-accent) 45%, transparent);
+  color: var(--text-accent);
+}
+
+@media (hover: hover) {
+  .sidebarDelete:hover:not(:disabled) {
+    border-color: var(--text-accent);
+    background: var(--bg-accent-subtle);
+    color: var(--text-accent);
+  }
 }
 
 /* 속성 패널 안의 칸 — 좁은 열이라 한 칸이 한 줄을 다 쓰고, 칸 사이를 조금 좁힌다 */
