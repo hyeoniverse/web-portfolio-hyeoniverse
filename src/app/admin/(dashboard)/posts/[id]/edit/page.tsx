@@ -4,12 +4,12 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import PostEditor from "@/components/posts/PostEditor";
 import AdminNotFound from "@/components/admin/AdminNotFound";
-import { Skeleton, SkeletonLine } from "@/components/ui/Skeleton";
+import { SkeletonBlock, SkeletonLine } from "@/components/ui/Skeleton";
 import { adminEditorStyles as es } from "@/components/admin/AdminEditorShell";
+import EditorSkeleton from "@/components/admin/AdminEditorShell/EditorSkeleton";
 import { useLenis } from "@/providers/LenisProvider";
 import type { Post } from "@/types/post";
 import { useLanguage } from "@/providers/LanguageProvider";
-import styles from "@/components/posts/PostEditor.module.css";
 import { errorText } from "@/lib/apiError";
 import { useSiteConfig } from "@/providers/SiteConfigProvider";
 import { ensureSourceLang } from "@/lib/sourceTranslateClient";
@@ -24,6 +24,7 @@ export default function EditPostPage() {
   const [post, setPost] = useState<Post | null>(null);
   const [failure, setFailure] = useState<LoadFailure | null>(null);
   const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
   const { setInfinite } = useLenis();
   const defaultLanguage = useSiteConfig().metadata.defaultLanguage;
 
@@ -51,13 +52,25 @@ export default function EditPostPage() {
         setLoading(false);
       }
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 글을 처음 불러올 때 한 번만(언어 · 문구가 바뀌어도 다시 부르지 않는다)
-  }, [id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 글을 처음 불러올 때와 다시 시도할 때만(언어 · 문구가 바뀌어도 다시 부르지 않는다)
+  }, [id, attempt]);
 
-  if (loading) return <EditorSkeleton />;
+  if (loading) return <PostEditorSkeleton />;
 
   if (!post || !post.id) {
     const denied = failure?.status === 403;
+    /* 연결이 끊겼거나 서버가 실패했다 — 글이 없는 것이 아니니 다시 불러올 수 있게 한다 */
+    if (failure && (failure.status === 0 || failure.status >= 500)) {
+      return (
+        <AdminNotFound
+          variant="error"
+          title={t("admin.posts.editor.loadFailedTitle")}
+          onRetry={() => { setLoading(true); setFailure(null); setAttempt((n) => n + 1); }}
+          backHref="/admin/posts"
+          backLabel={t("admin.posts.editor.backToList")}
+        />
+      );
+    }
     return (
       <AdminNotFound
         variant={denied ? "denied" : "notFound"}
@@ -72,62 +85,17 @@ export default function EditPostPage() {
   return <PostEditor post={post} />;
 }
 
-/* ── Skeleton ── */
-function EditorSkeleton() {
+/* 본문 자리 — 도구 막대 두 줄과 글 몇 줄 */
+function PostEditorSkeleton() {
   return (
-    <div className={es.container}>
-      {/* Top bar */}
-      <div className={es.topBar}>
-        <SkeletonLine width={100} height={16} />
-        <div style={{ display: "flex", gap: "var(--spacing-12)" }}>
-          <Skeleton width={80} height={34} borderRadius="var(--radius-full)" />
-          <Skeleton width={90} height={34} borderRadius="var(--radius-full)" />
-          <Skeleton width={80} height={34} borderRadius="var(--radius-full)" />
-        </div>
+    <EditorSkeleton>
+      <div className={es.head}>
+        <SkeletonBlock height={64} />
+        <SkeletonLine width="60%" />
+        <SkeletonLine width="90%" />
+        <SkeletonLine width="75%" />
+        <SkeletonLine width="85%" />
       </div>
-
-      {/* Title */}
-      <div className={styles.meta}>
-        <SkeletonLine width="60%" height={36} />
-
-        {/* Slug row */}
-        <div className={es.row}>
-          <div className={es.field}>
-            <SkeletonLine width={40} height={10} />
-            <Skeleton height={34} borderRadius="var(--radius-full)" />
-          </div>
-        </div>
-
-        {/* Excerpt */}
-        <div className={es.field}>
-          <SkeletonLine width={50} height={10} />
-          <Skeleton height={60} borderRadius="var(--radius-surface)" />
-        </div>
-
-        {/* Tags + Cover row */}
-        <div className={es.row}>
-          <div className={es.field}>
-            <SkeletonLine width={30} height={10} />
-            <Skeleton height={34} borderRadius="var(--radius-full)" />
-          </div>
-          <div className={es.field}>
-            <SkeletonLine width={80} height={10} />
-            <div style={{ display: "flex", gap: "var(--spacing-12)" }}>
-              <Skeleton width={70} height={34} borderRadius="var(--radius-full)" />
-              <Skeleton width={100} height={34} borderRadius="var(--radius-full)" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Editor area */}
-      <div className={styles.editorSection}>
-        <div className={es.editorHeader}>
-          <SkeletonLine width={60} height={14} />
-          <Skeleton width={160} height={30} borderRadius="var(--radius-full)" />
-        </div>
-        <Skeleton height={400} borderRadius="var(--radius-surface)" />
-      </div>
-    </div>
+    </EditorSkeleton>
   );
 }

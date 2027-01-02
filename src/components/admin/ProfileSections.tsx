@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/providers/LanguageProvider";
 import { useSourceBadge } from "@/hooks/useSourceBadge";
 import { useMemo, useCallback, useRef, useLayoutEffect, type ReactNode, type Dispatch, type SetStateAction } from "react";
 import { GripVertical, ChevronRight } from "@/components/icons";
@@ -659,6 +660,7 @@ function SortableList<T>({
   onRemove, expanded, setExpanded,
   renderHeader, renderDetails, styles, actions, titleClassName,
 }: SortableListProps<T>) {
+  const { t } = useLanguage();
   const allOpen = items.length > 0 && items.every((_, i) => expanded[i] === true);
 
   const toggleAll = () => setExpanded(setAllExpanded(items, !allOpen));
@@ -692,7 +694,7 @@ function SortableList<T>({
                 <SortableRow key={ids[i]} id={ids[i]} styles={styles}>
                   {(listeners) => (<>
                     <div className={styles.skillGroupHeader}>
-                      <Pressable className={styles.skillDragHandle} {...listeners} aria-label="Drag to reorder">
+                      <Pressable className={styles.skillDragHandle} {...listeners} aria-label={t("admin.common.dragToReorder")}>
                         <GripVertical fill="currentColor" />
                       </Pressable>
                       <Button type="button" variant="ghost" shape="square" className={styles.skillExpandBtn} onClick={() => toggleOne(i)} aria-label={isOpen ? "Collapse" : "Expand"}>
@@ -725,7 +727,8 @@ function SortableList<T>({
    reflow와 sync 안 맞아 다음 항목이 늦게 내려가는 현상을 회피.
    - 펼칠 때: scrollHeight 측정 → height: <px> 로 transition → 종료 후 auto
    - 접을 때: 현재 px → 0 으로 transition
-   - 트랜지션 동안 overflow:hidden 유지, 종료 후 overflow:visible (popover escape) */
+   - 트랜지션 동안 overflow:hidden 유지, 종료 후 overflow:visible (popover escape)
+   - 접힌 내용은 문서에 남으므로 inert 로 초점 · 보조기기에서 뺀다 */
 export function ExpandablePanel({ open, className, children }: {
   open: boolean;
   className: string;
@@ -765,7 +768,7 @@ export function ExpandablePanel({ open, className, children }: {
     }
   }, [open]);
 
-  return <div ref={ref} className={className}><div>{children}</div></div>;
+  return <div ref={ref} className={className}><div inert={!open}>{children}</div></div>;
 }
 
 /* ── Sortable Row wrapper (reused by all sections) ── */
@@ -787,6 +790,7 @@ function SortableRow({ id, children, styles }: { id: string; children: (listener
 
 /* ── Sortable Skill wrapper (nested inside skill groups) ── */
 export function SortableSkillItem({ id, children, styles }: { id: string; children: ReactNode; styles: Record<string, string> }) {
+  const { t } = useLanguage();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   const style = { transform: CSS.Transform.toString(transform), transition };
 
@@ -797,7 +801,7 @@ export function SortableSkillItem({ id, children, styles }: { id: string; childr
       className={`${styles.skillNestedRow} ${isDragging ? styles.sortableItemDragging : ""}`}
       {...attributes}
     >
-      <Pressable className={`${styles.skillDragHandle} ${styles.skillDragHandleSm}`} {...listeners} aria-label="Drag to reorder">
+      <Pressable className={`${styles.skillDragHandle} ${styles.skillDragHandleSm}`} {...listeners} aria-label={t("admin.common.dragToReorder")}>
         <GripVertical fill="currentColor" />
       </Pressable>
       {children}

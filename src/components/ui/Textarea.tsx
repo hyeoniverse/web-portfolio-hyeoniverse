@@ -302,6 +302,7 @@ function EditableTextarea({
   inlineLabel,
   onOverflow,
   tabIndent,
+  "aria-labelledby": labelledBy,
 }: EditableProps) {
   const clearLabel = useLanguage().t("common.clear");
   const generatedId = useId();
@@ -309,6 +310,14 @@ function EditableTextarea({
   const ref = useRef<HTMLDivElement>(null);
   const [typing, markTyping] = useTypingQuiet();
   useWheelHandoff(ref);
+  /* 이 칸은 div 라 <label> 로 이을 수 없다 — 바깥 이름표를 누르면 직접 초점을 준다 */
+  useEffect(() => {
+    const labelEl = labelledBy ? document.getElementById(labelledBy) : null;
+    if (!labelEl) return;
+    const focus = () => ref.current?.focus();
+    labelEl.addEventListener("click", focus);
+    return () => labelEl.removeEventListener("click", focus);
+  }, [labelledBy]);
   const isComposingRef = useRef(false);
   /* placeholder 표시용 — ref 는 리렌더를 안 일으켜 렌더에 못 쓴다.
      조합 중엔 handleInput 이 early return 해서 value 가 "" 로 남는데, 조합 중인 글자는
@@ -449,7 +458,8 @@ function EditableTextarea({
           id={id}
           role="textbox"
           aria-multiline="true"
-          aria-label={label ?? placeholder ?? undefined}
+          aria-labelledby={labelledBy}
+          aria-label={labelledBy ? undefined : label ?? placeholder ?? undefined}
           aria-disabled={disabled || undefined}
           // plaintext-only — paste 자동 plain text + Enter 자연스러운 \n + 마크업 입력 차단
           // Firefox 119+, 모든 Chromium/WebKit 지원

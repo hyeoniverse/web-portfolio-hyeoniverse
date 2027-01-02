@@ -962,15 +962,26 @@
 }
 
 /* ── Shared form elements ── */
+/* 긴 제목은 줄을 바꿔 다 보인다. 폰에서는 고치는 동안만 펼치고, 다른 칸을 쓸 때는 한 줄로 접는다 */
 .titleInput {
+  display: block;
+  field-sizing: content;
+  overflow: hidden;
+  resize: none;
   width: 100%;
   padding: 0;
   border: none;
   border-bottom: var(--border-light);
   background: transparent;
-  font: var(--font-headline-md);
+  /* 넓은 화면에서는 공개 화면의 제목과 같은 크기(아래 media) */
+  font: var(--font-headline-lg);
   color: var(--text-primary);
   outline-color: transparent;
+}
+
+.titleInput:not(:focus) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .container .titleInput:focus:not(.titleInputError) {
@@ -1007,6 +1018,94 @@
 }
 
 .titleInput::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* 제목 칸 아래 — 왼쪽 오류, 오른쪽 글자 수 */
+.titleNote {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+  font: var(--font-body-sm);
+}
+
+.titleNoteError {
+  color: var(--text-accent);
+}
+
+.titleCount {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 본문 열의 머리 — 커버 · 제목. 글 · 작업물이 같은 자리에서 시작한다 ── */
+/* 커버가 없을 때 — 고정된 전역 nav 만큼 비워 상단 바가 그 아래에서 시작한다 */
+.noCover {
+  height: calc(var(--header-height) + var(--spacing-16));
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24);
+  /* 제목 → 본문은 묶음 → 묶음 40 (docs/editor-ui.md 2-4) */
+  margin: var(--spacing-8) 0 var(--spacing-40);
+}
+
+/* 불러오는 동안의 자리(EditorSkeleton) — 제목은 제목 칸과 같은 높이, 속성 열은 넓은 화면에서만 */
+/* 상단 막대 자리 — 좁은 화면은 실제처럼 두 줄(목록 링크 / 단추)이라 앞 칸이 한 줄을 다 쓴다 */
+.skeletonNav,
+.skeletonActions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  height: var(--control-height-md);
+}
+
+.skeletonNav {
+  width: 100%;
+}
+
+.skeletonActions {
+  margin-left: auto;
+}
+
+.skeletonTitle {
+  height: calc(var(--font-size-headline-lg) * 1.25);
+}
+
+.skeletonSidebar {
+  display: none;
+}
+
+/* 구획 이름(docs/editor-ui.md 2-3) */
+.sectionTitle {
+  margin: 0;
+  font: var(--font-label-md);
+  color: var(--text-secondary);
+}
+
+/* 여러 줄 적는 칸도 밑줄(docs/editor-ui.md 2-1). 높이 손잡이는 공통 Textarea 가 그린다 */
+.sidebar .fieldTextarea {
+  min-height: 100px;
+  max-height: 200px;
+  padding: var(--spacing-8) 0;
+  border: none;
+  border-bottom: var(--border-control);
+  border-radius: 0;
+  background: transparent;
+  font: var(--font-body-md);
+  color: var(--text-primary);
+  outline-color: transparent;
+  overflow-y: auto;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.sidebar .fieldTextarea:focus {
+  border-bottom-color: var(--text-primary);
+}
+
+.fieldTextarea::placeholder {
   color: var(--text-tertiary);
 }
 
@@ -1278,8 +1377,19 @@
     color: var(--text-primary);
   }
 
-  .toolBtnDanger:hover:not(:disabled) {
+  .toolBtn.toolBtnDanger:hover:not(:disabled) {
+    border-color: var(--text-accent);
     color: var(--text-accent);
+  }
+}
+
+/* 손가락으로 누를 때 — 모양은 두고 누르는 높이만 위아래로 넓힌다(28 → 42) */
+@media (pointer: coarse) {
+  .toolBtn::after,
+  .toolBtnPrimary::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--spacing-8) * -1) 0;
   }
 }
 
@@ -1345,7 +1455,19 @@
   }
 
   .titleInput {
-    font-size: var(--font-size-headline-xl);
+    font-size: var(--font-size-headline-2xl);
+  }
+
+  .skeletonNav {
+    width: auto;
+  }
+
+  .skeletonTitle {
+    height: calc(var(--font-size-headline-2xl) * 1.25);
+  }
+
+  .titleInput:not(:focus) {
+    white-space: pre-wrap;
   }
 }
 
@@ -1376,23 +1498,15 @@
   min-width: 0;
 }
 
-/* 2단 아래 전체 폭 — 갤러리 · 추가 정보처럼 넓어야 편한 칸. 위 본문 열과 섹션 하나만큼 띄운다 */
-.wide {
-  min-width: 0;
-  margin-top: var(--spacing-64);
-}
-
 .sidebar {
   position: fixed;
   top: 0;
   right: 0;
   bottom: 0;
   z-index: calc(var(--z-index-nav) + 2);
+  display: flex;
+  flex-direction: column;
   width: min(360px, 88vw);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  /* 아래 80 — 떠 있는 SEO 점검 단추 위로 마지막 칸이 올라오게 */
-  padding: var(--spacing-20) var(--spacing-20) var(--spacing-80);
   background: var(--bg-primary);
   border-left: var(--border-light);
   box-shadow: var(--shadow-overlay);
@@ -1401,6 +1515,23 @@
   transition:
     transform var(--duration-base) var(--ease-standard),
     visibility 0s linear var(--duration-base);
+}
+
+/* 칸은 여기서만 스크롤된다 — 아래에 고정한 줄(sidebarFoot)이 칸을 덮지 않는다 */
+.sidebarBody {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--spacing-20) var(--spacing-20) var(--spacing-24);
+}
+
+.sidebarFoot {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding: var(--spacing-8) var(--spacing-20) var(--spacing-20);
 }
 
 .sidebarOpen {
@@ -1461,15 +1592,15 @@
 }
 
 /* 스크롤 표시 — 위 · 아래로 더 있으면 그 가장자리 48px 를 흐리게 */
-.sidebar[data-more-below] {
+.sidebarBody[data-more-below] {
   mask-image: linear-gradient(to bottom, var(--bg-primary) calc(100% - var(--spacing-48)), transparent);
 }
 
-.sidebar[data-more-above] {
+.sidebarBody[data-more-above] {
   mask-image: linear-gradient(to bottom, transparent, var(--bg-primary) var(--spacing-48));
 }
 
-.sidebar[data-more-above][data-more-below] {
+.sidebarBody[data-more-above][data-more-below] {
   mask-image: linear-gradient(
     to bottom,
     transparent,
@@ -1479,7 +1610,7 @@
   );
 }
 
-/* 페이지 삭제 — 속성 제목 줄 오른쪽. 강조색 글자 · 테두리로 다른 보조 단추와 구별한다 */
+/* 페이지 삭제 — 속성 제목 줄 오른쪽. 글 전체가 사라지는 동작이라 올리지 않아도 강조색이다(docs/editor-ui.md 2-10) */
 .sidebarDelete {
   margin-left: auto;
   border-color: color-mix(in oklch, var(--text-accent) 45%, transparent);
@@ -1547,17 +1678,30 @@
       calc(100dvh - var(--header-height) - var(--spacing-80) - var(--spacing-24)),
       var(--_sidebar-room, 100dvh)
     );
-    /* 안쪽 스크롤 상자라 밖으로 그려지는 hover 링 · 초점 테두리가 잘린다 — 양옆에 여백을 두고
-       같은 만큼 바깥으로 넓혀 칸 위치는 그대로(예전엔 왼쪽 여백이 0 이라 체크박스 링 왼쪽이 잘렸다) */
-    margin-inline: calc(var(--spacing-8) * -1);
-    /* 아래 80 — 화면 오른쪽 아래에 떠 있는 SEO 점검 단추가 마지막 칸(커버 단추)을 덮지 않게, 끝까지 내리면 그 위로 올라온다 */
-    padding: var(--spacing-16) var(--spacing-8) var(--spacing-80);
     background: none;
     border-left: none;
     box-shadow: none;
     transform: none;
     visibility: visible;
     transition: none;
+  }
+
+  .sidebarBody {
+    /* 안쪽 스크롤 상자라 밖으로 그려지는 hover 링 · 초점 테두리가 잘린다 — 양옆에 여백을 두고
+       같은 만큼 바깥으로 넓혀 칸 위치는 그대로(예전엔 왼쪽 여백이 0 이라 체크박스 링 왼쪽이 잘렸다) */
+    margin-inline: calc(var(--spacing-8) * -1);
+    padding: var(--spacing-16) var(--spacing-8) var(--spacing-24);
+  }
+
+  .sidebarFoot {
+    padding: var(--spacing-8) 0 0;
+  }
+
+  .skeletonSidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-40);
+    padding-top: var(--spacing-16);
   }
 
   .sidebarHead {

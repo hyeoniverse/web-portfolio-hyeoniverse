@@ -3,6 +3,7 @@
 import { type ReactNode } from "react";
 import { ChevronDown } from "@/components/icons";
 import Pressable from "@/components/ui/Pressable";
+import { adminEditorStyles as es } from "@/components/admin/AdminEditorShell";
 import styles from "./ExtraInfoViews.module.css";
 
 /**
@@ -24,10 +25,12 @@ export interface ExtraItem<K extends string = ExtraKey> {
 }
 
 export function ExtraSummary<K extends string = ExtraKey>({
+  title,
   items,
   open,
   onOpenChange,
 }: {
+  title: string;
   items: ExtraItem<K>[];
   /** 펼친 항목 — 부모가 쥔다(SEO 체크리스트가 기술 칸을 열 수 있게) */
   open: K | null;
@@ -35,8 +38,9 @@ export function ExtraSummary<K extends string = ExtraKey>({
 }) {
   const current = items.find((it) => it.key === open) ?? null;
   return (
-    <div className={styles.wrap}>
-      <div className={styles.summary} role="tablist">
+    <section className={styles.wrap}>
+      <h2 className={es.sectionTitle}>{title}</h2>
+      <div className={styles.summary} role="tablist" aria-label={title}>
         {items.map((it) => {
           const active = it.key === open;
           return (
@@ -59,11 +63,11 @@ export function ExtraSummary<K extends string = ExtraKey>({
         })}
       </div>
       {current && (
-        <div id={`extra-panel-${current.key}`} role="tabpanel" className={`${styles.panel} ${styles.body}`}>
+        <div id={`extra-panel-${current.key}`} role="tabpanel" aria-label={current.title} className={`${styles.panel} ${styles.body}`}>
           {current.body}
         </div>
       )}
-    </div>
+    </section>
   );
 }
 

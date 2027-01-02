@@ -67,7 +67,7 @@ export function usePostRevisions({
         excerpt: (isKo ? s.excerpt : s.excerpt_en) || "",
         content: stripHtml((isKo ? s.content : s.content_en) || ""),
         meta: snapshotMeta(s, seriesList, authorNameById, lang),
-        headerLabels: { title: isKo ? "제목" : "Title", excerpt: isKo ? "요약" : "Excerpt" },
+        headerLabels: { title: isKo ? "제목" : "Title", excerpt: isKo ? "설명" : "Description" },
       };
     },
     [revisions, snapshotMeta, seriesList, authorNameById],

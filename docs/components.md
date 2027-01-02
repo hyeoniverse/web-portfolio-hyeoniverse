@@ -110,7 +110,7 @@ import StaggerText from "@/components/effects/StaggerText";
 
 **동작**:
 
-- 모달마다 `<dialog>` 를 두고 붙는 순간 `showModal()` 로 top layer 에 올린다. 포커스 가둠, 열기 전 자리로 포커스 되돌리기, Esc 닫기는 `<dialog>` 가 맡는다.
+- 모달마다 `<dialog>` 를 두고 붙는 순간 `showModal()` 로 top layer 에 올린다. 포커스 가둠과 Esc 닫기는 `<dialog>` 가 맡고, 열기 전 자리로 포커스를 되돌리는 것은 `rememberFocus`(`src/lib/focusScope.ts`)가 한다. 연 단추가 지워졌으면 가장 가까이 남은 것으로 간다.
 - 모바일에서는 아래에서 슬라이드업으로 들어온다. 닫기 버튼은 숨기고, 핸들을 끌어내리거나 바깥을 눌러 닫는다.
 - 끌기는 `useSheetDrag`(`src/hooks/useSheetDrag.ts`)가 맡는다. 80px 넘게 끌어내리거나 빠르게 쓸어내리면 닫힌다. 위로 끌면 처음 높이 · 화면 높이의 50% · 75% · 내용 전체 높이 중 가까운 단계에 멈춘다.
 - `ClientOverlays` 에서 전역으로 한 번 렌더한다.
@@ -125,7 +125,7 @@ import StaggerText from "@/components/effects/StaggerText";
 
 **Exports**:
 
-- `PostArticleHeader`: DetailLayout 의 `header` slot. metaRow(날짜·읽기시간·조회수·편집 / GitHub·Share·언어토글) · 제목 · 요약 · 태그 · divider
+- `PostArticleHeader`: DetailLayout 의 `header` slot. metaRow(날짜·읽기시간·조회수·편집 / GitHub·Share·언어토글) · 제목 · 설명 · 태그 · divider
 - `PostArticleBody`: DetailLayout 의 `children` slot 본문. richtext / markdown 렌더 + 코드 wrap 토글·이미지 뷰어 등 인터랙션
 
 **기능**:

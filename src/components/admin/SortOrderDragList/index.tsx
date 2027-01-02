@@ -227,7 +227,7 @@ export default function SortOrderDragList({
     <div className={`${styles.wrap} ${className ?? ""}`}>
       {/* 헤더 — label + 위치 input + 맨앞/맨뒤 jump (한 라인) */}
       <div className={styles.header}>
-        <label className={es.fieldLabel}>{label}</label>
+        <span className={es.fieldLabel}>{label}</span>
         <div className={styles.controls}>
           <span className={styles.pos}>
             <input

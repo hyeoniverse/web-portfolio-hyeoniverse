@@ -34,6 +34,10 @@ interface SelectOption {
 type SelectVariant = "default" | "bubble";
 
 interface SelectProps {
+  /** 단추(또는 입력칸)의 id — 입력칸(combobox)이면 <label htmlFor> 로 잇는다 */
+  id?: string;
+  /** 칸 이름을 적은 요소의 id — 스크린 리더가 "이름, 지금 값" 으로 읽는다 */
+  labelledBy?: string;
   value: string;
   options?: SelectOption[];
   onChange: (value: string) => void;
@@ -94,6 +98,8 @@ interface SelectProps {
 const EMPTY_OPTIONS: SelectOption[] = [];
 
 export default function Select({
+  id: idProp,
+  labelledBy,
   value,
   options = EMPTY_OPTIONS,
   onChange,
@@ -123,6 +129,8 @@ export default function Select({
   const size = useScopedSize(sizeProp);
   const { t } = useLanguage();
   const clearLabel = t("common.clear");
+  const autoId = useId();
+  const id = idProp ?? autoId;
   const bubble = variant === "bubble";
   // 오버레이(모달) 안이면 그 stacking context 로 portal → 전역 z override 없이 모달 위에 뜬다.
   const portalContainer = usePortalContainer();
@@ -497,6 +505,8 @@ export default function Select({
           <span className={styles.splitDivider} aria-hidden />
           <input
             ref={inputRef}
+            id={id}
+            aria-labelledby={labelledBy}
             type="text"
             className={styles.splitInput}
             value={inputValue}
@@ -522,6 +532,8 @@ export default function Select({
         <>
           <input
             ref={inputRef}
+            id={id}
+            aria-labelledby={labelledBy}
             type="text"
             className={`${styles.trigger} ${styles.triggerCombobox} ${size === "sm" ? styles.triggerSm : ""}`}
             value={inputValue}
@@ -568,6 +580,8 @@ export default function Select({
         <span className={`${styles.trigger} ${styles.triggerEditing} ${size === "sm" ? styles.triggerSm : ""} ${triggerClassName ?? ""}`}>
           <span className={styles.valueStack}>
             <input
+              id={id}
+              aria-labelledby={labelledBy}
               type="text"
               className={styles.editInput}
               /* 여백은 단추 상자가 맡는다 — 쓰는 화면의 입력칸 규칙(층 밖)이 padding 을 덮어 글자가 밀리지 않게 인라인으로 고정 */
@@ -613,6 +627,9 @@ export default function Select({
         </span>
       ) : (
         <Pressable
+          id={id}
+          /* 단추의 이름은 칸 이름 + 지금 값 — 칸 이름만 이으면 값이 읽히지 않는다 */
+          aria-labelledby={labelledBy ? `${labelledBy} ${id}` : undefined}
           type="button"
           className={`${styles.trigger} ${size === "sm" ? styles.triggerSm : ""} ${triggerClassName ?? ""}`}
           /* trigger 는 고정 너비를 받지 않고 자기 자연 너비(.root width: max-content)를 쓴다 */

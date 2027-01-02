@@ -275,9 +275,9 @@ function CalendarView({
     return (
       <div className={styles.calView}>
         <div className={styles.calNav}>
-          <Pressable onClick={() => setViewYear(viewYear - 12)} aria-label="Previous"><ChevronLeft size={14} strokeWidth={2} /></Pressable>
+          <Pressable onClick={() => setViewYear(viewYear - 12)} aria-label={language === "ko" ? "이전 12년" : "Previous 12 years"}><ChevronLeft size={14} strokeWidth={2} /></Pressable>
           <span>{years[0]}–{years[11]}</span>
-          <Pressable onClick={() => setViewYear(viewYear + 12)} aria-label="Next"><ChevronRight size={14} strokeWidth={2} /></Pressable>
+          <Pressable onClick={() => setViewYear(viewYear + 12)} aria-label={language === "ko" ? "다음 12년" : "Next 12 years"}><ChevronRight size={14} strokeWidth={2} /></Pressable>
         </div>
         <div className={styles.calYearGrid}>
           {years.map((y) => (
@@ -302,11 +302,11 @@ function CalendarView({
     return (
       <div className={styles.calView}>
         <div className={styles.calNav}>
-          <Pressable onClick={() => setViewYear(viewYear - 1)} aria-label="Previous year"><ChevronLeft size={14} strokeWidth={2} /></Pressable>
+          <Pressable onClick={() => setViewYear(viewYear - 1)} aria-label={language === "ko" ? "이전 해" : "Previous year"}><ChevronLeft size={14} strokeWidth={2} /></Pressable>
           <Pressable className={styles.calNavLabel} onClick={() => setLevel("year")} aria-label={language === "ko" ? "연도 고르기" : "Choose year"}>
             {viewYear}
           </Pressable>
-          <Pressable onClick={() => setViewYear(viewYear + 1)} aria-label="Next year"><ChevronRight size={14} strokeWidth={2} /></Pressable>
+          <Pressable onClick={() => setViewYear(viewYear + 1)} aria-label={language === "ko" ? "다음 해" : "Next year"}><ChevronRight size={14} strokeWidth={2} /></Pressable>
         </div>
         <div className={styles.calMonthGrid}>
           {mLabelsGrid.map((label, i) => {
@@ -356,13 +356,13 @@ function CalendarView({
   return (
     <div className={styles.calView}>
       <div className={styles.calNav}>
-        <Pressable onClick={() => setViewYear(viewYear - 1)} aria-label="Previous year"><ChevronsLeft size={14} strokeWidth={2} /></Pressable>
-        <Pressable onClick={prevMonth} aria-label="Previous month"><ChevronLeft size={14} strokeWidth={2} /></Pressable>
+        <Pressable onClick={() => setViewYear(viewYear - 1)} aria-label={language === "ko" ? "이전 해" : "Previous year"}><ChevronsLeft size={14} strokeWidth={2} /></Pressable>
+        <Pressable onClick={prevMonth} aria-label={language === "ko" ? "이전 달" : "Previous month"}><ChevronLeft size={14} strokeWidth={2} /></Pressable>
         <Pressable className={styles.calNavLabel} onClick={() => setLevel("month")} aria-label={language === "ko" ? "달 고르기" : "Choose month"}>
           {monthLabel}
         </Pressable>
-        <Pressable onClick={nextMonth} aria-label="Next month"><ChevronRight size={14} strokeWidth={2} /></Pressable>
-        <Pressable onClick={() => setViewYear(viewYear + 1)} aria-label="Next year"><ChevronsRight size={14} strokeWidth={2} /></Pressable>
+        <Pressable onClick={nextMonth} aria-label={language === "ko" ? "다음 달" : "Next month"}><ChevronRight size={14} strokeWidth={2} /></Pressable>
+        <Pressable onClick={() => setViewYear(viewYear + 1)} aria-label={language === "ko" ? "다음 해" : "Next year"}><ChevronsRight size={14} strokeWidth={2} /></Pressable>
       </div>
       <div className={styles.calDayGrid}>
         {weekdays.map((wd) => (

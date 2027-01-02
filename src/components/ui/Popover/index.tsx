@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from "react";
 import { useSyncRef } from "@/hooks/useSyncRef";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { createPortal } from "react-dom";
@@ -11,6 +11,7 @@ import { usePortalContainer } from "../portalContainer";
 import { usePopoverRef } from "@/hooks/useTopLayer";
 import styles from "./Popover.module.css";
 import { useSheetDrag } from "@/hooks/useSheetDrag";
+import { tabStops, wrapTab } from "@/lib/focusScope";
 
 // "bubble" = Select 식 오른쪽 말풍선(solid 패널 + trigger 를 가리키는 꼬리, trigger 세로 중심 정렬).
 // 위치가 아니라 "모양"을 정하는 값 — 별도 shape/variant prop 없이 이 하나로 버블이 된다.
@@ -283,7 +284,7 @@ export default function Popover({
         close();
       }
     };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeAndReturn(); };
     document.addEventListener("mousedown", onClick);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -293,6 +294,38 @@ export default function Popover({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  /* 키보드로 열면 초점을 안으로 옮기고, 초점이 안에 있던 채로 닫히면 연 단추로 돌려준다. 내용은 body 끝에 그려져,
+     그냥 두면 Tab 이 메뉴가 아니라 뒤 화면의 다음 칸으로 갔다. 마우스 · 터치로 열면 옮기지 않는다 — 본문의 커서를 지킨다 */
+  const byKeyboardRef = useRef(false);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const giveFocusBack = () => {
+    if (contentRef.current?.contains(document.activeElement)) openerRef.current?.focus({ preventScroll: true });
+  };
+  /* 화면을 갱신하기 전에 돌려준다 — 항목이 확인 창을 열면, 창은 그때 초점이 있던 이 단추로 돌아온다 */
+  const closeAndReturn = () => { giveFocusBack(); close(); };
+  useEffect(() => {
+    if (!open) return;
+    /* 연 단추 — 화살표로 옮기는 막대에서는 tabindex 가 -1 일 수 있어, 지금 초점이 있는 것을 먼저 쓴다 */
+    const holder = triggerRef.current;
+    const active = document.activeElement as HTMLElement | null;
+    openerRef.current = holder?.contains(active) ? active : (holder && tabStops(holder)[0]) ?? null;
+    const raf = byKeyboardRef.current
+      ? requestAnimationFrame(() => {
+          const content = contentRef.current;
+          if (content && !content.contains(document.activeElement)) tabStops(content)[0]?.focus({ preventScroll: true });
+        })
+      : 0;
+    return () => {
+      cancelAnimationFrame(raf);
+      byKeyboardRef.current = false;
+      /* 쓰는 쪽이 open 을 바꿔 닫은 경우 */
+      giveFocusBack();
+    };
+    // 열고 닫을 때만 — giveFocusBack 은 ref 만 읽는다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  const keepTabInside = (e: ReactKeyboardEvent) => wrapTab(e, contentRef.current);
+
   // sheet 열릴 때 body scroll lock
   useEffect(() => {
     if (!open || !useSheet) return;
@@ -301,7 +334,7 @@ export default function Popover({
     return () => { document.body.style.overflow = prev; };
   }, [open, useSheet]);
 
-  const renderedContent = typeof children === "function" ? children({ close, isSheet: useSheet }) : children;
+  const renderedContent = typeof children === "function" ? children({ close: closeAndReturn, isSheet: useSheet }) : children;
   // maxHeight prop: false → 캡 없음(스크롤 X), number → 고정, undefined → 자동 계산값
   const effMaxHeight = maxHeightProp === false ? undefined : (maxHeightProp ?? pos.maxHeight);
   // 말풍선 tail — placement 방향에 맞춰 표시. tail 이 잘리지 않게 overflow 를 visible 로.
@@ -313,7 +346,13 @@ export default function Popover({
       <span
         ref={triggerRef}
         className={cn(styles.trigger, className)}
-        onClick={(e) => { e.stopPropagation(); if (openOnHover && open) return; toggle(); }}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (openOnHover && open) return;
+          /* Enter · Space 로 누른 클릭은 detail 이 0 이다 */
+          byKeyboardRef.current = e.detail === 0;
+          toggle();
+        }}
         onMouseEnter={hoverOpen}
         onMouseLeave={hoverScheduleClose}
       >
@@ -350,6 +389,7 @@ export default function Popover({
                   transition={{ type: "spring", damping: 30, stiffness: 280 }}
                   role="dialog"
                   aria-modal="true"
+                  onKeyDown={keepTabInside}
                 >
                   <div className="ui-sheet-handle" aria-hidden {...sheetDrag}>
                     <span className="ui-sheet-handle-bar" />
@@ -391,6 +431,7 @@ export default function Popover({
                 exit={{ opacity: 0, scale: 0.92, y: placement.startsWith("bottom") ? -4 : 4 }}
                 transition={{ duration: 0.14, ease: [0.4, 0, 0.2, 1] }}
                 onClick={(e) => e.stopPropagation()}
+                onKeyDown={keepTabInside}
                 onMouseEnter={cancelHoverClose}
                 onMouseLeave={hoverScheduleClose}
               >

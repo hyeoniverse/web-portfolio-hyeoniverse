@@ -1,94 +1,42 @@
-/* ── Floating wrap (fixed at viewport bottom-right) ──
-   페이지 어디에 배치되어도 viewport 우하단에 고정됨 (B 패턴).
-   backdrop-filter 가 부모 페이지 콘텐츠를 blur 할 수 있도록 isolation 제거 */
-.wrap {
-  position: fixed;
-  bottom: var(--spacing-16);
-  right: var(--spacing-16);
-}
-
-@media (width > 768px) {
-  .wrap {
-    bottom: var(--spacing-24);
-    right: var(--spacing-24);
-  }
-}
-
-/* ── Shell (morphing container) ──
-   pill ↔ panel 변형의 외곽 컨테이너. width/height/borderRadius 가 framer-motion layout 으로 부드럽게 morph.
-   bottom-right 앵커라 자연스럽게 좌상으로 확장. */
-.shell {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  border: var(--border-light);
-  background: transparent;
-  backdrop-filter: blur(8px);
-  box-shadow: var(--shadow-floating);
-  overflow: hidden;
-  color: var(--text-white);
-  font-family: var(--font-family-body);
-}
-
-.shellOpen {
-  width: 320px;
-  max-width: calc(100vw - 32px);
-  background: transparent;
-  backdrop-filter: blur(10px);
-  color: var(--text-primary);
-  border-color: var(--text-primary);
-  box-shadow: var(--shadow-overlay);
-}
-
-/* ── Pill (collapsed) — shell 안의 trigger button ── */
+/* ── 배지 — 속성 패널 맨 아래 ── */
 .pill {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-4);
-  width: 100%;
+  gap: var(--spacing-8);
+  min-height: var(--control-height-md);
   padding: var(--badge-padding-lg);
-  border: none;
-  background: transparent;
-  color: inherit;
-  font-family: inherit;
-  font-size: var(--font-size-body-sm);
-  cursor: pointer;
+  border: var(--border-light);
+  border-radius: var(--radius-full);
+  background: var(--bg-primary);
+  box-shadow: var(--shadow-floating);
   white-space: nowrap;
-  transition: color var(--duration-fast) var(--ease-standard);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
-/* hover 시 pill text/icon 톤 변경 — shell 의 backdrop hover 는 shell.shellHover 에서 처리 */
 @media (hover: hover) {
-  .shell:not(.shellOpen):hover {
-    background: var(--bg-primary);
-    backdrop-filter: none;
-    color: var(--text-primary);
+  .pill:hover {
     border-color: var(--text-primary);
-    box-shadow: var(--shadow-overlay);
   }
 }
 
-.pillIcon {
-  color: var(--text-tertiary);
+@media (pointer: coarse) {
+  .pill {
+    min-height: var(--control-height-lg);
+  }
 }
 
 .pillLabel {
-  font: var(--font-body-xs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: var(--font-label-sm);
   color: var(--text-secondary);
 }
 
 .pillScore {
   display: inline-flex;
-  align-items: baseline;
   gap: var(--spacing-1);
   font: var(--font-label-sm);
   font-variant-numeric: tabular-nums;
-  margin-left: var(--spacing-4);
-  margin-right: var(--spacing-8);
+  color: var(--text-tertiary);
 }
 
 .pillScoreCount {
@@ -99,51 +47,30 @@
   color: var(--text-muted);
 }
 
-.pillScoreTotal {
-  color: var(--text-tertiary);
-}
-
-/* CSS-only conic-gradient progress ring — pill 우측에 작은 도넛 */
+/* 통과한 만큼 채운 고리 */
 .pillRing {
   --p: 0;
-  --size: 16px;
-  --thick: 2.5px;
-  flex: 0 0 var(--size);
-  width: var(--size);
-  height: var(--size);
-  aspect-ratio: 1 / 1;
+  flex: none;
+  width: 16px;
+  height: 16px;
   border-radius: var(--radius-full);
-  background: conic-gradient(
-    currentColor calc(var(--p) * 1%),
-    var(--bg-tertiary) 0
-  );
-  mask: radial-gradient(
-    circle,
-    transparent calc(50% - var(--thick)),
-    black calc(50% - var(--thick) + 0.5px)
-  );
-  -webkit-mask: radial-gradient(
-    circle,
-    transparent calc(50% - var(--thick)),
-    black calc(50% - var(--thick) + 0.5px)
-  );
+  background: conic-gradient(currentColor calc(var(--p) * 1%), var(--bg-tertiary) 0);
+  mask: radial-gradient(circle closest-side, transparent 40%, black 46%);
 }
 
-/* tone 색상 — pill ring 색만 변경 */
-.tone-full .pillRing {
+.toneFull .pillRing {
   color: var(--text-success);
 }
-.tone-ok .pillRing,
-.tone-low .pillRing {
+
+.toneOpen .pillRing {
   color: var(--text-accent);
 }
 
-/* ── Expanded panel content — shell 내부 콘텐츠 ── */
+/* ── 펼친 점검 ── */
 .panel {
-  width: 100%;
+  width: 320px;
 }
 
-/* ── Panel header — 큰 점수 강조 (E 패턴) ── */
 .panelHeader {
   display: flex;
   align-items: center;
@@ -152,49 +79,31 @@
   border-bottom: var(--border-light);
 }
 
-/* tone 별 좌측 stripe — 투명 panel 위에서 부담 없는 흐릿한 그라데이션 */
-.panelHeader.tone-full {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--text-success) 8%, transparent) 0%,
-    transparent 70%
-  );
+.panelHeader.toneFull {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--text-success) 8%, transparent), transparent 70%);
 }
 
-.panelHeader.tone-ok,
-.panelHeader.tone-low {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--bg-accent-solid) 8%, transparent) 0%,
-    transparent 70%
-  );
+.panelHeader.toneOpen {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bg-accent-solid) 8%, transparent), transparent 70%);
 }
 
-.panelScoreBig {
+.panelScore {
   display: inline-flex;
   align-items: baseline;
-  font-family: var(--font-family-headline);
-  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .panelScoreNum {
   font: var(--font-headline-xl);
-  line-height: 1;
   color: var(--text-primary);
 }
 
-.panelScoreSepBig {
-  font: var(--font-headline-sm);
-  color: var(--text-muted);
-  margin: 0 var(--spacing-2);
-}
-
-.panelScoreTotalBig {
+.panelScoreTotal {
   font: var(--font-headline-sm);
   color: var(--text-tertiary);
 }
 
-.panelHeaderRight {
+.panelHeaderText {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-2);
@@ -202,9 +111,6 @@
 
 .panelHeaderLabel {
   font: var(--font-body-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--text-tertiary);
 }
 
@@ -222,6 +128,7 @@
 
 .panelItem {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-8);
   width: 100%;
@@ -235,8 +142,13 @@
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
+/* 패널이 둥글게 잘라 내 바깥 초점 테두리의 양옆이 안 보인다 — 안쪽에 그린다 */
+.panelItem:focus-visible {
+  outline-offset: -2px;
+}
+
 @media (hover: hover) {
-  .panelItemActive:hover {
+  .panelItem:hover {
     background: var(--bg-secondary);
   }
 }
@@ -251,12 +163,12 @@
   flex-shrink: 0;
 }
 
-.item-warn {
+.itemWarn {
   background: var(--bg-accent-light);
   color: var(--text-accent);
 }
 
-.item-fail {
+.itemFail {
   background: var(--bg-tertiary);
   color: var(--text-muted);
 }
@@ -278,11 +190,13 @@
   text-overflow: ellipsis;
 }
 
+/* 안내는 이름 아래 줄 — 한 줄에 두면 긴 안내에 밀려 이름이 잘린다 */
 .panelHint {
+  order: 1;
+  flex-basis: 100%;
+  padding-left: calc(20px + var(--spacing-8));
   font: var(--font-label-xs);
-  color: var(--text-accent);
-  white-space: nowrap;
-  flex-shrink: 0;
+  color: var(--text-secondary);
 }
 
 .panelArrow {
@@ -295,7 +209,7 @@
     transform var(--duration-fast) var(--ease-standard);
 }
 
-.panelItemActive:hover .panelArrow {
+.panelItem:hover .panelArrow {
   opacity: 1;
   transform: translateX(0);
   color: var(--text-primary);
@@ -307,17 +221,9 @@
   border-top: var(--border-light);
 }
 
-/* 모두 완료 — issues(panelList) 가 없으면 panelPassed 가 panelHeader 바로 뒤,
-   이 때 panelHeader 의 border-bottom 과 중복되므로 border-top 제거 */
-.panelHeader + .panelPassed {
-  border-top: none;
-}
-
 .panelPassedLabel {
   display: block;
   font: var(--font-label-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--text-tertiary);
   margin-bottom: var(--spacing-8);
 }
@@ -345,10 +251,6 @@
   border: var(--border-light);
   font: var(--font-body-xs);
   color: var(--text-secondary);
-}
-
-/* 완료 항목도 클릭 시 해당 영역으로 이동 — chip 형태의 버튼 */
-.panelPassedBtn {
   background: transparent;
   cursor: pointer;
   transition:
@@ -358,7 +260,7 @@
 }
 
 @media (hover: hover) {
-  .panelPassedBtn:hover {
+  .panelPassedItem:hover {
     background: var(--bg-secondary);
     border-color: var(--text-secondary);
     color: var(--text-primary);
@@ -367,60 +269,4 @@
 
 .panelPassedCheck {
   color: var(--text-success);
-}
-
-/* ── 속성 패널 안(inline) — 칸 이름 줄 + 남은 항목 + 끝낸 항목. 면 · 테두리 없이 ── */
-.inline {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-8);
-}
-
-.inlineHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-8);
-  font: var(--font-label-sm);
-  color: var(--text-secondary);
-}
-
-.inlineScore {
-  font-variant-numeric: tabular-nums;
-}
-
-.inline .panelList {
-  padding: 0;
-}
-
-.inline .panelItem {
-  flex-wrap: wrap;
-  min-height: var(--control-height-md);
-  padding: var(--spacing-4) 0;
-}
-
-.inline .panelLabel {
-  font: var(--font-body-sm);
-}
-
-/* 안내는 이름 아래 줄 — 320 열에서 이름과 한 줄에 두면 이름이 잘린다 */
-.inline .panelHint {
-  order: 1;
-  flex-basis: 100%;
-  padding-left: calc(20px + var(--spacing-8));
-  color: var(--text-secondary);
-  white-space: normal;
-}
-
-.inline .panelPassed {
-  padding: 0;
-  border-top: none;
-}
-
-.inline .panelPassedLabel {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }

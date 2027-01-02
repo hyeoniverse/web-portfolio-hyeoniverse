@@ -19,6 +19,7 @@ export interface WorksCategory {
  * CategoryMultiPicker — 카테고리 multi-select. Select 위, chip 아래.
  * 공통 DraggableTag 로 chip 렌더 + 드래그로 순서 변경 (ko/en 배열 동기 유지). */
 export function CategoryMultiPicker({
+  labelledBy,
   selectedKos,
   selectedEns,
   presets,
@@ -28,6 +29,8 @@ export function CategoryMultiPicker({
   labels,
   onChange,
 }: {
+  /** 칸 이름을 적은 요소의 id */
+  labelledBy: string;
   selectedKos: string[];
   selectedEns: string[];
   presets: LocalizedText[];
@@ -66,6 +69,7 @@ export function CategoryMultiPicker({
       {/* 위쪽 — Select + (custom 모드면) 직접 입력 row */}
       <div className={styles.categoryAddRow}>
         <Select
+          labelledBy={labelledBy}
           value=""
           placeholder={labels.placeholder}
           options={[

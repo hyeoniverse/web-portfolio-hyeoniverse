@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/providers/LanguageProvider";
 import { useMemo, useRef, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { usePortalContainer } from "@/components/ui/portalContainer";
@@ -60,6 +61,7 @@ export default function RelationPicker<T>({
   emptyText,
   className,
 }: RelationPickerProps<T>) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [thumbErrors, setThumbErrors] = useState<Set<string>>(new Set());
@@ -348,7 +350,7 @@ export default function RelationPicker<T>({
                       document.addEventListener("pointerup", onUp);
                       document.addEventListener("pointercancel", onUp);
                     }}
-                    title="Drag to reorder"
+                    title={t("admin.common.dragToReorder")}
                     data-cursor="grab"
                     aria-hidden
                   >

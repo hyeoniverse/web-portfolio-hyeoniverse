@@ -13,6 +13,7 @@ import { useSoundManager } from "@/hooks/useSoundManager";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { showModal } from "@/lib/topLayer";
+import { rememberFocus } from "@/lib/focusScope";
 import { useSheetDrag } from "@/hooks/useSheetDrag";
 
 /** Modal footer slot — modal body 가 createPortal 로 footer 영역에 렌더하기 위한 ref.
@@ -80,7 +81,16 @@ export default function Modal() {
   const getDialogRefSetter = useCallback((id: string) => {
     let setter = dialogRefSettersRef.current.get(id);
     if (!setter) {
-      setter = (el) => { if (el) showModal(el); };
+      let restore: (() => void) | null = null;
+      setter = (el) => {
+        if (el) {
+          restore ??= rememberFocus();
+          showModal(el);
+          return;
+        }
+        /* 창이 문서에서 빠진 뒤에 돌려준다 — 그 전에는 창 밖이 막혀 있어 초점을 받지 못한다 */
+        queueMicrotask(() => restore?.());
+      };
       dialogRefSettersRef.current.set(id, setter);
     }
     return setter;
@@ -119,7 +129,8 @@ export default function Modal() {
     }
   }, [modals, start]);
 
-  /* 포커스 가둠 · 열기 전 자리로 되돌리기 · 초기 포커스 · Esc 는 <dialog>(showModal) 가 한다(3.10-1).
+  /* 포커스 가둠 · 초기 포커스 · Esc 는 <dialog>(showModal) 가 한다(3.10-1). 열기 전 자리로 되돌리기는 직접 한다 —
+     브라우저는 close() 로 닫을 때만 돌려주는데, 여기서는 퇴장 애니메이션 뒤에 요소째 빠진다(getDialogRefSetter).
      Esc 는 아래 onCancel 로 받아 스토어를 닫는다 — 안쪽 컨트롤(CodeMirror · 완성 목록)이 keydown 을
      preventDefault 하면 브라우저가 닫기 요청을 내지 않아 전과 같이 그쪽이 먼저다. */
 

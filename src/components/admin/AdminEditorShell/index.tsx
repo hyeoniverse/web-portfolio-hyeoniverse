@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useSyncRef } from "@/hooks/useSyncRef";
 import { useStateFromProp } from "@/hooks/useStateFromProp";
-import { Languages, MessageSquareMore, RotateCcw, Undo2, Clock, ChevronLeft, ChevronRight, Trash2, ChevronDown, CalendarClock, CalendarX, Loader2, ExternalLink, PanelRight, X, MoreHorizontal, Eye } from "@/components/icons";
+import { Languages, MessageSquareMore, RotateCcw, Undo2, Clock, ChevronLeft, ChevronRight, Trash2, ChevronDown, CalendarClock, CalendarX, Loader2, ExternalLink, PanelRight, MoreHorizontal, Eye } from "@/components/icons";
 import DateTimePicker from "@/components/ui/DatePicker/DateTimePicker";
 import { useLenis } from "@/providers/LenisProvider";
 import { useModalStore } from "@/stores/modalStore";
@@ -11,6 +11,7 @@ import Button from "@/components/ui/Button";
 import BackLink from "@/components/ui/BackLink";
 import LinkedText from "@/components/ui/LinkedText";
 import Checkbox from "@/components/ui/Checkbox";
+import CloseButton from "@/components/ui/CloseButton";
 import Popover, { MenuItem, MenuDivider, type PopoverPlacement } from "@/components/ui/Popover";
 import Tooltip from "@/components/ui/Tooltip";
 import LanguageToggle from "@/components/ui/LanguageToggle";
@@ -21,6 +22,7 @@ import styles from "./AdminEditorShell.module.css";
 import type { AdminEditorShellProps, RevisionMetaGroup } from "./types";
 import { formatTime, formatStatusTime, lineDiff, wordDiff, isImageUrl, isUrl } from "./utils";
 import Pressable from "@/components/ui/Pressable";
+import { wrapTab } from "@/lib/focusScope";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { fillTemplate } from "@/utils/format";
 import Badge from "@/components/ui/Badge";
@@ -69,7 +71,7 @@ export default function AdminEditorShell({
   topBarFirstRowExtra,
   coverSlot,
   sidebar,
-  wide,
+  sidebarFooter,
   scheduledAt,
   onScheduledChange,
   minScheduledDate,
@@ -82,8 +84,9 @@ export default function AdminEditorShell({
   /* 속성 패널 스크롤 표시 — 위 · 아래로 더 있으면 그 가장자리를 흐리게(data-more-above · data-more-below).
      다시 그리지 않게 DOM 속성만 바꾼다 */
   const sidebarRef = useRef<HTMLElement>(null);
+  const sidebarBodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = sidebarRef.current;
+    const el = sidebarBodyRef.current;
     if (!el) return;
     const update = () => {
       const above = el.scrollTop > 1;
@@ -124,11 +127,27 @@ export default function AdminEditorShell({
       wide.removeEventListener("change", schedule);
     };
   }, [sidebar]);
+  /* 서랍 — 열면 초점이 안(닫기 단추)으로 들어가 안에서 돌고, 안에 있던 채로 닫히면 연 단추로 돌아온다 */
+  const sidebarToggleRef = useRef<HTMLButtonElement>(null);
+  const sidebarCloseRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!sidebarOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSidebarOpen(false); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const drawer = sidebarRef.current;
+    const toggle = sidebarToggleRef.current;
+    sidebarCloseRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as Node;
+      /* 서랍에서 연 확인 창 · 메뉴의 Esc 는 그것만 닫는다. 마우스로 연 메뉴는 초점이 서랍의 단추에 남아, 펼쳐진 것이 있는지로 안다 */
+      const menuOpen = drawer?.querySelector("[aria-haspopup][aria-expanded='true']");
+      if (e.key === "Escape" && !menuOpen && (target === document.body || drawer?.contains(target))) setSidebarOpen(false);
+      wrapTab(e, drawer);
+    };
+    /* capture — 메뉴가 같은 Esc 로 먼저 닫히기 전에 본다 */
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      if (drawer?.contains(document.activeElement)) toggle?.focus({ preventScroll: true });
+    };
   }, [sidebarOpen]);
   const hasSchedule = !!scheduledAt;
   const canSchedule = !!onScheduledChange;
@@ -751,6 +770,7 @@ export default function AdminEditorShell({
           {/* 속성 패널 여닫기 — 패널이 옆에 서지 못하는 좁은 화면에서만 보인다(CSS). 첫 줄 오른쪽 끝 */}
           {sidebar && (
             <Button
+              ref={sidebarToggleRef}
               variant="ghost"
               className={styles.sidebarToggle}
               onClick={() => setSidebarOpen((v) => !v)}
@@ -1231,9 +1251,12 @@ export default function AdminEditorShell({
             ref={sidebarRef}
             id="editor-properties"
             className={`${styles.sidebar}${sidebarOpen ? ` ${styles.sidebarOpen}` : ""}`}
+            role={sidebarOpen ? "dialog" : undefined}
+            aria-modal={sidebarOpen || undefined}
             aria-label={t("admin.common.editorProperties")}
             data-lenis-prevent
           >
+            <div ref={sidebarBodyRef} className={styles.sidebarBody}>
             <div className={styles.sidebarHead}>
               <span className={styles.sidebarTitle}>{t("admin.common.editorProperties")}</span>
               {/* 페이지 삭제 — 패널을 열면 바로 보이는 제목 줄 오른쪽. 패널 맨 아래는 끝까지 내려야 보여 찾기 어려웠다 */}
@@ -1249,22 +1272,20 @@ export default function AdminEditorShell({
                   {t("admin.common.deletePage")}
                 </Button>
               )}
-              <Button
-                variant="ghost"
-                shape="circle"
+              <CloseButton
+                ref={sidebarCloseRef}
                 className={styles.sidebarClose}
                 onClick={() => setSidebarOpen(false)}
-                aria-label={t("admin.common.editorPropertiesClose")}
-                soundDisabled
-                icon={<X size={14} />}
+                ariaLabel={t("admin.common.editorPropertiesClose")}
               />
             </div>
-            {typeof sidebar === "function" ? sidebar(() => setSidebarOpen(false)) : sidebar}
+            {sidebar}
+            </div>
+            {sidebarFooter && <div className={styles.sidebarFoot}>{sidebarFooter(() => setSidebarOpen(false))}</div>}
           </aside>
           {sidebarOpen && <div className={styles.sidebarScrim} onClick={() => setSidebarOpen(false)} aria-hidden />}
         </div>
       ) : children}
-      {sidebar && wide && <div className={styles.wide}>{wide}</div>}
     </div>
     </FieldVariantScope>
     </ControlSizeScope>

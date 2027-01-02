@@ -163,9 +163,9 @@ export default function CoverImageField({
   return (
     <div className={styles.field} data-seo={seoId} data-fill={fill || undefined} data-picker-open={(fill && isInteractive) || undefined}>
       <div className={styles.labelRow}>
-        <label className={`${es.fieldLabel}${hasError ? ` ${es.fieldLabelError}` : ""}`}>
+        <span className={`${es.fieldLabel}${hasError ? ` ${es.fieldLabelError}` : ""}`}>
           {label}
-        </label>
+        </span>
         {!fill && inlineActions}
       </div>
       {value && (
@@ -234,6 +234,7 @@ export default function CoverImageField({
           value={value}
           onChange={onChange}
           placeholder={urlInputPlaceholder}
+          aria-label={`${label} URL`}
           className={styles.urlInput}
         />
       )}

@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowLeft, ArrowRight, ArrowUp, ChevronRight, Columns3, GripDotsIcon, Hash, Image as ImageIcon, Images, Play, Plus, Smartphone, Trash2, Upload, X } from "@/components/icons";
+import { ArrowLeft, ArrowRight, ArrowUp, ChevronRight, Columns3, GripDotsIcon, Hash, Image as ImageIcon, ImageOff, Images, Play, Plus, Smartphone, Trash2, Upload, X } from "@/components/icons";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Popover, { MenuItem } from "@/components/ui/Popover";
@@ -16,7 +16,11 @@ import { adminEditorStyles as es } from "@/components/admin/AdminEditorShell";
 import { ExpandablePanel } from "@/components/admin/ProfileSections";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { showToast } from "@/stores/toastStore";
+import { useModalStore } from "@/stores/modalStore";
+import { ModalConfirm } from "@/components/ui/ModalTemplates";
+import { useSyncRef } from "@/hooks/useSyncRef";
 import { errorText } from "@/lib/apiError";
+import { tabStops } from "@/lib/focusScope";
 import { pickFiles } from "@/lib/pickFiles";
 import { fillTemplate } from "@/utils/format";
 import { isVideoUrl } from "@/lib/isVideoUrl";
@@ -89,6 +93,28 @@ function useTl() {
   return (k: string) => t(`admin.works.editor.landing.${k}`);
 }
 
+/** 사람이 적거나 올린 것이 하나라도 있는가 — 종류 · 배치처럼 기본값인 칸은 세지 않는다 */
+const PRESET_KEYS = new Set(["id", "kind", "at"]);
+export function hasContent(v: unknown): boolean {
+  if (typeof v === "string") return v.trim() !== "";
+  if (Array.isArray(v)) return v.some(hasContent);
+  if (v && typeof v === "object") return Object.entries(v).some(([k, x]) => !PRESET_KEYS.has(k) && hasContent(x));
+  return false;
+}
+
+/** 지우기 — 되돌릴 방법이 없어, 내용이 있으면 먼저 묻는다. 비어 있으면 바로 지운다 */
+function useConfirmRemove() {
+  const tl = useTl();
+  const openModal = useModalStore((s) => s.openModal);
+  return (what: "Section" | "Item", target: unknown, remove: () => void) => {
+    if (!hasContent(target)) { remove(); return; }
+    openModal(
+      <ModalConfirm desc={tl(`remove${what}Confirm`)} confirmText={tl("remove")} danger onConfirm={remove} />,
+      { header: { title: tl(`remove${what}`) }, width: "min(90vw, 400px)" },
+    );
+  };
+}
+
 /** 크게 보기 — 편집기 맨 위의 뷰어 하나를 장면 폼들이 함께 쓴다(그림 · 영상, 여러 장이면 그 묶음을 넘겨 본다) */
 const ViewerContext = createContext<(images: string[], index: number) => void>(() => {});
 const useViewer = () => useContext(ViewerContext);
@@ -109,6 +135,7 @@ const isGif = (src?: string) => !!src && /\.gif(\?|#|$)/i.test(src);
  * 움직이는 그림이면 오른쪽 위에 작은 재생 표시. 부모가 기준(position)이다.
  */
 function Thumb({ src, video, hoverVideo: hoverProp }: { src?: string; video?: string; hoverVideo?: string }) {
+  const tl = useTl();
   /* 정지 그림(src)과 영상(video)이 둘 다 있으면 그림을 첫 장면으로 쓰고 영상은 올렸을 때 재생한다 */
   const hoverVideo = hoverProp ?? (video && src && !isVideoUrl(src) ? video : undefined);
   const isVideo = !hoverVideo && (!!video || (!!src && isVideoUrl(src)));
@@ -118,6 +145,8 @@ function Thumb({ src, video, hoverVideo: hoverProp }: { src?: string; video?: st
   const playRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hover, setHover] = useState(false);
+  /* 불러오지 못한 주소 — 그림을 바꾸면 주소가 달라져 다시 그린다 */
+  const [failed, setFailed] = useState<string>();
   useEffect(() => {
     const host = markerRef.current?.parentElement;
     if (!host || !moving) return;
@@ -152,9 +181,11 @@ function Thumb({ src, video, hoverVideo: hoverProp }: { src?: string; video?: st
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className={`${styles.media} ${styles.layer}`} src={src} alt="" onLoad={(e) => freezeGif(e.currentTarget)} data-off={hover ? undefined : ""} />
         </>
+      ) : src && failed === src ? (
+        <span className={styles.failed} role="img" aria-label={tl("mediaFailed")} title={tl("mediaFailed")}><ImageOff size={14} /></span>
       ) : src ? (
         /* eslint-disable-next-line @next/next/no-img-element */
-        <img className={styles.media} src={src} alt="" loading="lazy" />
+        <img className={styles.media} src={src} alt="" loading="lazy" onError={() => setFailed(src)} />
       ) : null}
       {hoverVideo && (
         <video ref={playRef} className={`${styles.media} ${styles.layer}`} src={firstFrameSrc(hoverVideo)} muted playsInline loop preload="none" data-off={hover ? undefined : ""} />
@@ -308,43 +339,65 @@ function ItemForm({ item, lang, onUpload, onChange }: { item: LandingItem; lang:
 }
 
 /** 장면 타일 하나 — 대표 그림(숫자는 첫 값)과 종류 · 장 수 */
+function TileFace({ item }: { item: LandingItem }) {
+  if (item.kind === "numbers") return <span className={styles.tileNumber}>{item.items[0]?.value || "0"}</span>;
+  const [first] = itemThumbs(item);
+  return first ? <Thumb src={first.src} hoverVideo={first.hoverVideo} /> : <span className={styles.tileEmpty}>{KIND_ICON[item.kind]}</span>;
+}
+
 function Tile({ item, index, active, onClick }: { item: LandingItem; index: number; active: boolean; onClick: () => void }) {
   const tl = useTl();
-  const media = itemThumbs(item);
-  const count = item.kind === "numbers" ? item.items.length : media.length;
+  const count = item.kind === "numbers" ? item.items.length : itemThumbs(item).length;
   const name = tl(`kind.${item.kind}`);
   return (
     <Pressable className={styles.tile} data-active={active ? "" : undefined} onClick={onClick} aria-pressed={active} aria-label={`${index + 1} · ${name}`} title={name}>
       {/* 썸네일이 곧 고르는 단추 — 차례는 왼쪽 위, 여러 장짜리 종류만 오른쪽 아래에 종류 · 장 수 */}
-      {item.kind === "numbers"
-        ? <span className={styles.tileNumber}>{item.items[0]?.value || "0"}</span>
-        : media[0] ? <Thumb src={media[0].src} hoverVideo={media[0].hoverVideo} /> : <span className={styles.tileEmpty}>{KIND_ICON[item.kind]}</span>}
+      <TileFace item={item} />
       <span className={styles.tileNo}>{index + 1}</span>
       {item.kind !== "frame" && <span className={styles.tileKind}>{KIND_ICON[item.kind]}{count}</span>}
     </Pressable>
   );
 }
 
-/** 장면 줄 — 타일을 누르면 그 아래에서 폼이 열리고, 끝의 "장면"으로 종류를 골라 더한다 */
-function SceneStrip({ items, lang, onUpload, onChange }: { items: LandingItem[]; lang: Lang; onUpload: Upload; onChange: (next: LandingItem[]) => void }) {
+/** 장면 더하기 — 종류를 고르는 메뉴. 장면이 없으면 "섹션 추가"와 같은 단추, 있으면 타일 줄 끝의 칸 */
+function AddScene({ tile, onAdd }: { tile?: boolean; onAdd: (item: LandingItem) => void }) {
   const tl = useTl();
-  const [sel, setSel] = useState<number | null>(null);
+  return (
+    <Popover placement={tile ? "bottom-start" : "bottom-end"} responsive={false} maxHeight={false} menu
+      trigger={tile
+        ? <Pressable className={styles.tileAdd}><Plus size={16} /><span>{tl("addItem")}</span></Pressable>
+        : <Button variant="ghost" className={es.toolBtn} icon={<Plus size={14} />}>{tl("addScene")}</Button>}>
+      {({ close }) => (
+        <>
+          {KINDS.map((k) => (
+            <MenuItem key={k} icon={KIND_ICON[k]} label={tl(`kind.${k}`)} onClick={() => { onAdd(newItem(k)); close(); }} />
+          ))}
+        </>
+      )}
+    </Popover>
+  );
+}
+
+/** 장면 줄 — 타일을 누르면 그 아래에서 폼이 열리고, 끝의 "장면"으로 종류를 골라 더한다. initialSel — 처음부터 폼을 열어 둘 장면 */
+function SceneStrip({ items, lang, onUpload, onChange, initialSel = null }: {
+  items: LandingItem[]; lang: Lang; onUpload: Upload; onChange: (next: LandingItem[]) => void; initialSel?: number | null;
+}) {
+  const tl = useTl();
+  const [sel, setSel] = useState<number | null>(initialSel);
   const cur = sel !== null && sel < items.length ? sel : null;
+  const confirmRemove = useConfirmRemove();
+  /* 확인을 누를 때의 값으로 지운다 — 묻는 동안 올리던 그림이 끝나 값이 바뀔 수 있다 */
+  const latest = useRef({ items, onChange });
+  useSyncRef(latest, { items, onChange });
+  const removeAt = (at: number) => confirmRemove("Item", items[at], () => {
+    latest.current.onChange(latest.current.items.filter((_, j) => j !== at));
+    setSel(null);
+  });
   return (
     <div className={styles.strip}>
       <div className={styles.tiles}>
         {items.map((it, i) => <Tile key={i} item={it} index={i} active={cur === i} onClick={() => setSel(cur === i ? null : i)} />)}
-        <Popover placement="bottom-start" responsive={false} maxHeight={false} menu
-          trigger={<Pressable className={styles.tileAdd}><Plus size={16} /><span>{tl("addItem")}</span></Pressable>}>
-          {({ close }) => (
-            <>
-              {KINDS.map((k) => (
-                <MenuItem key={k} icon={KIND_ICON[k]} label={tl(`kind.${k}`)}
-                  onClick={() => { onChange([...items, newItem(k)]); setSel(items.length); close(); }} />
-              ))}
-            </>
-          )}
-        </Popover>
+        <AddScene tile onAdd={(item) => { onChange([...items, item]); setSel(items.length); }} />
       </div>
       {cur !== null && (
         <div className={styles.form}>
@@ -353,7 +406,7 @@ function SceneStrip({ items, lang, onUpload, onChange }: { items: LandingItem[];
             <div className={styles.rowEnd}>
               <IconBtn label={tl("moveLeft")} disabled={cur === 0} onClick={() => { onChange(move(items, cur, cur - 1)); setSel(cur - 1); }}><ArrowLeft size={14} /></IconBtn>
               <IconBtn label={tl("moveRight")} disabled={cur === items.length - 1} onClick={() => { onChange(move(items, cur, cur + 1)); setSel(cur + 1); }}><ArrowRight size={14} /></IconBtn>
-              <IconBtn label={tl("removeItem")} danger onClick={() => { onChange(items.filter((_, j) => j !== cur)); setSel(null); }}><Trash2 size={14} /></IconBtn>
+              <IconBtn label={tl("removeItem")} danger onClick={() => removeAt(cur)}><Trash2 size={14} /></IconBtn>
             </div>
           </div>
           <ItemForm item={items[cur]} lang={lang} onUpload={onUpload} onChange={(next) => onChange(items.map((x, j) => (j === cur ? next : x)))} />
@@ -369,14 +422,98 @@ function isRowToggleClick(e: React.MouseEvent<HTMLElement>): boolean {
   return !t.closest("[data-section-panel], [data-section-grip], button, input, textarea, a, [contenteditable], [role='menu']");
 }
 
+/** 접히는 줄의 맨 끝 — 여닫아도 제자리다 */
+function ToggleBtn({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const tl = useTl();
+  return (
+    <IconBtn label={tl(open ? "collapse" : "expand")} onClick={onToggle}>
+      <ChevronRight size={14} className={`${styles.chevron}${open ? ` ${styles.chevronOpen}` : ""}`} />
+    </IconBtn>
+  );
+}
+
+/** 펼친 내용의 맨 아래 — 통째로 지우기 */
+function RemoveFoot({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <div className={styles.formFoot}>
+      <Button variant="ghost" className={`${es.toolBtn} ${es.toolBtnDanger}`} icon={<Trash2 size={14} />} onClick={onRemove}>{label}</Button>
+    </div>
+  );
+}
+
 function SortableSection({ id, onToggle, children }: { id: string; onToggle: () => void; children: (handle: ReactNode) => ReactNode }) {
+  const { t } = useLanguage();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }}
       className={styles.section} data-dragging={isDragging ? "" : undefined} {...attributes}
       onClick={(e) => { if (isRowToggleClick(e)) onToggle(); }}>
-      {children(<Pressable className={styles.grip} {...listeners} aria-label="Drag to reorder" data-section-grip=""><GripDotsIcon /></Pressable>)}
+      {children(<Pressable className={styles.grip} {...listeners} aria-label={t("admin.common.dragToReorder")} data-section-grip=""><GripDotsIcon /></Pressable>)}
     </li>
+  );
+}
+
+/**
+ * 첫 장면 — 공개 화면에서 섹션보다 먼저 나오는 장면들. 번호 · 차례가 없어 섹션 목록과 따로 둔다.
+ * 대개 그림 한 장이다. 한 장이면 큰 썸네일과 설명을 한 줄로 보이고 누르면 폼을 펼친다. 여러 장이면 타일로 고른다.
+ */
+function OpeningScenes({ items, lang, onUpload, onChange }: {
+  items: LandingItem[]; lang: Lang; onUpload: Upload; onChange: (next: LandingItem[]) => void;
+}) {
+  const tl = useTl();
+  const [open, setOpen] = useState(false);
+  /* 폼은 처음 펼칠 때 그리고, 그 뒤로는 남겨 둔다 */
+  const [mounted, setMounted] = useState(false);
+  /* 방금 더한 장면 — 타일 줄로 바뀔 때 그 폼을 열어 둔다 */
+  const [added, setAdded] = useState<number | null>(null);
+  const confirmRemove = useConfirmRemove();
+  /* 빈 칸 · 한 장 · 여러 장 사이를 오가면 방금 누른 단추가 사라진다 — 초점을 이 구획의 첫 단추로 옮긴다 */
+  const shape = Math.min(items.length, 2);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const edited = useRef(false);
+  const change = (next: LandingItem[]) => { edited.current = true; onChange(next); };
+  useEffect(() => {
+    if (edited.current && rootRef.current) tabStops(rootRef.current)[0]?.focus({ preventScroll: true });
+  }, [shape]);
+  /* 확인을 누를 때의 값으로 지운다 — 묻는 동안 올리던 그림이 끝나 값이 바뀔 수 있다 */
+  const latest = useRef({ items, change });
+  useSyncRef(latest, { items, change });
+  const toggle = () => { setMounted(true); setOpen(!open); };
+  const add = (item: LandingItem) => { setAdded(items.length); setMounted(true); setOpen(true); change([...items, item]); };
+
+  if (items.length !== 1) return (
+    <div ref={rootRef} className={styles.opening}>
+      {items.length === 0
+        ? <AddScene onAdd={add} />
+        : <SceneStrip items={items} lang={lang} onUpload={onUpload} onChange={change} initialSel={added} />}
+    </div>
+  );
+  const [item] = items;
+  const desc = item.kind === "frame" ? item.alt[lang]
+    : fillTemplate(tl("itemCount"), { n: item.kind === "marquee" ? item.rows.flat().length : item.items.length });
+  return (
+    <div ref={rootRef} className={styles.opening}>
+      <div className={styles.openingRow} onClick={(e) => { if (isRowToggleClick(e)) toggle(); }}>
+        {/* 펼치면 폼에 큰 미리보기와 설명 칸이 나오므로 썸네일 · 설명은 접힌 동안만 */}
+        {!open && <span className={styles.tile} aria-hidden><TileFace item={item} /></span>}
+        <span className={styles.sectionText}>
+          <span className={styles.sectionName}>{tl(`kind.${item.kind}`)}</span>
+          {!open && desc && <span className={styles.sectionDesc}>{desc}</span>}
+        </span>
+        <div className={styles.sectionActions}>
+          {open && <AddScene onAdd={add} />}
+          <ToggleBtn open={open} onToggle={toggle} />
+        </div>
+      </div>
+      <ExpandablePanel open={open} className={styles.sectionPanel}>
+        {mounted && (
+          <div className={styles.sectionForm} data-section-panel="">
+            <ItemForm item={item} lang={lang} onUpload={onUpload} onChange={(next) => change([next])} />
+            <RemoveFoot label={tl("removeItem")} onRemove={() => confirmRemove("Item", item, () => latest.current.change(latest.current.items.slice(1)))} />
+          </div>
+        )}
+      </ExpandablePanel>
+    </div>
   );
 }
 
@@ -402,35 +539,48 @@ export default function LandingEditor({ value, lang, onUpload, onChange }: {
     setOpen((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   };
 
+  const expand = (id: string) => {
+    setMounted((prev) => new Set(prev).add(id));
+    setOpen((prev) => new Set(prev).add(id));
+  };
+
   const setSection = (i: number, patch: Partial<LandingSection>) =>
     onChange({ ...value, sections: value.sections.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
     onChange({ ...value, sections: move(value.sections, ids.indexOf(String(active.id)), ids.indexOf(String(over.id))) });
   };
+  const confirmRemove = useConfirmRemove();
+  const latest = useRef({ value, onChange });
+  useSyncRef(latest, { value, onChange });
+  const removeSection = (s: LandingSection) => confirmRemove("Section", s, () => {
+    const { value: now, onChange: change } = latest.current;
+    change({ ...now, sections: now.sections.filter((x) => x.id !== s.id) });
+  });
   const addSection = () => {
     const id = `s${Date.now().toString(36)}`;
     onChange({ ...value, sections: [...value.sections, { id, title: EMPTY, body: EMPTY, items: [] }] });
-    setMounted((prev) => new Set(prev).add(id));
-    setOpen((prev) => new Set(prev).add(id));
+    expand(id);
   };
 
   return (
     <ViewerContext.Provider value={openViewer}>
     <div className={styles.editor}>
       <div className={es.field}>
-        <span className={es.fieldLabel}>{tl("hero")}</span>
-        <SceneStrip items={value.hero} lang={lang} onUpload={onUpload} onChange={(hero) => onChange({ ...value, hero })} />
+        <div className={es.fieldLabelRow}>
+          <h2 className={es.sectionTitle}>{tl("hero")}</h2>
+          <span className={es.fieldHint}>{tl("heroHint")}</span>
+        </div>
+        <OpeningScenes items={value.hero} lang={lang} onUpload={onUpload} onChange={(hero) => onChange({ ...value, hero })} />
       </div>
 
       <div className={es.field}>
-        <span className={es.fieldLabel}>{tl("sections")}</span>
+        <h2 className={es.sectionTitle}>{tl("sections")}</h2>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={ids} strategy={verticalListSortingStrategy}>
             <ol className={styles.sections}>
               {value.sections.map((s, i) => {
                 const isOpen = open.has(s.id);
-                const thumbs = s.items.flatMap(itemThumbs).slice(0, 4);
                 return (
                   <SortableSection key={s.id} id={s.id} onToggle={() => toggle(s.id)}>
                     {(grip) => (
@@ -444,40 +594,33 @@ export default function LandingEditor({ value, lang, onUpload, onChange }: {
                               onChange={(v) => setSection(i, { title: { ...s.title, [lang]: v } })} />
                           ) : (
                             <div className={styles.sectionSummary}>
+                              {/* 대표 그림 — 첫 장면. 펼치면 장면 타일이 다 나오므로 접힌 동안만 */}
+                              <span className={styles.tile} aria-hidden>
+                                {s.items[0] ? <TileFace item={s.items[0]} /> : <span className={styles.tileEmpty}><ImageIcon size={16} /></span>}
+                              </span>
                               <span className={styles.sectionText}>
                                 <span className={styles.sectionName}>{s.title[lang] || <span className={styles.placeholder}>{tl("sectionTitle")}</span>}</span>
                                 {s.body?.[lang] && <span className={styles.sectionDesc}>{s.body[lang]}</span>}
+                                <span className={styles.count}>{fillTemplate(tl("itemCount"), { n: s.items.length })}</span>
                               </span>
-                              {thumbs.length > 0 && (
-                                <span className={styles.thumbs} aria-hidden>
-                                  {thumbs.map((m, k) => <span key={k} className={styles.thumb}><Thumb src={m.src} hoverVideo={m.hoverVideo} /></span>)}
-                                </span>
-                              )}
-                              <span className={styles.count}>{fillTemplate(tl("itemCount"), { n: s.items.length })}</span>
                             </div>
                           )}
                         </div>
-                        <div className={styles.sectionActions}>
-                          <IconBtn label={tl(isOpen ? "collapse" : "expand")} onClick={() => toggle(s.id)}>
-                            <ChevronRight size={14} className={`${styles.chevron}${isOpen ? ` ${styles.chevronOpen}` : ""}`} />
-                          </IconBtn>
-                          <IconBtn label={tl("removeSection")} danger onClick={() => onChange({ ...value, sections: value.sections.filter((_, j) => j !== i) })}>
-                            <Trash2 size={14} />
-                          </IconBtn>
-                        </div>
+                        <div className={styles.sectionActions}><ToggleBtn open={isOpen} onToggle={() => toggle(s.id)} /></div>
                         {/* 펼친 내용 — 제목과 같은 열(시작 · 끝이 같다). 한 번 펼친 뒤로는 남겨 두어 접을 때도 높이가 줄어드는 모습이 보인다 */}
                         <ExpandablePanel open={isOpen} className={styles.sectionPanel}>
                           {mounted.has(s.id) && (
                             <div className={styles.sectionForm} data-section-panel="">
                               <div className={es.field}>
                                 <span className={es.fieldLabel}>{tl("sectionBody")}</span>
-                                <Textarea value={s.body?.[lang] ?? ""} rows={2} maxHint="basic"
+                                <Textarea aria-label={tl("sectionBody")} value={s.body?.[lang] ?? ""} rows={2} maxHint="basic"
                                   onChange={(v) => setSection(i, { body: { ...(s.body ?? EMPTY), [lang]: v } })} />
                               </div>
                               <div className={es.field}>
                                 <span className={es.fieldLabel}>{tl("scenes")}</span>
                                 <SceneStrip items={s.items} lang={lang} onUpload={onUpload} onChange={(items) => setSection(i, { items })} />
                               </div>
+                              <RemoveFoot label={tl("removeSection")} onRemove={() => removeSection(s)} />
                             </div>
                           )}
                         </ExpandablePanel>

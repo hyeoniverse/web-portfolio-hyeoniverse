@@ -21,6 +21,7 @@ import styles from "./EmojiPicker.module.css";
 import Pressable from "@/components/ui/Pressable";
 import { usePortalContainer } from "@/components/ui/portalContainer";
 import { usePopoverRef } from "@/hooks/useTopLayer";
+import { rememberFocus, tabStops, wrapTab } from "@/lib/focusScope";
 
 export { EmojiIcon } from "./EmojiIcon";
 
@@ -166,6 +167,30 @@ export default function EmojiPicker({ open, onClose, onSelect, currentValue, onI
     onSelect(val);
     onClose();
   }, [addRecent, onSelect, onClose]);
+
+  /* 단추에서 키보드로 열면 초점이 안으로 들어가고, 닫으면 연 단추(이모지를 골라 없어졌으면 가까운 단추)로 돌아온다.
+     본문에서 연 경우는 커서를 그대로 둔다 */
+  useEffect(() => {
+    const opener = document.activeElement;
+    if (!open || opener?.tagName !== "BUTTON" || !opener.matches(":focus-visible")) return;
+    const restore = rememberFocus();
+    const raf = requestAnimationFrame(() => { if (ref.current) tabStops(ref.current)[0]?.focus({ preventScroll: true }); });
+    return () => { cancelAnimationFrame(raf); restore(); };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      wrapTab(e, ref.current);
+      if (e.key !== "Escape") return;
+      /* 이 창만 닫는다 — 감싼 모달 · 서랍까지 닫히지 않게 */
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, [open, onClose]);
 
   // 바깥 클릭 — 닫기만 하고 그 클릭이 뒤 요소까지 활성화되지 않게 capture 단계에서 차단(modal 처럼)
   useEffect(() => {

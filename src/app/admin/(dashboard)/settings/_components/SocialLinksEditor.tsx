@@ -131,6 +131,7 @@ export default function SocialLinksEditor({ links, onChange, max = DEFAULT_MAX }
 
 /* ── Sortable social link item ── */
 function SortableSocialItem({ id, children }: { id: string; children: React.ReactNode }) {
+  const { t } = useLanguage();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -144,7 +145,7 @@ function SortableSocialItem({ id, children }: { id: string; children: React.Reac
       className={`${styles.socialItem} ${isDragging ? styles.socialItemDragging : ""}`}
       {...attributes}
     >
-      <Pressable className={styles.socialDragHandle} {...listeners} aria-label="Drag to reorder">
+      <Pressable className={styles.socialDragHandle} {...listeners} aria-label={t("admin.common.dragToReorder")}>
         <GripDotsIcon />
       </Pressable>
       {children}

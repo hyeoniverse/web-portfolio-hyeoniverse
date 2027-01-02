@@ -511,8 +511,8 @@ export default function SeriesManager({ categories, title }: SeriesManagerProps)
                 className={styles.seriesCardHandle}
                 onMouseDown={(e) => { e.stopPropagation(); if (!expanded) setArmedId(s.id); }}
                 onMouseUp={() => { if (armedId === s.id) setArmedId(null); }}
-                aria-label="Drag to reorder"
-                title="Drag to reorder"
+                aria-label={t("admin.common.dragToReorder")}
+                title={t("admin.common.dragToReorder")}
                 data-cursor="grab"
               >
                 <GripVertical size={16} strokeWidth={1.8} />

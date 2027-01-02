@@ -132,6 +132,7 @@
 /* clear (Eraser) — 두 모드 모두 bottomRow 안의 flex child.
    maxLength 유무로 자리와 크기가 달라 보이면 안 된다. */
 .clearBtn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -148,6 +149,15 @@
     opacity var(--duration-base) var(--ease-standard),
     color var(--duration-base) var(--ease-standard);
   z-index: 1;
+}
+
+/* 손가락으로 누를 때 — 그림은 그대로, 누르는 범위만 사방 8씩 넓힌다(20 → 36) */
+@media (pointer: coarse) {
+  .clearBtn::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--spacing-8) * -1);
+  }
 }
 
 /* 오버레이(bottomRow)는 pointer-events:none 이라 버튼만 되살린다 —

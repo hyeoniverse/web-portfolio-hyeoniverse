@@ -2,7 +2,7 @@
 
 import { blogHref } from "@/lib/siteHosts";
 import { authoringLangOf } from "@/lib/siteLanguage";
-import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useSyncRef } from "@/hooks/useSyncRef";
 import { useNewDraftId } from "@/hooks/useNewDraftId";
 import { useNewPostLeaveSave } from "@/hooks/useNewPostLeaveSave";
@@ -46,6 +46,7 @@ import AiSummaryField from "@/components/admin/AiSummaryField/AiSummaryField";
 type PostExtraKey = "authors" | "github" | "series" | "works";
 import { usePostRevisions } from "./postEditor/usePostRevisions";
 import { useTemplateInsert } from "./postEditor/useTemplateInsert";
+import EditorTitleInput from "@/components/admin/AdminEditorShell/EditorTitleInput";
 import SeoChecklist from "@/components/admin/SeoChecklist";
 
 import CoverBanner from "@/components/admin/CoverBanner";
@@ -80,9 +81,14 @@ const Editor = dynamic(() => import("./PlateEditor"), {
   loading: () => (
     <div className={styles.editorSkeletonFrame} aria-hidden>
       <div className={styles.editorSkeletonToolbar}>
-        <div className={styles.editorSkeletonBar} style={{ width: 112 }} />
-        <div className={styles.editorSkeletonBar} style={{ width: 56 }} />
-        <div className={styles.editorSkeletonBar} style={{ width: 56 }} />
+        {/* 둘째 줄은 도구 막대가 두 줄인 너비에서만 */}
+        {[0, 1].map((row) => (
+          <div key={row} className={styles.editorSkeletonTools}>
+            <div className={styles.editorSkeletonBar} style={{ width: 112 }} />
+            <div className={styles.editorSkeletonBar} style={{ width: 56 }} />
+            <div className={styles.editorSkeletonBar} style={{ width: 56 }} />
+          </div>
+        ))}
       </div>
       <div className={styles.editorSkeleton}>
         <div className={styles.editorSkeletonBar} style={{ width: "60%" }} />
@@ -336,7 +342,7 @@ export default function PostEditor({ post }: PostEditorProps) {
     const el = document.querySelector<HTMLElement>(`[data-seo="${id}"]`);
     if (!el) return;
     el.scrollIntoView({ behavior: "smooth", block: "center" });
-    const input = el.querySelector<HTMLElement>("input, textarea, select, button");
+    const input = el.querySelector<HTMLElement>("input, textarea, select, [contenteditable], button");
     input?.focus({ preventScroll: true });
     // 이동한 필드를 상호작용 전까지 blink
     flashSeoField(el);
@@ -997,73 +1003,39 @@ export default function PostEditor({ post }: PostEditorProps) {
 
   const koStarted = !!(form.title.trim() || form.content.trim());
   const enStarted = !!(form.title_en.trim() || form.content_en.trim());
+  /* 두 언어가 모두 비었으면 지금 보는 탭의 칸에 표시한다 — 알림은 제목 · 본문이 비었다고 하는데 칸에는 아무 표시가 없었다 */
+  const noneStarted = !koStarted && !enStarted;
   const titleFieldError = showErrors && (
+    noneStarted ||
     (editorLang === "ko" && koStarted && !form.title.trim()) ||
     (editorLang === "en" && enStarted && !form.title_en.trim())
   );
   const contentFieldError = showErrors && (
+    noneStarted ||
     (editorLang === "ko" && koStarted && !form.content.trim()) ||
     (editorLang === "en" && enStarted && !form.content_en.trim())
   );
 
-  /* 제목 칸 높이 — field-sizing 을 모르는 브라우저(파이어폭스)에서는 줄 수만큼 직접 맞춘다 */
-  const currentTitle = form[titleKey];
-  useLayoutEffect(() => {
-    const el = titleInputRef.current;
-    if (!el || CSS.supports("field-sizing", "content")) return;
-    const fit = () => { el.style.height = "auto"; el.style.height = `${el.scrollHeight + 1}px`; };
-    fit();
-    /* 폰에서는 제목을 고칠 때만 여러 줄로 펼쳐진다 */
-    el.addEventListener("focus", fit);
-    el.addEventListener("blur", fit);
-    window.addEventListener("resize", fit);
-    return () => {
-      el.removeEventListener("focus", fit);
-      el.removeEventListener("blur", fit);
-      window.removeEventListener("resize", fit);
-    };
-  }, [currentTitle]);
-
   /* 본문과 상관없는 섹션은 JSX 를 메모해 두고, 쓰는 값이 바뀔 때만 다시 만든다(#877). 본문을 칠 때마다 폼이 바뀌어
      편집 화면 전체를 다시 그렸다. 폼 값은 본문을 뺀 metaForm 으로 읽어, 본문만 바뀐 렌더에서는 의존성이 그대로다 */
-  const metaSection = useMemo(() => (
-    <div className={styles.meta}>
-      {/* title + slug + 예약 발행 — 컴팩트 그룹 (gap 작게) */}
-      <div className={styles.titleGroup}>
-        <div className={es.field} data-seo="title" data-required="title">
-          <textarea
-            ref={titleInputRef}
-            className={`${es.titleInput} ${styles.titleInput}${titleFieldError ? ` ${es.titleInputError}` : ""}`}
-            rows={1}
-            value={metaForm[titleKey]}
-            /* 제목은 한 줄 값이다 — 붙여 넣은 줄바꿈은 빈칸으로 바꾼다 */
-            onChange={(e) => updateField(titleKey, e.target.value.replace(/\s*\n\s*/g, " "))}
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.preventDefault(); }}
-            placeholder={te("titlePlaceholder")}
-            aria-label={te("title")}
-            aria-required
-            aria-invalid={titleFieldError || undefined}
-            aria-describedby={titleFieldError ? "post-title-error" : undefined}
-            maxLength={POST_TITLE_MAX}
-          />
-          {(titleFieldError || metaForm[titleKey].length >= TITLE_COUNT_FROM) && (
-            <div className={styles.titleNote}>
-              {titleFieldError && <span id="post-title-error" className={styles.fieldError}>{te("titleRequired")}</span>}
-              {metaForm[titleKey].length >= TITLE_COUNT_FROM && (
-                <span className={`${styles.titleCount}${metaForm[titleKey].length >= POST_TITLE_MAX ? ` ${styles.fieldError}` : ""}`}>
-                  {metaForm[titleKey].length}/{POST_TITLE_MAX}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-
+  const titleValue = metaForm[titleKey];
+  const headSection = useMemo(() => (
+    <div className={es.head}>
+      <div className={es.field} data-seo="title" data-required="title">
+        <EditorTitleInput
+          inputRef={titleInputRef}
+          value={titleValue}
+          onChange={(v) => updateField(titleKey, v)}
+          error={titleFieldError ? te("titleRequired") : undefined}
+          placeholder={te("titlePlaceholder")}
+          aria-label={te("title")}
+          maxLength={POST_TITLE_MAX}
+          countFrom={TITLE_COUNT_FROM}
+        />
       </div>
 
-      {/* AI 요약 — 글 머리에 보이는 요약 상자라 본문 위에 둔다(작업물 편집기와 같다). 요약(excerpt)과 다른 값이고,
-          손으로 쓰지 않고 다시 만들기로만 바뀐다. 저장한 글에서만 만들 수 있어 그 전에는 두지 않는다 */}
+      {/* AI 요약 — 공개 글처럼 제목과 본문 사이에 둔다. 설명(excerpt)과 다른 값이고, 손으로 쓰지 않고 다시 만들기로만 바뀐다. 저장한 글에서만 만들 수 있어 그 전에는 두지 않는다 */}
       {(isEdit || hasSavedId) && (
-      <div className={es.field}>
         <AiSummaryField
           value={editorLang === "ko" ? savedSummary.ko : savedSummary.en}
           lang={editorLang}
@@ -1071,12 +1043,10 @@ export default function PostEditor({ post }: PostEditorProps) {
           busy={generatingSummary}
           unavailable={!serviceStatus.loading && !serviceStatus.aiSummary ? te("generateSummaryDisabled") : undefined}
         />
-      </div>
       )}
-
     </div>
   ), [
-    metaForm, te, titleFieldError, titleKey, updateField,
+    te, titleFieldError, titleKey, titleValue, updateField,
     editorLang, savedSummary, isEdit, hasSavedId, serviceStatus.aiSummary, serviceStatus.loading, handleGenerateSummary, generatingSummary,
   ]);
 
@@ -1090,8 +1060,8 @@ export default function PostEditor({ post }: PostEditorProps) {
     />
   ), [metaForm.is_pinned, te, updateField]);
 
-  /* 속성 패널 — 검색 · 공유에 쓰이는 칸만(SEO 점검 항목: 주소 · 분류 · 요약 · 태그 · 커버). 본문 옆 열(넓은 화면) 또는 서랍(좁은 화면).
-     그 밖(고정 · 작성자 · 시리즈 · 관련 프로젝트 · AI 요약 · GitHub)은 본문 아래 extraSection */
+  /* 속성 패널 — 검색 · 공유에 쓰이는 칸만(SEO 점검 항목: 주소 · 분류 · 설명 · 태그 · 커버). 본문 옆 열(넓은 화면) 또는 서랍(좁은 화면).
+     그 밖(작성자 · 시리즈 · 관련 프로젝트 · GitHub)은 본문 아래 추가 정보 */
   const propertiesSection = useMemo(() => (
     <div className={styles.properties}>
       {/* 상단 고정 — 목록 노출 설정이라 속성 패널 맨 위에 */}
@@ -1103,12 +1073,13 @@ export default function PostEditor({ post }: PostEditorProps) {
         <div className={es.row}>
           <div className={es.field} style={{ gridColumn: "1 / -1" }} data-seo="slug" data-required="slug">
             <div style={{ display: "flex", alignItems: "baseline", gap: "var(--spacing-8)" }}>
-              <label className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && (!metaForm.slug.trim() || validateSlug(metaForm.slug)) ? ` ${es.fieldLabelError}` : ""}`}>{te("slug")}</label>
+              <label htmlFor="post-slug" className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && (!metaForm.slug.trim() || validateSlug(metaForm.slug)) ? ` ${es.fieldLabelError}` : ""}`}>{te("slug")}</label>
               {metaForm.slug.trim() && validateSlug(metaForm.slug) && (
                 <span className={styles.slugHint}>{te(`slugError.${validateSlug(metaForm.slug)}`)}</span>
               )}
             </div>
             <input
+              id="post-slug"
               className={`${es.fieldInput}${showErrors && (!metaForm.slug.trim() || validateSlug(metaForm.slug)) ? ` ${es.fieldInputError}` : ""}`}
               type="text"
               value={metaForm.slug}
@@ -1124,7 +1095,7 @@ export default function PostEditor({ post }: PostEditorProps) {
         {/* slug 아래 — 카테고리 (필수 입력) */}
         <div className={es.row}>
           <div className={es.field} style={{ gridColumn: "1 / -1" }} data-seo="category" data-required="category">
-            <label className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && !metaForm.category.trim() ? ` ${es.fieldLabelError}` : ""}`}>{te("category")}</label>
+            <span id="post-category-label" className={`${es.fieldLabel} ${es.fieldLabelRequired}${showErrors && !metaForm.category.trim() ? ` ${es.fieldLabelError}` : ""}`}>{te("category")}</span>
             {(() => {
               const matched = isManagedCat(metaForm.category);
               const isCustom = categoryCustomMode || (!!metaForm.category && !matched);
@@ -1134,6 +1105,7 @@ export default function PostEditor({ post }: PostEditorProps) {
                   <Select
                     /* 속성 패널 폭을 다 쓴다 — 다른 칸(slug)과 끝을 맞춘다 */
                     width="full"
+                    labelledBy="post-category-label"
                     value={selectValue}
                     options={[
                       { value: "__custom__", label: te("customCategory") },
@@ -1153,6 +1125,7 @@ export default function PostEditor({ post }: PostEditorProps) {
                     <input
                       className={es.fieldInput}
                       type="text"
+                      aria-labelledby="post-category-label"
                       value={metaForm.category}
                       onChange={(e) => updateField("category", e.target.value)}
                       placeholder={te("category")}
@@ -1183,13 +1156,13 @@ export default function PostEditor({ post }: PostEditorProps) {
   ]);
 
   /* 본문 아래 "추가 정보" — 작업물 편집기와 같은 요약 카드(ExtraSummary). 카드를 누르면 그 편집기가 아래에 펼쳐진다.
-     검색 · 공유에 쓰이지 않는 글 속성: 작성자 · GitHub · 시리즈 · 관련 프로젝트 (AI 요약은 본문 위 metaSection) */
+     검색 · 공유에 쓰이지 않는 글 속성: 작성자 · GitHub · 시리즈 · 관련 프로젝트 */
   /* 작성자 (복수 선택) — site.config authors 에서 선택. 비면 리더뷰에서 기본 작성자 표시 */
   const authorsField = (
         <div className={es.row}>
           <div className={es.field} style={{ gridColumn: "1 / -1" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-              <label className={es.fieldLabel}>{language === "en" ? "Authors" : "작성자"}</label>
+              <span className={es.fieldLabel}>{language === "en" ? "Authors" : "작성자"}</span>
               <a href="/admin/settings?tab=account" target="_blank" rel="noopener noreferrer" className={styles.manageLink}>
                 {language === "en" ? "Manage authors" : "작성자 관리"}
                 <ExternalLink size={12} />
@@ -1368,29 +1341,21 @@ export default function PostEditor({ post }: PostEditorProps) {
     </div>
   ), [editorImages, handleImageUpload, setEditorImages]);
 
-  /* 속성 패널 — 칸 아래에 SEO 점검. 제목 항목은 본문 위로 가야 해, 앞을 가리는 서랍(좁은 화면)을 닫고 옮긴다.
-     메모해 두지 않으면 본문을 칠 때마다 셸이 패널 관찰자를 다시 단다 */
-  const sidebar = useMemo(() => function renderSidebar(closeDrawer: () => void) {
-    return (
-      <>
-        {propertiesSection}
-        <SeoChecklist
-          inline
-          className={styles.seoSection}
-          data={{
-            title: metaForm[titleKey] || metaForm.title,
-            slug: metaForm.slug,
-            excerpt: metaForm[excerptKey] || metaForm.excerpt,
-            cover: metaForm.cover_image,
-            autoCover: true,
-            category: metaForm.category,
-            tagsCount: metaForm.tags?.length ?? 0,
-          }}
-          onItemClick={(id) => { if (id === "title") closeDrawer(); handleSeoItemClick(id); }}
-        />
-      </>
-    );
-  }, [excerptKey, handleSeoItemClick, metaForm, propertiesSection, titleKey]);
+  /* SEO 점검 배지 — 제목 항목은 본문 위로 가야 해, 앞을 가리는 서랍(좁은 화면)을 닫고 옮긴다 */
+  const seoBadge = (closeDrawer: () => void) => (
+    <SeoChecklist
+      data={{
+        title: metaForm[titleKey] || metaForm.title,
+        slug: metaForm.slug,
+        excerpt: metaForm[excerptKey] || metaForm.excerpt,
+        cover: metaForm.cover_image,
+        autoCover: true,
+        category: metaForm.category,
+        tagsCount: metaForm.tags?.length ?? 0,
+      }}
+      onItemClick={(id) => { if (id === "title") closeDrawer(); handleSeoItemClick(id); }}
+    />
+  );
 
   /* 커버 배너 + 페이지 이모지 — 커버가 있으면 topBar 위 최상단(전역 nav 바로 아래), 없으면 제목 위 작은 단추 */
   const hasCover = !!metaForm.cover_image.trim();
@@ -1398,7 +1363,6 @@ export default function PostEditor({ post }: PostEditorProps) {
   const bodyBlank = BLANK_BODY.test(form[contentKey]);
   const coverBanner = useMemo(() => (
     <CoverBanner
-      compact
       cover={metaForm.cover_image}
       onCoverChange={(url) => updateField("cover_image", url)}
       onUpload={handleCoverUpload}
@@ -1476,18 +1440,12 @@ export default function PostEditor({ post }: PostEditorProps) {
           excerpt: (isKo ? form.excerpt : form.excerpt_en) || "",
           content: stripHtml((isKo ? form.content : form.content_en) || ""),
           meta: postSnapshotMeta(form, seriesList, authorNameById, lang),
-          headerLabels: { title: isKo ? "제목" : "Title", excerpt: isKo ? "요약" : "Excerpt" },
+          headerLabels: { title: isKo ? "제목" : "Title", excerpt: isKo ? "설명" : "Description" },
         };
       }}
-      sidebar={sidebar}
-      wide={
-        /* 추가 정보는 넓어야 편해 속성 패널 옆이 아니라 2단 아래 전체 폭에 둔다(작업물 편집기와 같다) */
-        <div className={styles.extraSections}>
-          <h2 className={styles.extraTitle}>{te("additionalInfo")}</h2>
-          <ExtraSummary items={extraItems} open={extraOpenKey} onOpenChange={setExtraOpenKey} />
-        </div>
-      }
-      coverSlot={hasCover ? coverBanner : <div className={styles.noCover} />}
+      sidebar={propertiesSection}
+      sidebarFooter={seoBadge}
+      coverSlot={hasCover ? coverBanner : <div className={es.noCover} />}
     >
       {presenceOthers > 0 && (
         <div className={styles.presenceBanner} role="status">
@@ -1498,7 +1456,7 @@ export default function PostEditor({ post }: PostEditorProps) {
         </div>
       )}
       {!hasCover && coverBanner}
-      {metaSection}
+      {headSection}
 
       <div className={styles.editorSection}>
         {contentFieldError && <p className={styles.fieldError} role="alert">{te("contentRequired")}</p>}
@@ -1527,6 +1485,7 @@ export default function PostEditor({ post }: PostEditorProps) {
       {/* ── 첨부 이미지 패널 — 본문에 넣은(또는 뺐다 되돌릴) 이미지가 있을 때만 ── */}
       {editorImages.length > 0 && imagesSection}
 
+      <ExtraSummary title={te("additionalInfo")} items={extraItems} open={extraOpenKey} onOpenChange={setExtraOpenKey} />
     </AdminEditorShell>
     {/* 초안 복원 모달 확인 동안 사용자 인터랙션 차단 — 모달이 늦게 떠도 그 사이 편집/이동 못하게 */}
     {!revisionsLoaded && (

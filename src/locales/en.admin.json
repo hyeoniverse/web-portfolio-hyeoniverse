@@ -13,8 +13,10 @@
       "tags": "Tags",
       "completed": "Completed",
       "statusFull": "All set",
-      "statusOne": "1 item to fix",
-      "statusMany": "items to fix",
+      "status": {
+        "one": "{{n}} item to fix",
+        "other": "{{n}} items to fix"
+      },
       "dialogLabel": "SEO details"
     },
     "comments": {
@@ -1353,7 +1355,7 @@
           "SLUG_INVALID_CHAR": "Only lowercase, numbers, Korean, hyphens",
           "SLUG_TOO_LONG": "Must be 80 characters or less"
         },
-        "excerpt": "Excerpt",
+        "excerpt": "Description",
         "category": "Category",
         "customCategory": "Custom",
         "categoryFromSeries": "from series",
@@ -1451,6 +1453,7 @@
         "tagRemove": "Remove tag",
         "deniedTitle": "You don’t have access to this post",
         "notFoundTitle": "Post not found",
+        "loadFailedTitle": "Couldn’t load this post",
         "backToList": "Back to posts",
         "saveFailed": "Couldn’t save.",
         "relatedWorksFailed": "The post was saved, but its related works couldn’t be saved."
@@ -1641,6 +1644,7 @@
         "additionalInfo": "Additional info",
         "title": "Title",
         "titlePlaceholder": "Work Title",
+        "titleRequired": "Enter a title.",
         "number": "Number",
         "year": "Year",
         "subtitle": "Subtitle",
@@ -1719,6 +1723,7 @@
         "alreadyAdded": "Already added: {{name}}",
         "deniedTitle": "You don’t have access to this work",
         "notFoundTitle": "Work not found",
+        "loadFailedTitle": "Couldn’t load this work",
         "backToList": "Back to works",
         "techAdd": "Add tech",
         "pdfReading": "Reading {{name}}…",
@@ -1882,12 +1887,16 @@
           }
         },
         "landing": {
-          "hero": "Opening scenes (before numbers)",
+          "hero": "Opening scenes",
+          "heroHint": "Shown before the sections",
           "sectionTitle": "Section title",
           "sectionBody": "Section description",
           "addSection": "Add section",
           "removeSection": "Remove section",
+          "removeSectionConfirm": "Remove this section? Its text and scenes will be removed too.",
+          "removeItemConfirm": "Remove this scene? Its media and descriptions will be removed too.",
           "addItem": "Scene",
+          "addScene": "Add scene",
           "upload": "Upload",
           "remove": "Remove",
           "moveUp": "Move up",
@@ -1921,6 +1930,7 @@
           "atLabel": "Width · position",
           "replace": "Replace",
           "noMedia": "No image yet",
+          "mediaFailed": "Couldn’t load the image",
           "rowN": "Row {{n}}",
           "videoAdd": "Upload recording",
           "videoReplace": "Replace recording",
@@ -2481,8 +2491,8 @@
         "fieldCategory": "Category. Use the <strong>subcategory</strong>; the parent category is derived",
         "defEtc": "Etc",
         "fieldTags": "Tags (e.g. [React, Next.js])",
-        "fieldExcerpt": "Excerpt",
-        "fieldExcerptEn": "English excerpt",
+        "fieldExcerpt": "Description",
+        "fieldExcerptEn": "English description",
         "fieldTitleEn": "English title",
         "fieldLanguage": "Primary language",
         "fieldIcon": "Page icon (emoji or image URL)",

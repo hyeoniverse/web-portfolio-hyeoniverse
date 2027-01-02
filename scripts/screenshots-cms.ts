@@ -703,15 +703,12 @@ const SCENES: Scene[] = [
   {
     n: 16,
     name: "seo-checklist",
-    // 16. SEO 점검 패널
+    // 16. SEO 점검 — 속성 패널 맨 아래 배지를 눌러 펼친 모습
     run: async (browser) => {
       const ctx = await newContext(browser);
       const page = await ctx.newPage();
       await open(page, `/admin/works/${need(WORK_ID, "work")}/edit`, 2000);
-      /* 커버 배너 아래 "기본 정보" 절이 머리에 오게 — 알약은 오른쪽 아래 고정이라 어디서든 보인다 */
-      await scrollTopTo(page.getByRole("heading", { name: "기본 정보" }).first(), 220);
-      await page.locator('[aria-label="SEO checklist"] button[aria-haspopup="dialog"]').click();
-      await page.getByRole("dialog").filter({ hasText: "SEO 체크" }).waitFor({ timeout: 10_000 });
+      await page.getByRole("button", { name: /^SEO 체크/ }).click();
       await wait(800);
       await shot(page, "16-seo-checklist");
       await ctx.close();
