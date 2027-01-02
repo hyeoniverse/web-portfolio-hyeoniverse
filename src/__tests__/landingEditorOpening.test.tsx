@@ -53,6 +53,26 @@ describe("랜딩 편집기의 첫 장면", () => {
     expect(opening().contains(document.activeElement)).toBe(true);
   });
 
+  it("접힌 줄과 펼친 줄 모두 펼치기가 맨 끝, 지우기는 그 앞이다", () => {
+    render(<Harness hero={[frame("/a.webp")]} />);
+    const order = () => scenes().getAllByRole("button").filter((b) => !b.closest("[inert]")).map((b) => b.getAttribute("aria-label") ?? "");
+    const closed = order();
+    expect(closed.at(-2)).toMatch(/장면 지우기|removeItem$/);
+    expect(closed.at(-1)).toMatch(EXPAND);
+    fireEvent.click(scenes().getByRole("button", { name: EXPAND }));
+    const names = order();
+    const toggle = names.findIndex((n) => /접기|collapse$/.test(n));
+    expect(names[toggle - 1]).toMatch(/장면 지우기|removeItem$/);
+  });
+
+  it("두 장에서 한 장이 되면 초점이 접힌 줄의 지우기로 가지 않는다", () => {
+    render(<Harness hero={[{ kind: "frame", at: "wide", alt: { ko: "", en: "" } }, frame("/b.webp")]} />);
+    fireEvent.click(scenes().getByRole("button", { name: /^1/ }));
+    fireEvent.click(scenes().getByRole("button", { name: /장면 지우기|removeItem$/ }));
+    expect(opening().contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(scenes().getByRole("button", { name: /장면 지우기|removeItem$/ }));
+  });
+
   it("접으면 폼 안의 단추와 입력칸은 초점을 받지 않는다", () => {
     render(<Harness hero={[frame("/a.webp")]} />);
     fireEvent.click(scenes().getByRole("button", { name: EXPAND }));

@@ -422,6 +422,28 @@ function isRowToggleClick(e: React.MouseEvent<HTMLElement>): boolean {
   return !t.closest("[data-section-panel], [data-section-grip], button, input, textarea, a, [contenteditable], [role='menu']");
 }
 
+/**
+ * 접히는 줄의 오른쪽 끝 — 펼치기는 늘 맨 끝이라 여닫아도 제자리다.
+ * 지우기는 그 왼쪽, 항목 수와 같은 자리에 있다. 펼치면 늘 보이고, 접힌 줄에서는 마우스를 올리거나 초점이 오면 항목 수 대신 보인다.
+ */
+function RowActions({ open, count, removeLabel, onRemove, onToggle, children }: {
+  open: boolean; count?: string; removeLabel: string; onRemove: () => void; onToggle: () => void; children?: ReactNode;
+}) {
+  const tl = useTl();
+  return (
+    <div className={styles.sectionActions}>
+      {children}
+      <span className={styles.removeSlot} data-closed={open ? undefined : ""}>
+        {!open && count && <span className={styles.count}>{count}</span>}
+        <IconBtn label={removeLabel} danger onClick={onRemove}><Trash2 size={14} /></IconBtn>
+      </span>
+      <IconBtn label={tl(open ? "collapse" : "expand")} onClick={onToggle}>
+        <ChevronRight size={14} className={`${styles.chevron}${open ? ` ${styles.chevronOpen}` : ""}`} />
+      </IconBtn>
+    </div>
+  );
+}
+
 function SortableSection({ id, onToggle, children }: { id: string; onToggle: () => void; children: (handle: ReactNode) => ReactNode }) {
   const { t } = useLanguage();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
@@ -448,13 +470,13 @@ function OpeningScenes({ items, lang, onUpload, onChange }: {
   /* 방금 더한 장면 — 타일 줄로 바뀔 때 그 폼을 열어 둔다 */
   const [added, setAdded] = useState<number | null>(null);
   const confirmRemove = useConfirmRemove();
-  /* 빈 칸 · 한 장 · 여러 장 사이를 오가면 방금 누른 단추가 사라진다 — 초점을 이 구획의 첫 단추로 옮긴다 */
+  /* 빈 칸 · 한 장 · 여러 장 사이를 오가면 방금 누른 단추가 사라진다 — 초점을 이 구획의 첫 단추로 옮긴다(접힌 줄의 지우기는 건너뛴다) */
   const shape = Math.min(items.length, 2);
   const rootRef = useRef<HTMLDivElement>(null);
   const edited = useRef(false);
   const change = (next: LandingItem[]) => { edited.current = true; onChange(next); };
   useEffect(() => {
-    if (edited.current && rootRef.current) tabStops(rootRef.current)[0]?.focus({ preventScroll: true });
+    if (edited.current && rootRef.current) tabStops(rootRef.current).find((el) => !el.closest(`.${styles.removeSlot}`))?.focus({ preventScroll: true });
   }, [shape]);
   /* 확인을 누를 때의 값으로 지운다 — 묻는 동안 올리던 그림이 끝나 값이 바뀔 수 있다 */
   const latest = useRef({ items, change });
@@ -481,14 +503,10 @@ function OpeningScenes({ items, lang, onUpload, onChange }: {
           <span className={styles.sectionName}>{tl(`kind.${item.kind}`)}</span>
           {!open && desc && <span className={styles.sectionDesc}>{desc}</span>}
         </span>
-        <div className={styles.sectionActions}>
+        <RowActions open={open} onToggle={toggle} removeLabel={tl("removeItem")}
+          onRemove={() => confirmRemove("Item", item, () => latest.current.change(latest.current.items.slice(1)))}>
           {open && <AddScene onAdd={add} />}
-          <IconBtn label={tl(open ? "collapse" : "expand")} onClick={toggle}>
-            <ChevronRight size={14} className={`${styles.chevron}${open ? ` ${styles.chevronOpen}` : ""}`} />
-          </IconBtn>
-          <IconBtn label={tl("removeItem")} danger
-            onClick={() => confirmRemove("Item", item, () => latest.current.change(latest.current.items.slice(1)))}><Trash2 size={14} /></IconBtn>
-        </div>
+        </RowActions>
       </div>
       <ExpandablePanel open={open} className={styles.sectionPanel}>
         {mounted && (
@@ -588,18 +606,11 @@ export default function LandingEditor({ value, lang, onUpload, onChange }: {
                                   {thumbs.map((m, k) => <span key={k} className={styles.thumb}><Thumb src={m.src} hoverVideo={m.hoverVideo} /></span>)}
                                 </span>
                               )}
-                              <span className={styles.count}>{fillTemplate(tl("itemCount"), { n: s.items.length })}</span>
                             </div>
                           )}
                         </div>
-                        <div className={styles.sectionActions}>
-                          <IconBtn label={tl(isOpen ? "collapse" : "expand")} onClick={() => toggle(s.id)}>
-                            <ChevronRight size={14} className={`${styles.chevron}${isOpen ? ` ${styles.chevronOpen}` : ""}`} />
-                          </IconBtn>
-                          <IconBtn label={tl("removeSection")} danger onClick={() => removeSection(s)}>
-                            <Trash2 size={14} />
-                          </IconBtn>
-                        </div>
+                        <RowActions open={isOpen} count={fillTemplate(tl("itemCount"), { n: s.items.length })} onToggle={() => toggle(s.id)}
+                          removeLabel={tl("removeSection")} onRemove={() => removeSection(s)} />
                         {/* 펼친 내용 — 제목과 같은 열(시작 · 끝이 같다). 한 번 펼친 뒤로는 남겨 두어 접을 때도 높이가 줄어드는 모습이 보인다 */}
                         <ExpandablePanel open={isOpen} className={styles.sectionPanel}>
                           {mounted.has(s.id) && (

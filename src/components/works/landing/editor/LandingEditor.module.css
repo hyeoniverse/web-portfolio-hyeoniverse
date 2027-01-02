@@ -151,7 +151,7 @@
   border-top: var(--border-light);
 }
 
-/* 섹션 한 줄 — [손잡이 | 번호 | 제목 | 펼치기 · 지우기] 격자. 넷 다 위쪽 한 줄(컨트롤 높이 32)에 맞춰 서고,
+/* 섹션 한 줄 — [손잡이 | 번호 | 제목 | 항목 수(지우기) · 펼치기] 격자. 넷 다 위쪽 한 줄(컨트롤 높이 32)에 맞춰 서고,
    접힌 줄의 설명은 그 아래 줄에 온다. 펼치면 제목 줄이 그 자리에서 입력칸이 되고, 펼친 내용은 제목과 같은 열에 둔다 */
 .section {
   display: grid;
@@ -273,6 +273,45 @@
 
 .sectionActions {
   gap: var(--spacing-8);
+}
+
+/* 항목 수와 지우기가 같은 자리를 쓴다 — 바뀌어도 옆의 썸네일 · 펼치기가 움직이지 않는다 */
+.removeSlot {
+  display: grid;
+  align-items: center;
+  justify-items: end;
+}
+
+.removeSlot > * {
+  grid-area: 1 / 1;
+}
+
+/* 접힌 줄의 지우기 — 올리는 동작이 없는 화면에서는 펼쳐야 나온다 */
+.removeSlot[data-closed] > .iconBtn {
+  display: none;
+}
+
+@media (hover: hover) {
+  .removeSlot[data-closed] > .iconBtn {
+    display: inline-flex;
+    opacity: 0;
+  }
+
+  .removeSlot > .iconBtn,
+  .removeSlot > .count {
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .section:hover .removeSlot > .iconBtn,
+  .openingRow:hover .removeSlot > .iconBtn,
+  .removeSlot:focus-within > .iconBtn {
+    opacity: 1;
+  }
+
+  .section:hover .removeSlot > .count,
+  .removeSlot:focus-within > .count {
+    opacity: 0;
+  }
 }
 
 .thumbs {
@@ -598,6 +637,10 @@
 
   .count {
     display: inline;
+  }
+
+  .sectionActions > .removeSlot:has(> .count) {
+    margin-left: var(--spacing-8);
   }
 
   .sectionPanel {
