@@ -18,7 +18,7 @@ import { ensureSourceLang } from "@/lib/sourceTranslateClient";
 /* 부제목 · 역할과 첫 장면 · 섹션 자리 */
 function WorkEditorSkeleton() {
   return (
-    <EditorSkeleton>
+    <EditorSkeleton titleLabel>
       <div className={es.row}>
         <SkeletonBlock height={60} />
         <SkeletonBlock height={60} />

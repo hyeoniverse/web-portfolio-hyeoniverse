@@ -633,13 +633,14 @@ export default function WorkEditor({ work }: WorkEditorProps) {
   const headSection = useMemo(() => (
     <div className={es.head}>
       <div className={es.field} data-required="title" id="work-title">
+        <label htmlFor="work-title-input" className={`${es.fieldLabel} ${es.fieldLabelRequired}${titleError ? ` ${es.fieldLabelError}` : ""}`}>{tw("title")}</label>
         <EditorTitleInput
+          id="work-title-input"
           inputRef={titleInputRef}
           value={titleValue}
           onChange={(v) => updateField(titleKey, v)}
           error={titleError ? tw("titleRequired") : undefined}
           placeholder={tw("titlePlaceholder")}
-          aria-label={tw("title")}
         />
       </div>
 
