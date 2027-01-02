@@ -112,8 +112,7 @@
   pointer-events: none;
 }
 
-/* 접힌 줄의 작은 썸네일(40×28) · 휴대폰 화면 칸(32×56)은 표도 작게 */
-.thumb .motionBadge,
+/* 휴대폰 화면 칸(32×56)은 표도 작게 */
 .phoneThumb .motionBadge {
   top: var(--spacing-2);
   right: var(--spacing-2);
@@ -121,7 +120,6 @@
   height: 12px;
 }
 
-.thumb .motionBadge svg,
 .phoneThumb .motionBadge svg {
   width: 6px;
   height: 6px;
@@ -151,7 +149,7 @@
   border-top: var(--border-light);
 }
 
-/* 섹션 한 줄 — [손잡이 | 번호 | 제목 | 항목 수(지우기) · 펼치기] 격자. 넷 다 위쪽 한 줄(컨트롤 높이 32)에 맞춰 서고,
+/* 섹션 한 줄 — [손잡이 | 번호 | 그림 · 제목 | 펼치기] 격자. 넷 다 위쪽 한 줄(컨트롤 높이 32)에 맞춰 서고,
    접힌 줄의 설명은 그 아래 줄에 온다. 펼치면 제목 줄이 그 자리에서 입력칸이 되고, 펼친 내용은 제목과 같은 열에 둔다 */
 .section {
   display: grid;
@@ -183,8 +181,14 @@
   cursor: pointer;
 }
 
-.openingRow > .tile {
+.openingRow > .tile,
+.sectionSummary > .tile {
   flex-shrink: 0;
+}
+
+/* 좁은 화면 — 손잡이 · 번호가 앞에 있어 제목 자리가 좁다(넓은 화면은 아래 media) */
+.sectionSummary > .tile {
+  width: 72px;
 }
 
 .section[data-dragging] {
@@ -224,7 +228,7 @@
   display: flex;
   flex: 1;
   align-items: flex-start;
-  gap: var(--spacing-16);
+  gap: var(--spacing-12);
   min-width: 0;
   text-align: left;
 }
@@ -275,68 +279,9 @@
   gap: var(--spacing-8);
 }
 
-/* 항목 수와 지우기가 같은 자리를 쓴다 — 바뀌어도 옆의 썸네일 · 펼치기가 움직이지 않는다 */
-.removeSlot {
-  display: grid;
-  align-items: center;
-  justify-items: end;
-}
-
-.removeSlot > * {
-  grid-area: 1 / 1;
-}
-
-/* 접힌 줄의 지우기 — 올리는 동작이 없는 화면에서는 펼쳐야 나온다 */
-.removeSlot[data-closed] > .iconBtn {
-  display: none;
-}
-
-@media (hover: hover) {
-  .removeSlot[data-closed] > .iconBtn {
-    display: inline-flex;
-    opacity: 0;
-  }
-
-  .removeSlot > .iconBtn,
-  .removeSlot > .count {
-    transition: opacity var(--duration-fast) var(--ease-standard);
-  }
-
-  .section:hover .removeSlot > .iconBtn,
-  .openingRow:hover .removeSlot > .iconBtn,
-  .removeSlot:focus-within > .iconBtn {
-    opacity: 1;
-  }
-
-  .section:hover .removeSlot > .count,
-  .removeSlot:focus-within > .count {
-    opacity: 0;
-  }
-}
-
-.thumbs {
-  display: none;
-  align-items: center;
-  gap: var(--spacing-4);
-  height: var(--control-height-md);
-}
-
-.thumb {
-  position: relative;
-  width: 40px;
-  height: 28px;
-  overflow: hidden;
-  border: var(--border-light); /* 흰 그림이 배경에 묻히지 않게 */
-  border-radius: var(--radius-mark);
-  background: var(--bg-tertiary);
-}
-
 .count {
-  display: none;
-  font: var(--font-code-xs);
-  padding-block: calc((var(--control-height-md) - 1lh) / 2);
+  font: var(--font-body-xs);
   color: var(--text-tertiary);
-  white-space: nowrap;
 }
 
 /* 펼친 내용 — 높이를 재서 0 ↔ 높이로 여닫는다(ExpandablePanel). 좁은 화면은 줄 전체 폭, 넓으면 제목 열 */
@@ -352,6 +297,11 @@
   flex-direction: column;
   gap: var(--spacing-24);
   padding: var(--spacing-16) 0;
+}
+
+.formFoot {
+  display: flex;
+  justify-content: flex-end;
 }
 
 /* ── 장면 줄 — 작은 타일들, 고른 타일의 폼은 줄 바로 아래 ── */
@@ -630,19 +580,17 @@
   gap: var(--spacing-8);
 }
 
+@media (width > 480px) {
+  .sectionSummary {
+    gap: var(--spacing-16);
+  }
+
+  .sectionSummary > .tile {
+    width: 96px;
+  }
+}
+
 @media (width > 768px) {
-  .thumbs {
-    display: flex;
-  }
-
-  .count {
-    display: inline;
-  }
-
-  .sectionActions > .removeSlot:has(> .count) {
-    margin-left: var(--spacing-8);
-  }
-
   .sectionPanel {
     grid-column: 3;
   }

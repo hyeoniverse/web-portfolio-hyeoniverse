@@ -10,7 +10,10 @@ function remove(ko: string) {
   const onChange = vi.fn();
   const value = { eyebrow: { ko: "", en: "" }, hero: [], sections: [section("a", ko), section("b", "남는 섹션")] };
   render(<LanguageProvider><LandingEditor value={value} lang="ko" onUpload={vi.fn()} onChange={onChange} /></LanguageProvider>);
-  fireEvent.click(screen.getAllByRole("button", { name: /섹션 지우기|removeSection$/ })[0]);
+  /* 지우기는 펼친 내용의 맨 아래에 있다 */
+  fireEvent.click(screen.getAllByRole("button", { name: /펼치기|expand$/ })[0]);
+  /* 줄(li)도 끌기용 role="button" 이라 이름에 안의 글자가 다 들어온다 — 진짜 단추만 고른다 */
+  fireEvent.click(screen.getAllByRole("button", { name: /섹션 지우기|removeSection$/ }).find((el) => el.tagName === "BUTTON")!);
   return onChange;
 }
 

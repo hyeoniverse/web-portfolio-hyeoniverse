@@ -27,7 +27,7 @@ function WorkEditorSkeleton() {
         <SkeletonLine width={80} />
         <SkeletonBlock width={96} height={72} />
         <SkeletonLine width={80} />
-        <SkeletonBlock height={64} />
+        <SkeletonBlock height={104} />
       </div>
     </EditorSkeleton>
   );
