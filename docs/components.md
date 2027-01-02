@@ -125,7 +125,7 @@ import StaggerText from "@/components/effects/StaggerText";
 
 **Exports**:
 
-- `PostArticleHeader`: DetailLayout 의 `header` slot. metaRow(날짜·읽기시간·조회수·편집 / GitHub·Share·언어토글) · 제목 · 요약 · 태그 · divider
+- `PostArticleHeader`: DetailLayout 의 `header` slot. metaRow(날짜·읽기시간·조회수·편집 / GitHub·Share·언어토글) · 제목 · 설명 · 태그 · divider
 - `PostArticleBody`: DetailLayout 의 `children` slot 본문. richtext / markdown 렌더 + 코드 wrap 토글·이미지 뷰어 등 인터랙션
 
 **기능**:

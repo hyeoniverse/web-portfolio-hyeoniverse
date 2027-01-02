@@ -86,7 +86,7 @@ tags: [auth, jwt, rls]
 | `difficulty` | 1(쉬움) · 2(보통) · 3(어려움) |
 | `tags` | 태그 목록 |
 
-제목(`# `) 아래 인용 한 줄(`> `)은 요약이다. 없으면 제목을 그대로 쓴다.
+제목(`# `) 아래 인용 한 줄(`> `)은 설명이다. 없으면 제목을 그대로 쓴다.
 
 **보안 · 기능 · 작업 과정**은 머리말, 제목 한 줄, 본문으로 끝난다.
 
@@ -217,7 +217,7 @@ date: 2024-03-15
 | `slug` | string | URL 슬러그 | 제목에서 생성 |
 | `category` | string | 카테고리. 2단계 중 소분류를 적고, 대분류는 자동으로 정해진다. 같은 이름의 소분류가 다른 대분류에도 있으면 `대분류/소분류` 로 적는다 | `기타` |
 | `tags` | string[] | 태그 목록 | 없음 |
-| `excerpt` / `excerpt_en` | string | 요약 (한/영) | 없음 |
+| `excerpt` / `excerpt_en` | string | 설명 (한/영) | 없음 |
 | `language` | `ko` \| `en` | 기본 언어 | ko |
 | `icon` | string | 아이콘 (이모지 또는 이미지 URL) | 없음 |
 | `github_url` | string | 연결할 GitHub URL | 없음 |

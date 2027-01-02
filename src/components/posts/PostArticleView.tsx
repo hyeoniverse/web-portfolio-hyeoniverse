@@ -52,7 +52,7 @@ export interface PostArticleData {
   displayTitle: string;
   /** 언어 해석이 끝난 본문 (richtext HTML 원본 / markdown 원본) */
   displayContent: string;
-  /** 언어 해석이 끝난 요약 */
+  /** 언어 해석이 끝난 설명 */
   displayExcerpt: string;
   contentType: "markdown" | "richtext";
   tags: string[];
@@ -80,13 +80,13 @@ export interface PostArticleViewProps {
   headerActionsLeft?: ReactNode;
   /** 언어 토글 바로 왼쪽 — 공개 상세의 "다른 언어로 읽기" 메뉴(ContentLangMenu). 미리보기는 넘기지 않는다 */
   langMenu?: ReactNode;
-  /** 다른 언어 번역을 받아 오는 중 — 제목 · 요약문을 흐리게 한다 */
+  /** 다른 언어 번역을 받아 오는 중 — 제목 · 설명을 흐리게 한다 */
   translating?: boolean;
 }
 
 /* ────────────────────────────────────────────────────────────
  * PostArticleHeader — DetailLayout 의 header slot.
- * metaRow(날짜·읽기시간·조회수·편집 / Github·Share·언어토글) · 제목 · 요약 · 태그 · divider.
+ * metaRow(날짜·읽기시간·조회수·편집 / Github·Share·언어토글) · 제목 · 설명 · 태그 · divider.
  * detail/preview 가 동일 레이아웃을 공유하기 위한 presentational 컴포넌트.
  * ──────────────────────────────────────────────────────────── */
 export function PostArticleHeader({

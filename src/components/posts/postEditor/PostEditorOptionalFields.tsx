@@ -19,14 +19,14 @@ import type { usePostSeries } from "@/hooks/usePostSeries";
 import styles from "../PostEditor.module.css";
 
 /* 글 속성은 둘로 나뉜다.
-   - PostEditorSeoFields: 검색 · 공유에 쓰이는 칸(요약 · 태그 · 커버) — 속성 사이드바. SEO 점검 항목과 같은 칸만 둔다
+   - PostEditorSeoFields: 검색 · 공유에 쓰이는 칸(설명 · 태그 · 커버) — 속성 사이드바. SEO 점검 항목과 같은 칸만 둔다
    - 그 밖(작성자 · 시리즈 · 관련 프로젝트 · GitHub URL)은 본문 아래 "추가 정보" 요약 카드(ExtraSummary — 작업물 편집기와 같다).
      PostSeriesField · PostRelatedWorksField · PostGithubField 가 카드를 펼쳤을 때의 편집기다
    예전엔 둘이 사이드바 한 곳에 접힌 "선택 입력"으로 섞여 있어, SEO 에 필요한 칸을 찾으려면 펼쳐서 훑어야 했다. */
 
 type UpdateField = <K extends keyof PostFormData>(key: K, value: PostFormData[K]) => void;
 
-/** 사이드바 — 요약 · 태그(커버는 맨 위의 PostEditorCoverField) */
+/** 사이드바 — 설명 · 태그(커버는 맨 위의 PostEditorCoverField) */
 export function PostEditorSeoFields({
   form,
   updateField,

@@ -1034,7 +1034,7 @@ export default function PostEditor({ post }: PostEditorProps) {
         />
       </div>
 
-      {/* AI 요약 — 공개 글처럼 제목과 본문 사이에 둔다. 요약(excerpt)과 다른 값이고, 손으로 쓰지 않고 다시 만들기로만 바뀐다. 저장한 글에서만 만들 수 있어 그 전에는 두지 않는다 */}
+      {/* AI 요약 — 공개 글처럼 제목과 본문 사이에 둔다. 설명(excerpt)과 다른 값이고, 손으로 쓰지 않고 다시 만들기로만 바뀐다. 저장한 글에서만 만들 수 있어 그 전에는 두지 않는다 */}
       {(isEdit || hasSavedId) && (
         <AiSummaryField
           value={editorLang === "ko" ? savedSummary.ko : savedSummary.en}
@@ -1060,7 +1060,7 @@ export default function PostEditor({ post }: PostEditorProps) {
     />
   ), [metaForm.is_pinned, te, updateField]);
 
-  /* 속성 패널 — 검색 · 공유에 쓰이는 칸만(SEO 점검 항목: 주소 · 분류 · 요약 · 태그 · 커버). 본문 옆 열(넓은 화면) 또는 서랍(좁은 화면).
+  /* 속성 패널 — 검색 · 공유에 쓰이는 칸만(SEO 점검 항목: 주소 · 분류 · 설명 · 태그 · 커버). 본문 옆 열(넓은 화면) 또는 서랍(좁은 화면).
      그 밖(작성자 · 시리즈 · 관련 프로젝트 · GitHub)은 본문 아래 추가 정보 */
   const propertiesSection = useMemo(() => (
     <div className={styles.properties}>
@@ -1440,7 +1440,7 @@ export default function PostEditor({ post }: PostEditorProps) {
           excerpt: (isKo ? form.excerpt : form.excerpt_en) || "",
           content: stripHtml((isKo ? form.content : form.content_en) || ""),
           meta: postSnapshotMeta(form, seriesList, authorNameById, lang),
-          headerLabels: { title: isKo ? "제목" : "Title", excerpt: isKo ? "요약" : "Excerpt" },
+          headerLabels: { title: isKo ? "제목" : "Title", excerpt: isKo ? "설명" : "Description" },
         };
       }}
       sidebar={propertiesSection}
